@@ -1708,7 +1708,7 @@ async function telegramUpdate(update) {
   const help = `🐂 <b>Blockchain Bullhorn</b>\n\n` +
     `Open your dashboard, live markets, portfolio, alerts and CMF tools in Telegram.\n\n` +
     `<b>/app</b> — open Blockchain Bullhorn\n` +
-    `<b>/markets</b> — biggest market movers\n` +
+    `<b>/markets</b> — biggest market movers\n<b>/brief</b> — live market breadth snapshot\n` +
     `<b>/price BTC</b> — live asset price\n` +
     `<b>/help</b> — command guide\n\n` +
     `Never share your password, 2FA code or wallet recovery phrase in Telegram.`;
