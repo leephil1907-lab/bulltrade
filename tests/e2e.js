@@ -33,6 +33,14 @@ if (!ADMIN_PW) { console.error('Set ADMIN_PASSWORD=<admin password> to run the e
       if (p === '/') ok('/ has Organization JSON-LD (global structured data)', /application\/ld\+json/.test(html) && /"@type":\s*"Organization"/.test(html), p);
     }
   }
+  // Telegram Mini App route and website design-system integration
+  const miniApp = await fetch(BASE + '/telegram');
+  const miniHtml = await miniApp.text();
+  ok('GET /telegram → 200', miniApp.status === 200, miniApp.status);
+  ok('/telegram loads Telegram WebApp SDK', /telegram\.org\/js\/telegram-web-app\.js/.test(miniHtml));
+  ok('/telegram reuses website fonts and stylesheet', /assets\/css\/fonts\.css/.test(miniHtml) && /assets\/css\/main\.css/.test(miniHtml));
+  ok('/telegram uses the official Bullhorn brand logo', /assets\/img\/brand\/logo\.png/.test(miniHtml));
+
   // static assets
   for (const a of ['/assets/css/main.css', '/assets/css/fonts.css', '/assets/css/fontawesome.css', '/assets/css/admin.css', '/assets/js/common.js', '/assets/js/chart.js', '/assets/js/countries.js', '/assets/js/qrcode.js', '/assets/img/brand/logo.png', '/assets/img/brand/login-art.jpg', '/assets/img/app-icon.png', '/assets/img/chat-avatar.png', '/assets/img/coins/bitcoin.png', '/assets/img/stocks/AAPL.png', '/assets/fonts/quattrocentosans-400-normal-latin.woff2', '/assets/webfonts/fa-solid-900.woff2', '/favicon.ico', '/manifest.webmanifest', '/robots.txt']) {
     const res = await fetch(BASE + a);
