@@ -1792,13 +1792,15 @@ api['POST /api/admin/telegram'] = async (req, res, body, cookies) => {
   let menuButtonOk = false;
   try { await telegram.setMenuButton(`${SITE_URL}/telegram`); menuButtonOk = true; }
   catch (e) { console.warn('[telegram] Mini App menu button not set:', e.message); }
+  let commandsOk = false;
+  try { await telegram.setCommands(); commandsOk = true; } catch (e) { console.warn('[telegram] Bot commands not registered:', e.message); }
   catch (e) { webhookError = e.message; }
   D.logAudit(admin.id, 'telegram.configure', '', `@${me.username} webhook ${webhookOk ? 'set' : 'failed'}`);
   ok(res, {
     message: webhookOk
       ? `Connected to @${me.username}. Now press Connect my Telegram to attach your admin chat.`
       : `Token saved for @${me.username}, but Telegram could not set the webhook: ${webhookError}. Your chat can be attached once a public HTTPS URL is reachable.`,
-    botUsername: me.username, webhookOk, webhookError, menuButtonOk
+    botUsername: me.username, webhookOk, webhookError, menuButtonOk, commandsOk
   });
 };
 
