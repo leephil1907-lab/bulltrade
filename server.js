@@ -1789,12 +1789,12 @@ api['POST /api/admin/telegram'] = async (req, res, body, cookies) => {
   D.save();
   let webhookOk = false, webhookError = '';
   try { await telegram.setWebhook(`${SITE_URL}/api/telegram/webhook`, secret); webhookOk = true; }
+  catch (e) { webhookError = e.message; }
   let menuButtonOk = false;
   try { await telegram.setMenuButton(`${SITE_URL}/telegram`); menuButtonOk = true; }
   catch (e) { console.warn('[telegram] Mini App menu button not set:', e.message); }
   let commandsOk = false;
   try { await telegram.setCommands(); commandsOk = true; } catch (e) { console.warn('[telegram] Bot commands not registered:', e.message); }
-  catch (e) { webhookError = e.message; }
   D.logAudit(admin.id, 'telegram.configure', '', `@${me.username} webhook ${webhookOk ? 'set' : 'failed'}`);
   ok(res, {
     message: webhookOk
