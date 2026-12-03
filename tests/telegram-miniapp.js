@@ -42,8 +42,11 @@ function signedInitData(token, user, authDate) {
     const verified = telegram.verifyWebAppInitData(valid);
     assert(verified && String(verified.user.id) === String(user.id), 'valid Telegram signature must verify');
 
-    const tampered = valid.replace('bullhorn_test', 'other_user');
-    assert.strictEqual(telegram.verifyWebAppInitData(tampered), null, 'tampered initData must fail');
+    const tamperedParams = new URLSearchParams(valid);
+    const changedUser = JSON.parse(tamperedParams.get('user'));
+    changedUser.username = 'other_user';
+    tamperedParams.set('user', JSON.stringify(changedUser));
+    assert.strictEqual(telegram.verifyWebAppInitData(tamperedParams.toString()), null, 'tampered initData must fail');
 
     const stale = signedInitData(token, user, now - 25 * 60 * 60);
     assert.strictEqual(telegram.verifyWebAppInitData(stale), null, 'expired initData must fail');
