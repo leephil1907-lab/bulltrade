@@ -238,6 +238,7 @@ function page(name) { return path.join(PUBLIC_DIR, name); }
 const ROUTES = {
   '/': 'index.html', '/index.html': 'index.html', '/home': 'index.html',
   '/markets': 'markets.html', '/trade': 'trade.html', '/dashboard': 'dashboard.html',
+  '/telegram': 'telegram.html',
   '/funding': 'funding.html', '/login': 'login.html', '/signup': 'signup.html',
   '/forgot-password': 'forgot-password.html', '/reset-password': 'reset-password.html',
   '/kyc': 'kyc.html', '/community': 'community.html', '/store': 'store.html',
@@ -1583,6 +1584,79 @@ api['POST /api/admin/push'] = async (req, res, body, cookies) => {
  * purchase, trade activity, price alert) is delivered to that single chat.
  * Nothing here is required for the platform to work: with no token saved, or
  * with no chat linked yet, every notify call is a silent no-op. */
+/* Telegram Mini App member identity and dashboard API. */
+api['POST /api/telegram/miniapp/auth'] = async (req, res, body) => {
+  const verified = telegram.verifyWebAppInitData(String(body.initData || ''));
+  if (!verified) return fail(res, 401, 'Telegram session is invalid or expired.');
+  const telegramId = String(verified.user.id);
+  const user = D.find('users', u => String(u.telegramId || '') === telegramId);
+  if (!user || user.banned) return fail(res, 404, 'This Telegram account is not linked to a Blockchain Bullhorn account.', { code: 'ACCOUNT_NOT_LINKED' });
+  user.telegramUsername = String(verified.user.username || '').slice(0, 64);
+  user.telegramLastSeenAt = Date.now();
+  completeLogin(req, res, user);
+};
+
+api['POST /api/telegram/miniapp/link'] = async (req, res, body, cookies) => {
+  const user = requireUser(req, res, cookies); if (!user) return;
+  const verified = telegram.verifyWebAppInitData(String(body.initData || ''));
+  if (!verified) return fail(res, 401, 'Telegram session is invalid or expired.');
+  const telegramId = String(verified.user.id);
+  const existing = D.find('users', u => String(u.telegramId || '') === telegramId && u.id !== user.id);
+  if (existing) return fail(res, 409, 'This Telegram account is already linked to another Blockchain Bullhorn account.');
+  if (user.telegramId && String(user.telegramId) !== telegramId) return fail(res, 409, 'This account is already linked to a different Telegram account.');
+  user.telegramId = telegramId;
+  user.telegramUsername = String(verified.user.username || '').slice(0, 64);
+  user.telegramLinkedAt = user.telegramLinkedAt || Date.now();
+  user.telegramLastSeenAt = Date.now();
+  D.save();
+  ok(res, { message: 'Telegram account linked.', user: Auth.publicUser(user) });
+};
+
+api['POST /api/telegram/miniapp/unlink'] = async (req, res, body, cookies) => {
+  const user = requireUser(req, res, cookies); if (!user) return;
+  const verified = telegram.verifyWebAppInitData(String(body.initData || ''));
+  if (!verified || String(user.telegramId || '') !== String(verified.user.id)) return fail(res, 403, 'This Telegram account is not linked to the signed-in account.');
+  delete user.telegramId; delete user.telegramUsername; delete user.telegramLinkedAt; delete user.telegramLastSeenAt;
+  D.save();
+  ok(res, { message: 'Telegram account unlinked.' });
+};
+
+api['GET /api/telegram/miniapp/brief'] = async (req, res, body, cookies) => {
+  const user = requireUser(req, res, cookies); if (!user) return;
+  const live = markets.snapshot().assets.filter(a => a.price != null && a.changePct != null);
+  const gainers = live.slice().sort((a, b) => b.changePct - a.changePct).slice(0, 3);
+  const losers = live.slice().sort((a, b) => a.changePct - b.changePct).slice(0, 3);
+  const up = live.filter(a => a.changePct > 0).length;
+  const down = live.filter(a => a.changePct < 0).length;
+  const fmt = a => ({ symbol: a.symbol, price: a.price, changePct: a.changePct });
+  ok(res, {
+    updated: markets.snapshot().updated,
+    breadth: { up, down, flat: live.length - up - down, total: live.length },
+    gainers: gainers.map(fmt), losers: losers.map(fmt),
+    summary: live.length
+      ? `Market breadth: ${up} assets up and ${down} down out of ${live.length} priced assets. Strongest tracked mover: ${gainers[0] ? gainers[0].symbol + ' +' + Number(gainers[0].changePct).toFixed(2) + '%' : 'not available'}. Weakest tracked mover: ${losers[0] ? losers[0].symbol + ' ' + Number(losers[0].changePct).toFixed(2) + '%' : 'not available'}.`
+      : 'Live market data is not available yet.'
+  });
+};
+
+api['GET /api/telegram/miniapp/overview'] = async (req, res, body, cookies) => {
+  const user = requireUser(req, res, cookies); if (!user) return;
+  const live = trading.equity(user.id, 'live');
+  const demo = trading.equity(user.id, 'demo');
+  live.manualPnl = ((D.wallet(user.id, 'live', false) || {}).manualPnl) || 0;
+  demo.manualPnl = ((D.wallet(user.id, 'demo', false) || {}).manualPnl) || 0;
+  const kyc = D.find('kyc', x => x.userId === user.id);
+  ok(res, {
+    user: Auth.publicUser(user), live, demo,
+    positions: D.filter('positions', p => p.userId === user.id).slice(0, 20),
+    orders: D.filter('orders', o => o.userId === user.id).slice(0, 20),
+    trades: D.filter('trades', t => t.userId === user.id).sort((a, b) => b.at - a.at).slice(0, 10),
+    kycStatus: kyc ? kyc.status : 'not_submitted',
+    communityStatus: Auth.communityStatus(user.id),
+    trading: D.db().settings.trading || {}
+  });
+};
+
 api['POST /api/admin/telegram/link'] = (req, res, body, cookies) => {
   const admin = requireAdmin(req, res, cookies); if (!admin) return;
   if (!telegram.configured()) return fail(res, 400, 'Save the bot token first — then connect your Telegram chat.');
@@ -1629,17 +1703,18 @@ async function telegramUpdate(update) {
   const parts = String(msg.text).trim().split(/\s+/);
   const cmd = String(parts[0] || '').toLowerCase().replace(/@.*$/, '');
   const arg = String(parts[1] || '').trim();
-  const reply = html => telegram.sendMessage(chatId, html).catch(() => {});
+  const reply = (html, extra) => telegram.sendMessage(chatId, html, extra).catch(() => {});
   const esc = telegram.esc;
   const help = `🐂 <b>Blockchain Bullhorn</b>\n\n` +
-    `<b>/status</b> — platform snapshot\n` +
-    `<b>/markets</b> — biggest movers right now\n` +
-    `<b>/price BTC</b> — live price for one asset\n` +
-    `<b>/stop</b> — disconnect this admin chat\n\n` +
-    `This bot is the site owner's alert channel. We never DM you first or ask for a seed phrase, password or crypto transfer.`;
+    `Open your dashboard, live markets, portfolio, alerts and CMF tools in Telegram.\n\n` +
+    `<b>/app</b> — open Blockchain Bullhorn\n` +
+    `<b>/markets</b> — biggest market movers\n<b>/brief</b> — live market breadth snapshot\n` +
+    `<b>/price BTC</b> — live asset price\n` +
+    `<b>/help</b> — command guide\n\n` +
+    `Never share your password, 2FA code or wallet recovery phrase in Telegram.`;
 
   if (cmd === '/start') {
-    if (!arg) return reply(help + '\n\nTo connect the admin chat, open Admin → Telegram and press Connect my Telegram.');
+    if (!arg) return reply(help, { reply_markup: { inline_keyboard: [[{ text: 'Open Blockchain Bullhorn', web_app: { url: `${SITE_URL}/telegram` } }]] } });
     const link = ((D.db().settings || {}).telegram || {}).adminLink;
     if (!link || link.code !== arg) return reply('⚠️ That connect link is not valid. Open Admin → Telegram and generate a fresh one.');
     if (!(link.expiresAt > Date.now())) {
@@ -1656,6 +1731,9 @@ async function telegramUpdate(update) {
     D.logAudit('system', 'telegram.link', '', `admin chat ${chatId}${from.username ? ' @' + from.username : ''}`);
     return reply(`✅ <b>Connected</b> — this chat now receives Blockchain Bullhorn site alerts.\n\n` + help);
   }
+
+  if (cmd === '/app') return reply('Open your Blockchain Bullhorn Mini App:', { reply_markup: { inline_keyboard: [[{ text: 'Open Blockchain Bullhorn', web_app: { url: `${SITE_URL}/telegram` } }]] } });
+  if (cmd === '/help') return reply(help);
 
   if (cmd === '/stop') {
     if (!telegram.adminLinked() || String(telegram.adminChatId()) !== String(chatId)) {
@@ -1689,6 +1767,16 @@ async function telegramUpdate(update) {
     if (a.price == null) return reply(`${esc(a.symbol)} has no live price at the moment.`);
     const chg = Number(a.changePct || 0);
     return reply(`${esc(a.name)} (${esc(a.symbol)})\n<b>$${Number(a.price).toLocaleString('en-US', { maximumFractionDigits: Number(a.price) >= 1 ? 2 : 6 })}</b> ${chg >= 0 ? '▲ +' : '▼ '}${chg.toFixed(2)}%`);
+  }
+
+  if (cmd === '/brief') {
+    const live = markets.snapshot().assets.filter(a => a.price != null && a.changePct != null);
+    const up = live.filter(a => a.changePct > 0).length;
+    const down = live.filter(a => a.changePct < 0).length;
+    const movers = live.slice().sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct)).slice(0, 5);
+    return reply(`🧭 <b>Market brief</b>\n${up} up · ${down} down · ${live.length} priced assets\n\n` +
+      movers.map(a => `${a.changePct >= 0 ? '▲' : '▼'} <b>${esc(a.symbol)}</b> ${Number(a.changePct) >= 0 ? '+' : ''}${Number(a.changePct).toFixed(2)}% · ${Number(a.price).toLocaleString('en-US', { maximumFractionDigits: 4 })}`).join('\n') +
+      '\n\nRule-based snapshot of the live feed, not personalized financial advice.');
   }
 
   if (cmd === '/markets') {
@@ -1730,12 +1818,17 @@ api['POST /api/admin/telegram'] = async (req, res, body, cookies) => {
   let webhookOk = false, webhookError = '';
   try { await telegram.setWebhook(`${SITE_URL}/api/telegram/webhook`, secret); webhookOk = true; }
   catch (e) { webhookError = e.message; }
+  let menuButtonOk = false;
+  try { await telegram.setMenuButton(`${SITE_URL}/telegram`); menuButtonOk = true; }
+  catch (e) { console.warn('[telegram] Mini App menu button not set:', e.message); }
+  let commandsOk = false;
+  try { await telegram.setCommands(); commandsOk = true; } catch (e) { console.warn('[telegram] Bot commands not registered:', e.message); }
   D.logAudit(admin.id, 'telegram.configure', '', `@${me.username} webhook ${webhookOk ? 'set' : 'failed'}`);
   ok(res, {
     message: webhookOk
       ? `Connected to @${me.username}. Now press Connect my Telegram to attach your admin chat.`
       : `Token saved for @${me.username}, but Telegram could not set the webhook: ${webhookError}. Your chat can be attached once a public HTTPS URL is reachable.`,
-    botUsername: me.username, webhookOk, webhookError
+    botUsername: me.username, webhookOk, webhookError, menuButtonOk, commandsOk
   });
 };
 
