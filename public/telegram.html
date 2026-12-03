@@ -78,6 +78,7 @@ button{touch-action:manipulation}
 </main>
 <nav class="nav hidden" id="bottomNav"><div class="nav-inner"><button class="active" data-screen="home"><i class="fas fa-home"></i>Home</button><button data-screen="markets"><i class="fas fa-chart-line"></i>Markets</button><button data-screen="portfolio"><i class="fas fa-wallet"></i>Portfolio</button><button data-screen="intelligence"><i class="fas fa-brain"></i>Intel</button><button data-screen="cmf"><i class="fas fa-calculator"></i>CMF</button><button data-screen="community"><i class="fas fa-graduation-cap"></i>Learn</button></div></nav>
 <script>
+document.addEventListener('DOMContentLoaded',function(){
 (function(){
  const tg=window.Telegram&&window.Telegram.WebApp; if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#f8f1e0');tg.setBackgroundColor('#f8f1e0');tg.disableVerticalSwipes&&tg.disableVerticalSwipes();}catch(e){}}
  const initData=tg&&tg.initData||'';
@@ -111,7 +112,7 @@ button{touch-action:manipulation}
  async function loadOverview(){
    const [r,book]=await Promise.all([api('/api/telegram/miniapp/overview'),api('/api/trading/state?mode='+state.mode)]);state.overview=r;state.me=r.user;state.book=book;renderOverview();
  }
- async function loadMarkets(){try{const r=await api('/api/markets');state.markets=r.assets||[];renderMarkets();$('marketStamp').textContent=r.updated?'Updated '+new Date(r.updated).toLocaleTimeString():'Live feed';$('assetCount').textContent=state.markets.length;$('gainerCount').textContent=state.markets.filter(a=>Number(a.changePct)>0).length;$('loserCount').textContent=state.markets.filter(a=>Number(a.changePct)<0).length;$('feedTime').textContent='Live';populateAssetPickers()}catch(e){$('connection').textContent='● FEED ISSUE'}}
+ async function loadMarkets(){try{const r=await api('/api/markets');state.markets=r.assets||[];renderMarkets();$('marketStamp').textContent=r.updated?'Updated '+new Date(r.updated).toLocaleTimeString():'Live feed';$('assetCount').textContent=state.markets.length;$('gainerCount').textContent=state.markets.filter(a=>Number(a.changePct)>0).length;$('loserCount').textContent=state.markets.filter(a=>Number(a.changePct)<0).length;$('feedTime').textContent='Live';populateAssetPickers()}catch(e){$('connection').textContent='● FEED ISSUE';throw e}}
  function renderOverview(){
    const o=state.overview,b=state.book,eq=b.equity||{},positions=b.positions||[];
    $('heroBalance').textContent=money(eq.equity);$('heroSub').textContent='Equity · Available '+money(eq.free);
@@ -154,5 +155,6 @@ button{touch-action:manipulation}
  $('cmfCalc').addEventListener('click',calcCmf);['cmfStart','cmfRate','cmfMonths'].forEach(id=>$(id).addEventListener('input',calcCmf));
  $('connection').textContent='● CONNECTED';authenticate();
 })();
+});
 </script>
 </body></html>
