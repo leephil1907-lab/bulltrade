@@ -49,6 +49,23 @@ const ASSET_GLYPH = {
   'idx-nifty': { glyph: 'chart', tone: '#d98324' },
   'idx-asx': { glyph: 'chart', tone: '#1f7a5a' },
   'idx-vix': { glyph: 'flame', tone: '#d98324' },
+  'idx-ixic': { glyph: 'chart', tone: '#0047c2' },
+  'idx-nya': { glyph: 'bank', tone: '#3f140c' },
+  'idx-stoxx50e': { glyph: 'chart', tone: '#2f6fb5' },
+  'idx-kospi': { glyph: 'chart', tone: '#c0392b' },
+  'idx-taiex': { glyph: 'chart', tone: '#1f7a5a' },
+  'idx-bvsp': { glyph: 'chart', tone: '#6f9d4a' },
+  'idx-ipc': { glyph: 'chart', tone: '#b23b3b' },
+  'rwa-ali': { glyph: 'ingot', tone: '#8d97a3' },
+  'rwa-cc': { glyph: 'bean', tone: '#7a4a2a' },
+  'rwa-sb': { glyph: 'ingot', tone: '#c99a34' },
+  'rwa-ct': { glyph: 'ingot', tone: '#8d97a3' },
+  'rwa-le': { glyph: 'horn', tone: '#b4703a' },
+  'rwa-he': { glyph: 'horn', tone: '#c39a72' },
+  'rwa-ho': { glyph: 'barrel', tone: '#3c4a63' },
+  'rwa-rb': { glyph: 'barrel', tone: '#2c3850' },
+  etf: { glyph: 'bank', tone: '#1ba94b' },
+  fx: { glyph: 'globe', tone: '#0047c2' },
   __default: { glyph: 'horn', tone: '#1ba94b' }
 };
 function svgGlyph(name) {
@@ -242,17 +259,8 @@ window.BB = {
   },
   // Open the site's live chat: official Smartsupp when configured, built-in branded widget otherwise.
   openChat() {
-    if (BB.settings.smartsuppKey) {
-      if (typeof window.smartsupp === 'function') { try { window.smartsupp('chat:open'); } catch (e) { } return; }
-      // Smartsupp script still loading — retry briefly, then fall back to the built-in widget
-      let tries = 0;
-      const iv = setInterval(() => {
-        if (typeof window.smartsupp === 'function') { clearInterval(iv); try { window.smartsupp('chat:open'); } catch (e) { } }
-        else if (++tries > 20) { clearInterval(iv); Chat.ensureBuiltIn(); Chat.toggle(true); }
-      }, 150);
-      return;
-    }
-    Chat.ensureBuiltIn();
+    if (BB.settings.smartsuppKey && (Chat.externalPending || Chat.externalReady)) { Chat.openExternal(); return; }
+    Chat.activateBuiltIn();
     Chat.toggle(true);
   },
 
@@ -1243,29 +1251,51 @@ const Chat = {
 
   init() {
     if (Chat.initialized) return; Chat.initialized = true;
+    // Our own launcher is always the branded one. Smartsupp, when configured,
+    // keeps the conversation but its default bubble is hidden so the site never
+    // shows a third-party chat icon next to the Bullhorn brand.
+    Chat.ensureBuiltIn();
     if (BB.settings.smartsuppKey) {
-      // Real Smartsupp is configured — activate it.
       Chat.injectSmartsupp(BB.settings.smartsuppKey);
-      // Watchdog: if the Smartsupp widget never appears (bad key, account
-      // issue, or script blocked), show the built-in launcher instead so
-      // the site always has a chat icon. If Smartsupp shows up later, the
-      // built-in launcher steps aside.
+      Chat.externalPending = true;
       const seen = () => document.querySelector('iframe[src*="smartsupp"], iframe[id^="smartsupp"], div[id^="smartsupp"]');
       let waited = 0;
       const iv = setInterval(() => {
         if (seen()) {
           clearInterval(iv);
-          const b = $('.chat-launcher'); if (b) b.style.display = 'none';
-          const w = $('.chat-window'); if (w && w.classList.contains('open')) Chat.toggle(false);
-        } else {
-          waited += 2;
-          if (waited === 10 && !Chat.builtIn) Chat.ensureBuiltIn();
-          if (waited >= 60) clearInterval(iv);
+          Chat.externalPending = false;
+          Chat.externalReady = true;
+          const hide = () => { try { window.smartsupp('chat:hide'); } catch (e) { } };
+          hide(); setTimeout(hide, 1200);
+          try { window.smartsupp('on', 'chat:close', hide); } catch (e) { }
+          if (Chat.pendingOpen) { Chat.pendingOpen = false; try { window.smartsupp('chat:open'); } catch (e) { } }
+        } else if ((waited += 500) >= 20000) {
+          clearInterval(iv);
+          Chat.externalPending = false;
+          Chat.activateBuiltIn();
+          if (Chat.pendingOpen) { Chat.pendingOpen = false; Chat.toggle(true); }
         }
-      }, 2000);
+      }, 500);
       return;
     }
-    Chat.ensureBuiltIn();
+    Chat.activateBuiltIn();
+  },
+
+  // Starts the built-in conversation only when it is actually the transport.
+  activateBuiltIn() {
+    if (Chat.builtInActive) return; Chat.builtInActive = true;
+    Chat.sync(true);
+    Chat.pollTimer = setInterval(() => Chat.sync(), 5000);
+  },
+
+  // Opens Smartsupp when it is ready; otherwise queues the click and falls
+  // back to the built-in widget after the watchdog gives up.
+  openExternal() {
+    if (Chat.externalReady && typeof window.smartsupp === 'function') {
+      try { window.smartsupp('chat:open'); } catch (e) { }
+      return;
+    }
+    Chat.pendingOpen = true;
   },
 
   // Built-in widget (Branded "Blockchain Bullhorn Support", logo avatar) — idempotent
@@ -1298,16 +1328,12 @@ const Chat = {
     document.body.appendChild(btn);
     document.body.appendChild(win);
 
-    btn.addEventListener('click', () => Chat.toggle());
+    btn.addEventListener('click', () => BB.openChat());
     $('.chat-close', win).addEventListener('click', () => Chat.toggle(false));
     const send = () => Chat.send();
     $('#chatSend').addEventListener('click', send);
     $('#chatInput').addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
 
-    // preload history quietly
-    Chat.sync(true);
-    // poll for new messages (also while closed, for unread badge)
-    Chat.pollTimer = setInterval(() => Chat.sync(), 5000);
   },
 
   toggle(force) {

@@ -109,6 +109,7 @@
 <div class="tab-bar" id="assetCats" style="margin-bottom:10px">
 <button class="tab-btn active" data-cat="crypto" data-i18n="idx.s11">Crypto</button>
 <button class="tab-btn" data-cat="stocks" data-i18n="idx.s12">Stocks</button>
+<button class="tab-btn" data-cat="forex"><i class="fas fa-money-bill-transfer"></i> Forex</button>
 <button class="tab-btn" data-cat="rwa">RWA</button>
 <button class="tab-btn" data-cat="indices" data-i18n="trd.s3">Idx</button>
 </div>
@@ -339,6 +340,7 @@
         if (TV_MAP[a.symbol]) return TV_MAP[a.symbol];
         if (a.category === 'crypto') return 'BINANCE:' + a.symbol + 'USDT';
         if (a.category === 'stocks') return 'NASDAQ:' + a.symbol;
+        if (a.category === 'forex') return 'FX:' + a.symbol.replace('/', '');
         if (a.category === 'indices') return 'TVC:' + a.symbol;
         return 'BINANCE:BTCUSDT';
       }

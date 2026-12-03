@@ -75,6 +75,7 @@
 <button class="tab-btn" data-cat="watch"><i class="fas fa-star" style="color:var(--gold-deep)"></i><span data-i18n="mkt.s6">My Watchlist</span></button>
 <button class="tab-btn" data-cat="crypto"><i class="fas fa-coins"></i><span data-i18n="idx.s11">Crypto</span></button>
 <button class="tab-btn" data-cat="stocks"><i class="fas fa-building"></i><span data-i18n="idx.s12">Stocks</span></button>
+<button class="tab-btn" data-cat="forex"><i class="fas fa-money-bill-transfer"></i> Forex</button>
 <button class="tab-btn" data-cat="rwa"><i class="fas fa-gem"></i><span data-i18n="idx.s13">RWA &amp; Commodities</span></button>
 <button class="tab-btn" data-cat="indices"><i class="fas fa-chart-column"></i><span data-i18n="idx.s14">Indices</span></button>
 </div>
@@ -355,6 +356,7 @@
         if (TV_MAP[a.symbol]) return TV_MAP[a.symbol];
         if (a.category === 'crypto') return 'BINANCE:' + a.symbol + 'USDT';
         if (a.category === 'stocks') return 'NASDAQ:' + a.symbol;
+        if (a.category === 'forex') return 'FX:' + a.symbol.replace('/', '');
         if (a.category === 'indices') return 'TVC:' + a.symbol;
         return 'BINANCE:BTCUSDT';
       }

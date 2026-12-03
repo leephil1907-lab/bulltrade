@@ -85,7 +85,7 @@ if (!ADMIN_PW) { console.error('Set ADMIN_PASSWORD=<admin password> to run the e
   }
   ok('markets snapshot ok', mk.data.ok && Array.isArray(mk.data.assets));
   const withPrice = mk.data.assets.filter(a => a.price != null);
-  ok(`prices loaded (${withPrice.length}/62 assets)`, withPrice.length >= 55, withPrice.length);
+  ok(`prices loaded (${withPrice.length}/${mk.data.assets.length} assets)`, withPrice.length >= 55, withPrice.length);
   // chart candles — crypto, stock and commodity (multi-source fallback chain)
   let cd;
   cd = await req('GET', '/api/markets/candles?asset=cg-bitcoin&range=1W');
@@ -107,6 +107,20 @@ if (!ADMIN_PW) { console.error('Set ADMIN_PASSWORD=<admin password> to run the e
   ok('BTC candles ok', candles.data.ok && candles.data.candles.length > 5, candles.data.candles && candles.data.candles.length);
   const candles2 = await req('GET', '/api/markets/candles?asset=yh-AAPL&range=1D');
   ok('AAPL candles ok', candles2.data.ok && candles2.data.candles.length > 5);
+  const assets = mk.data.assets || [];
+  ok('asset ids are unique', new Set(assets.map(a => a.id)).size === assets.length, assets.length);
+  const forex = assets.filter(a => a.category === 'forex');
+  ok('forex pairs use real Yahoo tickers + market convention', forex.length === 10
+    && forex.some(a => a.symbol === 'EUR/USD' && a.id === 'yh-EURUSD')
+    && forex.every(a => /^[A-Z]{3}\/[A-Z]{3}$/.test(a.symbol)), forex.map(a => a.symbol));
+  const etfs = assets.filter(a => a.tag === 'ETF');
+  ok('ETFs are listed as real tickers under Stocks', etfs.length === 15
+    && etfs.some(a => a.symbol === 'SPY') && etfs.some(a => a.symbol === 'QQQ')
+    && etfs.every(a => a.category === 'stocks'), etfs.map(a => a.symbol));
+  ok('ZEC + expanded stocks/indices/commodities are listed',
+    assets.some(a => a.symbol === 'ZEC') && assets.some(a => a.symbol === 'TSM')
+    && assets.some(a => a.symbol === 'IXIC') && assets.some(a => a.symbol === 'CC')
+    && assets.some(a => a.symbol === 'NIKKEI'), assets.length);
 
   console.log('== AUTH FLOW ==');
   const email = `tester${Date.now()}@example.com`;
@@ -507,6 +521,10 @@ if (!ADMIN_PW) { console.error('Set ADMIN_PASSWORD=<admin password> to run the e
   const cjs = await (await fetch(BASE + '/assets/js/common.js?v=21')).text();
   ok('announcement ticker engine served', cjs.includes('renderAnnouncement') && cjs.includes('fx-roll'));
   ok('live-chat open helper served', cjs.includes('openChat()') && cjs.includes("closest('[data-open-chat]')"));
+  ok('chat launcher is always the branded Bullhorn one (third-party bubble hidden)',
+    cjs.includes('chat-launcher-logo') && cjs.includes("smartsupp('chat:hide')")
+    && cjs.includes("window.smartsupp('on', 'chat:close'"), 'chat-brand');
+  ok('markets + trade have a forex tab', mktHtml.includes('data-cat="forex"') && tradeHtml.includes('data-cat="forex"'), 'forex-tabs');
   const idxHtml = await (await fetch(BASE + '/')).text();
   ok('homepage Elite Mentorship CTA opens live chat', idxHtml.includes('data-open-chat') && idxHtml.includes('>Elite Mentorship'));
   const storeHtml = await (await fetch(BASE + '/store')).text();
