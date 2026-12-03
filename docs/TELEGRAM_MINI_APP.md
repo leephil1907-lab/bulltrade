@@ -30,7 +30,7 @@ The configuration flow will set:
 
 - Webhook: `/api/telegram/webhook`
 - Menu button: `Open Bullhorn` → `https://blockchainbullhorn.onrender.com/telegram`
-- Bot commands: `/start`, `/app`, `/markets`, `/price`, `/status`, `/help`
+- Bot commands: `/start`, `/app`, `/markets`, `/brief`, `/price`, `/status`, `/help`
 
 The Mini App is also available from the `/app` bot command and the `/start`
 welcome button.
@@ -48,7 +48,8 @@ welcome button.
 
 The Mini App defaults to demo trading. Live trading remains subject to the existing
 KYC and platform trading controls. No exchange or blockchain private keys are
-collected by the Mini App.
+collected by the Mini App. Triggered price alerts are sent to the linked member's
+Telegram account.
 
 ## Deployment checklist
 
