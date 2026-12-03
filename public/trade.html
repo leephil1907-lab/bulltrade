@@ -79,9 +79,18 @@
     .ot-seg button { border: 0; background: none; padding: 8px; border-radius: 8px; cursor: pointer; font-family: var(--font-head); font-weight: 700; font-size: 13px; color: var(--ink-soft); transition: .15s; }
     .ot-seg button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 5px rgba(63,20,12,.14); }
     #orderAmount { font-size: 19px; font-weight: 700; padding: 13px 14px; }
-    #levVal { display: inline-flex; padding: 2px 10px; border-radius: 20px; background: rgba(27,169,75,.1); }
-    .lev-quick button { min-width: 0; }
-    .lev-quick button.active { background: var(--green); border-color: var(--green); color: #fff; }
+    #levVal { display: inline-flex; align-items: center; padding: 2px 11px; border-radius: 20px; background: rgba(27,169,75,.1); border: 1px solid rgba(27,169,75,.22); font-family: var(--font-head); }
+    /* leverage presets as a ladder: one track, four stops, the active stop lit */
+    .lev-ladder { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 14px 0 7px; }
+    .lev-ladder::before { content: ''; position: absolute; top: 6px; left: 12.5%; right: 12.5%; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(211,168,119,.5), rgba(27,169,75,.4)); }
+    .lev-ladder button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; font-family: var(--font-head); font-weight: 700; font-size: 13px; color: var(--ink-soft); transition: color .16s ease; }
+    .lev-ladder button i { width: 11px; height: 11px; border-radius: 50%; background: var(--bg); border: 2px solid #d9c9b2; box-shadow: 0 0 0 3px var(--bg); transition: background .16s ease, border-color .16s ease, box-shadow .16s ease; }
+    .lev-ladder button b { font-weight: 700; letter-spacing: .3px; }
+    .lev-ladder button:hover { color: var(--ink); }
+    .lev-ladder button:hover i { border-color: var(--green); }
+    .lev-ladder button.active { color: var(--green-deep); }
+    .lev-ladder button.active i { background: var(--green); border-color: var(--green); box-shadow: 0 0 0 3px rgba(27,169,75,.18); }
+    .lev-ladder button.off { opacity: .35; cursor: not-allowed; }
     .order-summary { border: 1px solid var(--line); background: #fbfaf7; }
     .order-summary div { padding: 5px 0; }
     #placeBtn { margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; font-size: 14px; box-shadow: 0 10px 24px rgba(27,169,75,.26); }
@@ -259,11 +268,11 @@
 <div class="field">
 <label data-i18n-html="trd.h19">Leverage: <b id="levVal" style="color:var(--gold)">1×</b></label>
 <input class="lev-slider" id="levSlider" max="20" min="1" type="range" value="1"/>
-<div class="lev-quick" id="levQuick">
-<button data-lev="1" type="button">1×</button>
-<button data-lev="2" type="button">2×</button>
-<button data-lev="5" type="button">5×</button>
-<button data-lev="10" type="button">10×</button>
+<div class="lev-ladder" id="levQuick" role="group" aria-label="Leverage presets">
+<button class="active" data-lev="1" type="button"><i aria-hidden="true"></i><b>1×</b></button>
+<button data-lev="2" type="button"><i aria-hidden="true"></i><b>2×</b></button>
+<button data-lev="5" type="button"><i aria-hidden="true"></i><b>5×</b></button>
+<button data-lev="10" type="button"><i aria-hidden="true"></i><b>10×</b></button>
 </div>
 <div class="muted small" style="display:flex;justify-content:space-between"><span>1×</span><span id="levMax">20×</span></div>
 </div>
@@ -530,6 +539,15 @@
         const amt = parseFloat($('#orderAmount').value) || 0;
         const lev = +$('#levSlider').value || 1;
         $('#levVal').textContent = lev + '×';
+        // the ladder shows the live value and which presets this asset allows
+        const levMax = maxLeverageFor(asset);
+        $$('#levQuick [data-lev]').forEach(b => {
+          const v = Number(b.dataset.lev) || 1;
+          const off = v > levMax;
+          b.disabled = off;
+          b.classList.toggle('off', off);
+          b.classList.toggle('active', v === lev);
+        });
         const margin = amt / lev;
         const fee = amt * 0.001;
         $('#sumNotional').textContent = BB.fmtUSD(amt);

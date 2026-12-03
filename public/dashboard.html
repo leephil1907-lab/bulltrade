@@ -146,11 +146,6 @@
       <div class="ov-stat"><span>Coin holdings</span><b class="num" id="ovSpot">—</b></div>
       <div class="ov-stat"><span>Unrealized P/L</span><b class="num" id="ovPlStat">—</b></div>
     </div>
-    <div class="ov-side">
-      <small class="ov-kicker">Account &amp; security</small>
-      <div id="ovSecurity"><span class="skeleton" style="width:100%;height:64px"></span></div>
-      <a class="btn btn-outline btn-sm btn-block" href="#twofaBox" id="ovSecurityCta"><i class="fas fa-shield-halved"></i> Manage security</a>
-    </div>
   </div>
 </div>
 <!-- profile picture -->
@@ -589,17 +584,17 @@
             <div class="bc-sub">${c.sub}</div>
           </div>`).join('');
 
-        renderOverview(live, demo, meR);
+        renderOverview(live, demo);
         renderPortfolio(live, demo);
         await Promise.all([renderBook(), renderPerf(), renderCopy(), renderTx()]);
       }
 
-      function renderOverview(live, demo, meR) {
+      function renderOverview(live, demo) {
         const eq = ovMode === 'live' ? live : demo;
         const total = eq.equity || 0;
         $$('#ovTabs .tab-btn').forEach(b => {
           b.classList.toggle('active', b.dataset.ov === ovMode);
-          b.onclick = () => { ovMode = b.dataset.ov; renderOverview(live, demo, meR); };
+          b.onclick = () => { ovMode = b.dataset.ov; renderOverview(live, demo); };
         });
         const parts = [
           { key: 'cash', label: 'Cash', value: Math.max(0, eq.free || 0), color: '#d3a877' },
@@ -618,26 +613,6 @@
         $('#ovSpot').textContent = BB.fmtUSD(eq.spot || 0);
         $('#ovPlStat').textContent = `${up ? '+' : ''}${BB.fmtUSD(eq.unrealized || 0)}`;
         $('#ovPlStat').className = 'num ' + (up ? 'up' : 'down');
-        const kyc = BB.user.kycStatus || 'none';
-        const twofa = !!(meR.totpEnabled || (meR.user && meR.totpEnabled));
-        const rows = [
-          { ok: twofa, icon: 'fa-shield-halved', label: 'Two-factor login', value: twofa ? 'On' : 'Off' },
-          { ok: kyc === 'approved', icon: 'fa-id-card', label: 'Identity verification', value: kyc === 'approved' ? 'Verified' : kyc === 'pending' ? 'In review' : 'Required' },
-          { ok: true, icon: 'fa-envelope', label: 'Email on file', value: BB.user.email || '—' }
-        ];
-        $('#ovSecurity').innerHTML = rows.map(r => `
-          <div class="ov-sec-row ${r.ok ? 'ok' : 'todo'}">
-            <i class="fas ${r.icon}"></i>
-            <div><b>${r.label}</b><small>${BB.esc(r.value)}</small></div>
-            <i class="fas ${r.ok ? 'fa-circle-check' : 'fa-circle-exclamation'}"></i>
-          </div>`).join('');
-        const cta = $('#ovSecurityCta');
-        if (cta) {
-          cta.href = !twofa ? '#twofaBox' : kyc !== 'approved' ? '/kyc' : '/avoid-scams';
-          cta.innerHTML = !twofa ? '<i class="fas fa-shield-halved"></i> Enable two-factor login'
-            : kyc !== 'approved' ? '<i class="fas fa-id-card"></i> Finish identity verification'
-            : '<i class="fas fa-shield-halved"></i> Review security tips';
-        }
       }
 
       let pfMode = document.cookie.includes('bb_mode=live') ? 'live' : 'demo';

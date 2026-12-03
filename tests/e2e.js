@@ -528,8 +528,13 @@ if (!ADMIN_PW) { console.error('Set ADMIN_PASSWORD=<admin password> to run the e
   ok('mobile market groups use a native dropdown', mktHtml.includes('id="mktCatSelect"') && tradeHtml.includes('id="assetCatSelect"')
     && mktHtml.includes('mkt-cat-pick') && tradeHtml.includes('mkt-cat-pick'), 'category-dropdown');
   const dashHtml = await (await fetch(BASE + '/dashboard')).text();
-  ok('dashboard has portfolio overview + account security', dashHtml.includes('id="ovCard"') && dashHtml.includes('id="ovSecurity"')
-    && dashHtml.includes('id="ovTabs"') && dashHtml.includes('id="ovCash"'), 'dash-overview');
+  // the overview card is the portfolio assets only now; account & security moved
+  // into the header account menu, where it is reachable from every page
+  ok('dashboard portfolio overview is assets only', dashHtml.includes('id="ovCard"') && dashHtml.includes('id="ovTabs"')
+    && dashHtml.includes('id="ovCash"') && !dashHtml.includes('ovSecurity')
+    && !dashHtml.includes('Account &amp; security'), 'dash-overview');
+  ok('account & security lives in the header menu', cjs.includes('id="umSecurity"')
+    && cjs.includes('id="um2fa"') && cjs.includes('Identity verification'), 'menu-security');
   ok('footer hides Log In/Sign Up for signed-in users', cjs.includes('const authBlock = BB.user ?')
     && cjs.includes('id="footLogout"') && cjs.includes("onAuthPage ? '' :"), 'footer-auth');
   const premiumCss = await (await fetch(BASE + '/assets/css/premium.css')).text();

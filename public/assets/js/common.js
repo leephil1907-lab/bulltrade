@@ -877,6 +877,12 @@ function renderHeaderActions() {
             <small>${BB.esc(BB.user.email)}</small>
             <div class="mt-1"><span class="kyc-pill ${kyc}">${kyc === 'approved' ? '<i class="fas fa-circle-check"></i> Verified' : kyc === 'pending' ? '<i class="fas fa-hourglass-half"></i> KYC Review' : kyc === 'rejected' ? '<i class="fas fa-circle-xmark"></i> KYC Rejected' : 'KYC Required'}</span></div>
           </div>
+          <div class="um-sec" id="umSecurity">
+            <div class="um-sec-head"><i class="fas fa-shield-halved"></i> Account &amp; security</div>
+            <a href="/dashboard#twofaBox" id="um2fa"><i class="fas fa-shield-halved"></i><span>Two-factor login</span><b class="todo" id="um2faState">Checking…</b></a>
+            <a href="/kyc"><i class="fas fa-id-card"></i><span>Identity verification</span><b class="${kyc === 'approved' ? 'ok' : 'todo'}">${kyc === 'approved' ? 'Verified' : kyc === 'pending' ? 'In review' : kyc === 'rejected' ? 'Not accepted' : 'Required'}</b></a>
+            <div><i class="fas fa-envelope"></i><span>Email on file</span><b title="${BB.esc(BB.user.email)}">${BB.esc(BB.user.email)}</b></div>
+          </div>
           <a href="/dashboard"><i class="fas fa-gauge-high"></i> ${BB.t('hdr.dashboard')}</a>
           <a href="/funding"><i class="fas fa-wallet"></i> ${BB.t('hdr.funding')}</a>
           <a href="/trading-bots"><i class="fas fa-robot"></i> ${BB.t('hdr.bots')}</a>
@@ -888,7 +894,25 @@ function renderHeaderActions() {
         </div>
       </div>`;
     const av = $('#avatarBtn'), um = $('#userMenu');
-    av.addEventListener('click', e => { e.stopPropagation(); um.classList.toggle('open'); });
+    // 2FA state only exists on /api/auth/me, so it is read once, the first time
+    // the menu is opened — never on page load and never twice.
+    let um2faLoaded = false;
+    const loadUm2fa = async () => {
+      if (um2faLoaded) return;
+      const me = await BB.api('/api/auth/me', { silent: true });
+      if (!me || !me.ok) return;
+      um2faLoaded = true;
+      const on = !!(me.totpEnabled || (me.user && me.totpEnabled));
+      const st = $('#um2faState');
+      if (st) { st.textContent = on ? 'On' : 'Off'; st.className = on ? 'ok' : 'todo'; }
+      const row = $('#um2fa');
+      if (row) row.title = on ? 'Two-factor login is on' : 'Enable two-factor login';
+    };
+    av.addEventListener('click', e => {
+      e.stopPropagation();
+      um.classList.toggle('open');
+      if (um.classList.contains('open')) loadUm2fa();
+    });
     document.addEventListener('click', () => um.classList.remove('open'));
     $('#logoutBtn').addEventListener('click', async () => {
       await BB.api('/api/auth/logout', { method: 'POST', body: {} });
