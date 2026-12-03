@@ -121,6 +121,9 @@ function runSuite(script, env) {
   const env = { BASE_URL: base, ADMIN_PASSWORD: adminPassword };
 
   let failed = 0;
+  console.log('### Telegram Mini App signature suite ###');
+  if (await runSuite('telegram-miniapp.js', {})) failed++;
+
   console.log('### e2e suite ###');
   if (await runSuite('e2e.js', env)) failed++;
   console.log('\n### link check ###');
