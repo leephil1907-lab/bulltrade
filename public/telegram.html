@@ -84,7 +84,7 @@
    $('heroBalance').textContent=money(eq.equity);$('heroSub').textContent='Equity · Available '+money(eq.free);
    $('modeLabel').textContent=state.mode.toUpperCase()+' ACCOUNT';$('tradeMode').textContent=state.mode.toUpperCase();
    $('available').textContent=money(eq.free);$('positionCount').textContent=positions.length;$('pnl').textContent=money(eq.unrealized||0);$('pnl').className=(Number(eq.unrealized||0)>=0?'up':'down');
-   $('kyc').textContent=String(o.kycStatus||'not_submitted').replace('_',' ');$('portEquity').textContent=money(eq.equity);$('portAvailable').textContent=money(eq.available);$('portPositionCount').textContent=positions.length;
+   $('kyc').textContent=String(o.kycStatus||'not_submitted').replace('_',' ');$('portEquity').textContent=money(eq.equity);$('portAvailable').textContent=money(eq.free);$('portPositionCount').textContent=positions.length;
    $('homePositions').innerHTML=positions.length?positions.slice(0,4).map(positionRow).join(''):'<div class="empty">No open positions in this account.</div>';
    $('portPositions').innerHTML=positions.length?positions.map(positionRow).join(''):'<div class="empty">No open positions.</div>';
    $('recentTrades').innerHTML=(b.recentTrades||[]).length?b.recentTrades.slice(0,8).map(t=>'<div class="listrow row"><span><b>'+esc(t.symbol)+'</b> · '+esc(t.side||'')+'</span><span>'+money(t.pnl||0)+'</span></div>').join(''):'<div class="empty">No recent trades.</div>';
@@ -107,7 +107,7 @@
  document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
  document.querySelectorAll('#marketFilters button').forEach(b=>b.addEventListener('click',()=>{state.marketCategory=b.dataset.cat;document.querySelectorAll('#marketFilters button').forEach(x=>x.classList.toggle('active',x===b));renderMarkets()}));
  $('tradeJump').addEventListener('click',()=>showScreen('trade'));
- $('modeToggle').addEventListener('click',async()=>{state.mode=state.mode==='demo'?'live':'demo';$('modeToggle').textContent=state.mode==='demo'?'Switch to live':'Switch to demo';try{await loadOverview()}catch(e){state.mode='demo';toast(e.message)}});
+ $('modeToggle').addEventListener('click',async()=>{const next=state.mode==='demo'?'live':'demo';if(next==='live'&&state.overview.kycStatus!=='approved'){toast('Approved KYC is required for live trading.');return}state.mode=next;$('modeToggle').textContent=state.mode==='demo'?'Switch to live':'Switch to demo';try{await loadOverview()}catch(e){state.mode='demo';$('modeToggle').textContent='Switch to live';toast(e.message)}});
  $('placeTrade').addEventListener('click',async()=>{
    const asset=state.markets.find(a=>a.id===$('tradeAsset').value);if(!asset)return toast('Select a market');
    const mode=state.mode; if(mode==='live'&&state.overview.kycStatus!=='approved')return toast('Approved KYC is required for live trading.');
