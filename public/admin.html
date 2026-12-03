@@ -1379,16 +1379,15 @@ if (target) switchView(target);
           <div class="field"><label>Opens link (optional)</label><input class="input" id="pushUrl" placeholder="/dashboard"></div>
           <button class="btn btn-primary btn-sm" id="pushSendBtn"><i class="fas fa-paper-plane"></i> Send to Everyone</button>
         </div>
-        <div class="admin-card"><h3><i class="fab fa-telegram" style="color:#229ED9"></i> Telegram Alerts</h3>
-          <p class="muted small mb-2">Bot API notifications beside email — same alerts, arriving in Telegram. Create a bot with <b>@BotFather</b> (<code>/newbot</code>), paste its token and save: we read the bot username and register the webhook automatically. Members connect from their dashboard.</p>
+        <div class="admin-card"><h3><i class="fab fa-telegram" style="color:#229ED9"></i> Telegram Alerts (admin only)</h3>
+          <p class="muted small mb-2">Your own operations feed — not a member feature. Once your chat is connected, the bot sends you site events: new signups, KYC submissions and decisions, deposits, withdrawals, purchases, trade activity and triggered price alerts. Create the bot with <b>@BotFather</b> (<code>/newbot</code>), paste its token and save: we read the bot username and register the webhook automatically. Then press <b>Connect my Telegram</b> and press Start in the bot.</p>
           <div class="field"><label>Bot token</label><input class="input" id="tgToken" value="${BB.esc((s.telegram && s.telegram.token) || '')}" placeholder="123456789:AA…" autocomplete="off"></div>
           <div id="tgStatusLine" class="small" style="margin:6px 0 10px;padding:9px 12px;border-radius:9px;background:#faf8f4;border:1px solid #ece3d6">Checking connection…</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn btn-primary btn-sm" id="tgSaveBtn"><i class="fas fa-plug"></i> Save &amp; connect</button>
             <button class="btn btn-outline btn-sm" id="tgRemoveBtn"><i class="fas fa-link-slash"></i> Disconnect bot</button>
           </div>
-          <div class="field" style="margin-top:14px"><label>Broadcast message</label><input class="input" id="tgMsg" maxlength="900" placeholder="e.g. A new demo contest starts Monday"></div>
-          <button class="btn btn-outline btn-sm" id="tgSendBtn"><i class="fas fa-paper-plane"></i> Send to linked members</button>
+          <div id="tgAdminBox" style="margin-top:14px"></div>
         </div>
       <div class="admin-card"><h3><i class="fas fa-outbox" style="color:var(--gold)"></i> Email Outbox (latest 20)</h3>
         <div class="table-wrap" style="box-shadow:none"><table class="dt" style="min-width:0"><thead><tr><th>When</th><th>To</th><th>Subject</th><th>Status</th></tr></thead><tbody id="emailOutbox">
@@ -1456,13 +1455,53 @@ if (target) switchView(target);
         const line = R('tgStatusLine'); if (!line) return;
         const st = await api('/api/admin/telegram');
         if (!st.ok) { line.textContent = 'Could not read Telegram status.'; return; }
-        if (st.configured) {
-          line.innerHTML = '<i class="fas fa-check-circle" style="color:var(--green-deep)"></i> Connected to <b>@' + BB.esc(st.botUsername) + '</b> · <b>' + st.linkedUsers + '</b> member(s) linked<br><span class="muted">Webhook: ' + BB.esc(st.webhookUrl) + '</span>';
-          line.style.background = '#f2fbf5'; line.style.borderColor = '#bfe6cd';
-        } else {
-          line.innerHTML = '<i class="fas fa-exclamation-triangle" style="color:#b4451f"></i> <b>Not configured</b> — no bot token saved, so members cannot connect Telegram. Email notifications are unaffected.';
+        const box = R('tgAdminBox');
+        if (!st.configured) {
+          line.innerHTML = '<i class="fas fa-exclamation-triangle" style="color:#b4451f"></i> <b>Not configured</b> — no bot token saved, so no site alerts can be delivered to Telegram.';
           line.style.background = '#fff6f2'; line.style.borderColor = '#f0cdbd';
+          if (box) box.innerHTML = '';
+          return;
         }
+        line.innerHTML = '<i class="fas fa-check-circle" style="color:var(--green-deep)"></i> Bot connected as <b>@' + BB.esc(st.botUsername) + '</b><br><span class="muted">Webhook: ' + BB.esc(st.webhookUrl) + '</span>';
+        line.style.background = '#f2fbf5'; line.style.borderColor = '#bfe6cd';
+        if (!box) return;
+        if (st.adminLinked) {
+          box.innerHTML = '<p class="small" style="margin:0 0 9px"><i class="fab fa-telegram" style="color:#229ED9"></i> <b>Your chat is connected</b>' +
+            (st.adminUsername ? ' · @' + BB.esc(st.adminUsername) : '') + ' · chat ' + BB.esc(st.adminChatId) + '</p>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+            '<button class="btn btn-primary btn-sm" id="tgTestBtn"><i class="fas fa-paper-plane"></i> Send test alert</button>' +
+            '<button class="btn btn-outline btn-sm" id="tgUnlinkBtn"><i class="fas fa-link-slash"></i> Disconnect my Telegram</button></div>';
+          R('tgTestBtn').addEventListener('click', async () => {
+            const b = R('tgTestBtn'); b.disabled = true;
+            const r2 = await api('/api/admin/telegram/test', { method: 'POST', body: {} });
+            b.disabled = false;
+            toast(r2.message || r2.error, r2.ok ? 'success' : 'error');
+          });
+          R('tgUnlinkBtn').addEventListener('click', async () => {
+            if (!confirm('Disconnect your Telegram chat? Site alerts stop going to Telegram until you connect again.')) return;
+            const r2 = await api('/api/admin/telegram/unlink', { method: 'POST', body: {} });
+            if (r2.ok) { toast(r2.message, 'success'); loadTelegram(); } else toast(r2.error, 'error');
+          });
+          return;
+        }
+        box.innerHTML = '<button class="btn btn-primary" id="tgConnectBtn"><i class="fab fa-telegram"></i> Connect my Telegram</button>' +
+          '<p class="muted small" style="margin:8px 0 0">You will open the bot and press Start once. The chat link is stored only for this deployment.</p>' +
+          '<div id="tgCodeBox" style="margin-top:10px"></div>';
+        R('tgConnectBtn').addEventListener('click', async () => {
+          const t = await api('/api/admin/telegram/link', { method: 'POST', body: {} });
+          if (!t.ok) return toast(t.error, 'error');
+          R('tgCodeBox').innerHTML = '<div class="small" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
+            '<code style="font-size:15px;letter-spacing:1.4px;padding:7px 11px;border:1px dashed #7fc4e8;border-radius:8px;background:#fff">' + BB.esc(t.code) + '</code>' +
+            '<a class="btn btn-primary btn-sm" href="' + BB.esc(t.deepLink) + '" target="_blank" rel="noopener"><i class="fab fa-telegram"></i> Open Telegram</a>' +
+            '<span class="muted">expires in 15 min · this card updates itself</span></div>';
+          window.open(t.deepLink, '_blank', 'noopener');
+          const started = Date.now();
+          const timer = setInterval(async () => {
+            if (Date.now() - started > 15 * 60 * 1000) return clearInterval(timer);
+            const s = await api('/api/admin/telegram', { silent: true });
+            if (s.ok && s.adminLinked) { clearInterval(timer); toast('Telegram connected — site alerts will arrive in your chat', 'success'); loadTelegram(); }
+          }, 4000);
+        });
       }
       loadTelegram();
       R('tgSaveBtn').addEventListener('click', async () => {
@@ -1476,15 +1515,9 @@ if (target) switchView(target);
         loadTelegram();
       });
       R('tgRemoveBtn').addEventListener('click', async () => {
-        if (!confirm('Disconnect the Telegram bot? Members will stop receiving Telegram alerts until a new token is saved.')) return;
+        if (!confirm('Disconnect the Telegram bot? No site alerts will be delivered to Telegram until a new token is saved.')) return;
         const r2 = await api('/api/admin/telegram', { method: 'POST', body: { token: '' } });
         if (r2.ok) { toast(r2.message, 'success'); loadTelegram(); } else toast(r2.error, 'error');
-      });
-      R('tgSendBtn').addEventListener('click', async () => {
-        const message = R('tgMsg').value.trim();
-        if (!message) return toast('Type a message to broadcast', 'error');
-        const r2 = await api('/api/admin/telegram/broadcast', { method: 'POST', body: { message } });
-        if (r2.ok) { toast(r2.message, 'success'); R('tgMsg').value = ''; } else toast(r2.error, 'error');
       });
 
       R('saveSettings').addEventListener('click', async () => {
