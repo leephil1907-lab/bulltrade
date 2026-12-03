@@ -78,12 +78,12 @@
    const book=await api('/api/trading/state?mode='+state.mode);
    state.book=book;renderOverview();
  }
- async function loadMarkets(){try{const r=await api('/api/markets');state.markets=r.assets||[];renderMarkets();$('marketStamp').textContent=r.updatedAt?'Updated '+new Date(r.updatedAt).toLocaleTimeString():'Live feed';$('assetCount').textContent=state.markets.length;$('gainerCount').textContent=state.markets.filter(a=>Number(a.changePct)>0).length;$('loserCount').textContent=state.markets.filter(a=>Number(a.changePct)<0).length;$('feedTime').textContent='Live';populateAssetPickers()}catch(e){$('connection').textContent='● FEED ISSUE'}}
+ async function loadMarkets(){try{const r=await api('/api/markets');state.markets=r.assets||[];renderMarkets();$('marketStamp').textContent=r.updated?'Updated '+new Date(r.updated).toLocaleTimeString():'Live feed';$('assetCount').textContent=state.markets.length;$('gainerCount').textContent=state.markets.filter(a=>Number(a.changePct)>0).length;$('loserCount').textContent=state.markets.filter(a=>Number(a.changePct)<0).length;$('feedTime').textContent='Live';populateAssetPickers()}catch(e){$('connection').textContent='● FEED ISSUE'}}
  function renderOverview(){
    const o=state.overview,b=state.book,eq=b.equity||{},positions=b.positions||[];
-   $('heroBalance').textContent=money(eq.equity);$('heroSub').textContent='Equity · Available '+money(eq.available);
+   $('heroBalance').textContent=money(eq.equity);$('heroSub').textContent='Equity · Available '+money(eq.free);
    $('modeLabel').textContent=state.mode.toUpperCase()+' ACCOUNT';$('tradeMode').textContent=state.mode.toUpperCase();
-   $('available').textContent=money(eq.available);$('positionCount').textContent=positions.length;$('pnl').textContent=money(eq.unrealizedPnl||0);$('pnl').className=(Number(eq.unrealizedPnl||0)>=0?'up':'down');
+   $('available').textContent=money(eq.free);$('positionCount').textContent=positions.length;$('pnl').textContent=money(eq.unrealized||0);$('pnl').className=(Number(eq.unrealized||0)>=0?'up':'down');
    $('kyc').textContent=String(o.kycStatus||'not_submitted').replace('_',' ');$('portEquity').textContent=money(eq.equity);$('portAvailable').textContent=money(eq.available);$('portPositionCount').textContent=positions.length;
    $('homePositions').innerHTML=positions.length?positions.slice(0,4).map(positionRow).join(''):'<div class="empty">No open positions in this account.</div>';
    $('portPositions').innerHTML=positions.length?positions.map(positionRow).join(''):'<div class="empty">No open positions.</div>';
