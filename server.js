@@ -2140,6 +2140,9 @@ api['POST /api/admin/tx'] = async (req, res, body, cookies) => {
     if (tx.type === 'withdraw') {
       const tu = D.find('users', x => x.id === tx.userId);
       if (tu) telegram.notifyUser(tu, `⚠️ <b>Withdrawal declined</b>\n$${Number(tx.amountUsd).toFixed(2)} is back in your live wallet. ${telegram.esc(tx.adminNote || '')}`);
+    } else if (tx.type === 'deposit') {
+      const tu = D.find('users', x => x.id === tx.userId);
+      if (tu) telegram.notifyUser(tu, `⚠️ <b>Deposit not verified</b>\nWe could not verify your $${Number(tx.amountUsd).toFixed(2)} ${telegram.esc(tx.asset)} deposit. ${telegram.esc(tx.adminNote || 'Contact support with your TXID.')}`);
     }
     ok(res, { message: 'Transaction rejected' + (tx.type === 'withdraw' ? ' and funds returned to user wallet' : '') });
   } else fail(res, 400, 'Unknown action');
