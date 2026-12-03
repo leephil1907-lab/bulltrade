@@ -145,6 +145,39 @@ if (!ADMIN_PW) { console.error('Set ADMIN_PASSWORD=<admin password> to run the e
   r = await req('POST', '/api/auth/reset', { token, password: 'Another123!' });
   ok('reset token single-use', r.status === 400);
 
+  console.log('== PROFILE PICTURE ==');
+  {
+    // The server sniffs magic bytes and only stores >=100 bytes, so build a
+    // PNG-signature buffer rather than depending on a particular photo file.
+    const pngBytes = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(200, 1)]);
+    const PNG_DATA = 'data:image/png;base64,' + pngBytes.toString('base64');
+    r = await req('POST', '/api/me/avatar', { image: PNG_DATA });
+    ok('avatar upload requires auth', r.status === 401);
+    r = await req('POST', '/api/me/avatar', { image: 'not-an-image' }, userCookie);
+    ok('avatar rejects a non-data-URL', r.status === 400);
+    r = await req('POST', '/api/me/avatar', { image: 'data:image/png;base64,' + pngBytes.subarray(0, 20).toString('base64') }, userCookie);
+    ok('avatar rejects an empty image', r.status === 400);
+    // Claim JPEG while sending PNG: only the bytes may decide the type.
+    r = await req('POST', '/api/me/avatar', { image: 'data:image/jpeg;base64,' + pngBytes.toString('base64') }, userCookie);
+    ok('avatar trusts magic bytes, not the data-URL label', r.status === 400);
+    r = await req('POST', '/api/me/avatar', { image: 'data:image/png;base64,' + Buffer.from('<html>' + 'x'.repeat(200)).toString('base64') }, userCookie);
+    ok('avatar rejects non-image bytes', r.status === 400);
+    r = await req('POST', '/api/me/avatar', { image: PNG_DATA }, userCookie);
+    ok('avatar upload accepted', r.data.ok && !!r.data.user.avatar, r.data);
+    const avatarUrl = r.data.user.avatar;
+    ok('avatar URL is a versioned /api/avatar link', /^\/api\/avatar\?u=/.test(avatarUrl) && /[?&]v=\d+/.test(avatarUrl), avatarUrl);
+    const ar = await fetch(BASE + avatarUrl);
+    ok('avatar served publicly as an image', ar.status === 200 && (ar.headers.get('content-type') || '').startsWith('image/png'), { status: ar.status, type: ar.headers.get('content-type') });
+    ok('avatar bytes round-trip', (await ar.arrayBuffer()).byteLength === pngBytes.length);
+    r = await req('GET', '/api/auth/me', null, userCookie);
+    ok('me exposes the uploaded avatar', r.data.user.avatar === avatarUrl, r.data.user && r.data.user.avatar);
+    r = await req('GET', '/api/avatar?u=nobody-' + Date.now());
+    ok('avatar 404 for an unknown user', r.status === 404);
+    r = await req('DELETE', '/api/me/avatar', {}, userCookie);
+    ok('avatar removal ok', r.data.ok && !r.data.user.avatar, r.data);
+    ok('avatar file gone after removal', (await fetch(BASE + avatarUrl)).status === 404);
+  }
+
   console.log('== TRADING (DEMO) ==');
   r = await req('GET', '/api/trading/state', null, userCookie);
   ok('state demo default', r.data.ok && r.data.mode === 'demo' && r.data.equity.free === 10000);
@@ -338,6 +371,10 @@ if (!ADMIN_PW) { console.error('Set ADMIN_PASSWORD=<admin password> to run the e
   ok('product purchase approved & unlocked', r.data.ok);
   r = await req('GET', '/api/store/purchases', null, userCookie);
   ok('purchase completed in user list', r.data.purchases.some(p => p.productId === 'cheat' && p.status === 'completed'));
+  r = await req('GET', '/api/admin/health', null, adminCookie);
+  ok('admin platform health has the internal snapshot', r.data.ok && r.data.health && r.data.health.trading && r.data.health.markets && r.data.health.database && r.data.health.persistence && typeof r.data.health.persistence.backupSync === 'boolean', r.data);
+  r = await req('GET', '/api/admin/health', null, userCookie);
+  ok('admin platform health blocked for non-admin', r.status === 403);
   r = await req('GET', '/api/admin/overview', null, adminCookie);
   ok('overview stats', r.data.ok && r.data.stats.totalUsers >= 5 && r.data.stats.kycPending >= 1, r.data.stats);
   // find our test user
@@ -420,6 +457,17 @@ if (!ADMIN_PW) { console.error('Set ADMIN_PASSWORD=<admin password> to run the e
   ok('my bots shows 1 allocation', r.data.ok && r.data.allocations.length === 1 && r.data.allocations[0].total >= 450 && r.data.allocations[0].total <= 540, r.data.allocations[0] && r.data.allocations[0].total); // upper bound loose: live bot mirrors can add P/L mid-test
   r = await req('POST', '/api/copy/stop', { allocationId: allocId }, userCookie);
   ok('bot stopped, funds returned', r.data.ok && r.data.returned >= 450 && r.data.returned <= 540, r.data);
+  // Demo bot path: demo practice must not be gated by the bot's LIVE minimum.
+  r = await req('GET', '/api/funding/summary', null, userCookie);
+  const liveFree = r.data.live && r.data.live.free;
+  ok('demo path prep: live portfolio starts above the bot minimum', liveFree >= bot.minBalance, liveFree);
+  r = await req('POST', '/api/admin/balance', { userId, mode: 'live', amountUsd: -liveFree, note: 'demo path: drop below min' }, adminCookie);
+  ok('demo path prep: live portfolio moved below the bot minimum', r.data.ok, r.data);
+  r = await req('POST', '/api/bots/activate', { botId: bot.id, key: connKey, mode: 'demo', amount: 500 }, userCookie);
+  ok('demo bot activates below the live minimum', r.data.ok && !!r.data.allocation, r.data);
+  const demoAllocId = r.data.allocation && r.data.allocation.id;
+  r = await req('POST', '/api/copy/stop', { allocationId: demoAllocId }, userCookie);
+  ok('demo allocation stopped and funds returned', r.data.ok && r.data.returned >= 450 && r.data.returned <= 540, r.data);
   // balance adjust
   r = await req('POST', '/api/admin/balance', { userId, mode: 'live', amountUsd: 250, note: 'promo credit' }, adminCookie);
   ok('balance adjusted +250', r.data.ok && r.data.newBalance > 100, r.data);

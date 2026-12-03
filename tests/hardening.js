@@ -216,6 +216,7 @@ const xff = ip => ({ 'X-Forwarded-For': ip });
     ok('/healthz reports the limiter is enabled', health.json && health.json.rateLimit && health.json.rateLimit.enabled === true, health.json && health.json.rateLimit);
     ok('/healthz reports the persistent data dir', health.json && health.json.persistence && health.json.persistence.dataDir === dataDir, health.json && health.json.persistence);
     ok('/healthz reports the db file size', health.json && health.json.persistence && typeof health.json.persistence.dbBytes === 'number');
+    ok('/healthz no longer dumps internal platform state', health.json && !('database' in health.json) && !('trading' in health.json) && !('markets' in health.json) && !('backupSync' in (health.json.persistence || {})), health.json && Object.keys(health.json));
 
     // Deliberately invalid payloads: the limiter consumes quota BEFORE the
     // handler runs, so these return 400 while still counting toward the bucket.

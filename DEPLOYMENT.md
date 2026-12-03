@@ -73,17 +73,20 @@ reports the resolved data directory and how large the database has grown:
 
 ```json
 {
-  "service": "bulltrade",
   "ok": true,
+  "uptime": 184320,
   "persistence": {
     "dataDir": "/var/data",
     "dbBytes": 184320,
-    "uploads": "/var/data/uploads",
-    "backupSync": false
+    "uploads": "/var/data/uploads"
   },
   "rateLimit": { "enabled": true }
 }
 ```
+
+The public probe deliberately omits account counts, market-feed state and
+trading limits. Sign in as the admin and open **Admin → Overview → Platform
+Health**, or call **`GET /api/admin/health`**, for that fuller snapshot.
 
 - `dataDir` must read **`/var/data`**. Anything else means `DATA_DIR` and the
   disk mount disagree.
@@ -211,7 +214,7 @@ mirror for the process, so it still cannot overwrite your backup.
 
 | Endpoint | Use |
 |---|---|
-| `GET /healthz` | Liveness. Always `200` once the HTTP server is listening. Reports uptime, record counts, `persistence.dataDir`, `persistence.dbBytes` and `rateLimit.enabled`. **This is what `render.yaml` points Render's health check at** |
+| `GET /healthz` | Liveness. Always `200` once the HTTP server is listening. Reports uptime, `persistence.dataDir`, `persistence.dbBytes`, `persistence.uploads` and `rateLimit.enabled`. Account counts and trading limits are admin-only (`GET /api/admin/health`). **This is what `render.yaml` points Render's health check at** |
 | `GET /readyz` | Readiness. `200` only once the database is loaded *and* the market feed has populated; otherwise `503`. Point an external uptime monitor here if you want to be alerted on a half-booted instance |
 | `GET /` | `200` — fine for a third-party pinger |
 

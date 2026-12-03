@@ -506,15 +506,20 @@ if (target) switchView(target);
     }
 
     // ---------- platform health ----------
-    // Reads the same /healthz snapshot the deploy health check uses, so the owner
-    // can confirm from this console that the disk is genuinely mounted, that
-    // request throttling is on, and that the off-site backup mirror is running —
-    // the three things that are invisible from the website itself.
+    // Reads the admin-only platform snapshot (the public /healthz now carries
+    // only the deploy probe fields), so the owner can confirm from this console
+    // that the disk is genuinely mounted, that request throttling is on, and
+    // that the off-site backup mirror is running — the three things that are
+    // invisible from the website itself.
     async function loadHealth() {
       const box = R('healthBox'); if (!box) return;
       let h = null;
-      try { h = await (await fetch('/healthz', { credentials: 'same-origin' })).json(); } catch (e) { h = null; }
-      if (!h || !h.ok) return box.innerHTML = admEmpty('fa-heart-pulse', 'Health probe unavailable', 'The server did not answer /healthz.');
+      try {
+        const r = await fetch('/api/admin/health', { credentials: 'same-origin' });
+        const j = await r.json();
+        h = r.ok && j.ok ? j.health : null;
+      } catch (e) { h = null; }
+      if (!h || !h.ok) return box.innerHTML = admEmpty('fa-heart-pulse', 'Health probe unavailable', 'The server did not answer /api/admin/health.');
       const up = h.uptime || 0;
       const diskOk = /^\/var\/data\/?$/.test(String((h.persistence || {}).dataDir || ''));
       const bytes = (h.persistence || {}).dbBytes || 0;

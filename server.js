@@ -296,7 +296,9 @@ api['POST /api/admin/broadcast'] = async (req, res, body, cookies) => {
   return ok(res, { sent, failed, skipped, total: recipients.length });
 };
 
-function healthSnapshot() {
+// Full platform health, for the signed-in admin console only. The public
+// /healthz keeps just what a deploy probe (and the persistence tests) needs.
+function platformHealthSnapshot() {
   const db = D.db();
   // Report where data actually lives and how big it has grown. After the first
   // paid deploy, GET /healthz is the fastest way to confirm the Render disk is
@@ -319,7 +321,21 @@ function healthSnapshot() {
       // off-site GitHub mirror — optional once the persistent disk is attached
       backupSync: !!Backup.enabled
     },
-    // enough to verify RATE_LIMIT after a deploy, without exposing traffic counts
+    rateLimit: { enabled: RateLimit.enabled }
+  };
+}
+
+// Public liveness snapshot. Deliberately narrow: a deploy probe needs uptime and
+// the disk wiring, and the persistence suite needs the same two fields. Account
+// counts, feed state, trading limits and the backup mirror stay behind the admin
+// console so an anonymous request cannot map the platform's internals.
+function healthSnapshot() {
+  let dbBytes = 0;
+  try { dbBytes = fs.statSync(D.DB_FILE).size; } catch (e) { /* not written yet */ }
+  return {
+    ok: true,
+    uptime: Math.round(process.uptime()),
+    persistence: { dataDir: path.dirname(D.DB_FILE), dbBytes, uploads: D.UPLOAD_DIR },
     rateLimit: { enabled: RateLimit.enabled }
   };
 }
@@ -2177,6 +2193,11 @@ api['GET /api/admin/ledger'] = async (req, res, body, cookies, query) => {
     live: D.reconcileWallet(u.id, 'live')
   }));
   ok(res, { entries: D.db().ledger.slice().sort((a,b) => b.createdAt-a.createdAt).slice(0,250), users: rows });
+};
+
+api['GET /api/admin/health'] = async (req, res, body, cookies) => {
+  const admin = requireAdmin(req, res, cookies); if (!admin) return;
+  ok(res, { health: platformHealthSnapshot() });
 };
 
 api['GET /api/admin/audit'] = async (req, res, body, cookies) => {
