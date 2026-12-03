@@ -119,11 +119,15 @@
       $('#botList').innerHTML = bots.map(b => {
         const s = b.stats, g = b.strategy || {};
         const st = botState(b);
+        // The minimum balance is a LIVE-money requirement. A key holder below it
+        // can still practise in demo, so the card opens the modal in demo mode
+        // instead of offering a live path the server would refuse.
+        const liveReady = !!ctx && ctx.liveEquity >= b.minBalance;
         let btn = '';
         if (st.key === 'active') btn = `<span class="badge badge-green" style="margin-bottom:8px"><i class="fas fa-screwdriver-wrench"></i> MANAGING YOUR ALLOCATION</span><br><button class="btn btn-danger btn-sm mt-1" data-stopbot="${b.id}"><i class="fas fa-stop"></i> Stop Bot</button>`;
-        else if (st.key === 'activate') btn = `<button class="btn btn-gold btn-sm mt-1" data-activate="${b.id}"><i class="fas fa-bolt"></i> Activate Bot</button><div class="muted small mt-1"><i class="fas fa-key"></i> Key issued — ready to activate</div>`;
+        else if (st.key === 'activate') btn = `<button class="btn btn-gold btn-sm mt-1" data-activate="${b.id}" data-mode="${liveReady ? 'live' : 'demo'}"><i class="fas fa-bolt"></i> Activate Bot</button><div class="muted small mt-1"><i class="fas fa-key"></i> Key issued — ${liveReady ? 'ready to trade live' : 'live needs $' + b.minBalance.toLocaleString() + ' · demo is unlocked'}</div>`;
         else if (st.key === 'pending') btn = `<button class="btn btn-outline btn-sm mt-1" disabled><i class="fas fa-hourglass-half"></i> Key Under Review…</button>`;
-        else if (st.key === 'locked') btn = `<button class="btn btn-outline btn-sm mt-1" disabled><i class="fas fa-lock"></i> Requires $${b.minBalance.toLocaleString()} portfolio</button><div class="muted small mt-1">Your live portfolio: <b>$${(ctx ? ctx.liveEquity : 0).toLocaleString()}</b></div>`;
+        else if (st.key === 'locked') btn = `<button class="btn btn-outline btn-sm mt-1" disabled><i class="fas fa-lock"></i> Requires $${b.minBalance.toLocaleString()} live portfolio</button><div class="muted small mt-1">Your live portfolio: <b>$${(ctx ? ctx.liveEquity : 0).toLocaleString()}</b> · demo practice unlocks with a connection key</div>`;
         else if (st.key === 'kyc') btn = `<a class="btn btn-gold btn-sm mt-1" href="/kyc"><i class="fas fa-id-card"></i> ${BB.t('tbo.kycBtn')}</a><div class="muted small mt-1">${BB.t('tbo.kycNote')}</div>`;
         else if (st.key === 'anon') btn = `<a class="btn btn-primary btn-sm mt-1" href="/login?next=/trading-bots"><i class="fas fa-right-to-bracket"></i> Log In to Activate</a>`;
         else btn = `<button class="btn btn-primary btn-sm mt-1" data-request="${b.id}"><i class="fas fa-key"></i> Request Connection Key</button>`;
@@ -196,7 +200,7 @@
       }).join('') || '<div class="card empty-state">No bots available yet — check back soon.</div>';
 
       $$('[data-request]').forEach(el => el.addEventListener('click', () => requestKey(el.dataset.request)));
-      $$('[data-activate]').forEach(el => el.addEventListener('click', () => activateModal(el.dataset.activate)));
+      $$('[data-activate]').forEach(el => el.addEventListener('click', () => activateModal(el.dataset.activate, el.dataset.mode)));
       $$('[data-stopbot]').forEach(el => el.addEventListener('click', async () => {
         const st = botState(bots.find(b => b.id === el.dataset.stopbot) || {});
         const allocId = st.alloc && st.alloc.allocId;
@@ -226,34 +230,38 @@
       });
     }
 
-    function activateModal(botId) {
+    function activateModal(botId, mode) {
       if (!BB.user) return location.href = '/login?next=' + encodeURIComponent('/trading-bots');
       const b = bots.find(x => x.id === botId); if (!b) return;
       const st = botState(b);
       const myKey = st.req ? st.req.key : '';
+      const wantLive = mode === 'live';
       const bd = BB.modal(`Activate ${BB.esc(b.name)}`, `
         <div class="alert alert-info" style="display:block"><i class="fas fa-circle-info"></i> The bot will place and manage trades inside your allocation, proportionally to its own book, with its own TP/SL discipline. Stop anytime to return your funds.</div>
-        <div class="field"><label>Connection key</label>
-          <input class="input" id="botKey" value="${BB.esc(myKey)}" placeholder="BB-XXXX-XXXX" style="font-family:monospace;letter-spacing:1px">
-          <div class="hint">The key issued to you by our team after approval.</div></div>
         <div class="field"><label>Bot manages</label>
           <select class="input" id="botMode">
-            <option value="demo">DEMO wallet — practice risk-free</option>
-            <option value="live">LIVE wallet — requires KYC</option>
+            <option value="demo">DEMO wallet — practice, no key needed</option>
+            <option value="live">LIVE wallet — KYC + connection key</option>
           </select></div>
+        <div class="field"><label>Connection key</label>
+          <input class="input" id="botKey" value="${BB.esc(myKey)}" placeholder="BB-XXXX-XXXX" style="font-family:monospace;letter-spacing:1px">
+          <div class="hint">The key issued to you by our team after approval. Demo practice uses the same key but needs no minimum live balance.</div></div>
         <div class="field"><label>Allocation (USD) — min $${minCopy}</label>
           <input class="input num" id="botAmount" type="number" min="${minCopy}" step="any" value="${minCopy}">
           <div class="hint" id="botBal">—</div></div>
         <button class="btn btn-gold btn-block btn-lg" id="botGoBtn"><i class="fas fa-bolt"></i> Activate Bot</button>`);
+      if (wantLive) $('#botMode', bd).value = 'live';
       $('#botBal', bd).textContent = 'Loading balances…';
       BB.api('/api/auth/me', { silent: true }).then(r => {
         if (r.ok) $('#botBal', bd).innerHTML = `Demo free: <b>$${(r.demo.free || 0).toLocaleString()}</b> · Live free: <b>$${(r.live.free || 0).toLocaleString()}</b>`;
       });
       $('#botGoBtn', bd).addEventListener('click', async () => {
         const btn = $('#botGoBtn', bd); btn.disabled = true;
+        const mode = $('#botMode', bd).value;
+        const keyEl = $('#botKey', bd);
         const r = await BB.api('/api/bots/activate', {
           method: 'POST',
-          body: { botId, key: $('#botKey', bd).value.trim(), mode: $('#botMode', bd).value, amount: parseFloat($('#botAmount', bd).value) }
+          body: { botId, key: keyEl ? keyEl.value.trim() : '', mode, amount: parseFloat($('#botAmount', bd).value) }
         });
         btn.disabled = false;
         if (r.ok) { bd.remove(); BB.toast(r.message, 'success'); refresh(); }

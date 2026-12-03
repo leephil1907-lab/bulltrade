@@ -637,3 +637,31 @@ tr.adm-empty-row td { padding: 0 !important; background: #fff; }
 .muted.sm { font-size: 12px; line-height: 1.55; margin: 0; }
 .row { display: flex; }
 .gap-1 { gap: 8px; }
+
+/* ============================================================
+   OPERATOR CARD · ACCOUNT CHIP · PLATFORM HEALTH
+   ============================================================ */
+.adm-op {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 6px; padding: 9px 10px;
+  border-radius: 12px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .10);
+}
+.adm-op img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
+.adm-op b { display: block; color: #fff; font-family: var(--font-head); font-size: 13px; line-height: 1.2; }
+.adm-op small { display: block; color: #cdb697; font-size: 10px; letter-spacing: 1.3px; text-transform: uppercase; }
+.admin-side .side-foot #admWho b { display: block; color: #fff; font-size: 12.5px; font-family: var(--font-head); }
+.admin-side .side-foot #admWho small { display: block; color: #cdb697; font-size: 10.5px; margin-top: 2px; }
+
+.health-row {
+  display: flex; align-items: center; gap: 9px; padding: 8px 0;
+  border-bottom: 1px dashed var(--line); font-size: 12.5px;
+}
+.health-row:last-of-type { border-bottom: 0; }
+.health-row i { color: var(--green); font-size: 12px; flex: 0 0 auto; }
+.health-row.warn i { color: #d08a1e; }
+.health-row > span { color: var(--ink-dim); font-family: var(--font-head); letter-spacing: .3px; }
+.health-row > b { margin-left: auto; text-align: right; font-family: var(--font-head); font-size: 12px; }
+.health-row.warn > b { color: #b06f10; }
+@media (max-width: 620px) {
+  .health-row { flex-wrap: wrap; }
+  .health-row > b { margin-left: 21px; width: 100%; text-align: left; }
+}

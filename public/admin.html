@@ -40,6 +40,7 @@
         <img src="/assets/img/brand/logo.png" alt="" style="width:64px;height:64px;border-radius:16px;margin:0 auto 16px">
         <h1 style="font-size:24px">Admin Console</h1>
         <p class="muted small">Blockchain Bullhorn back office — authorized staff only.</p>
+        <p class="muted small" style="margin-top:6px"><b style="color:var(--gold)">Calvin Hill</b> · Founder &amp; Owner</p>
       </div>
       <div class="alert alert-error" id="admAlert"></div>
       <form id="admLoginForm">
@@ -56,8 +57,12 @@
     <aside class="admin-side">
       <a class="brand" href="/" style="text-decoration:none">
         <img src="/assets/img/brand/logo.png" alt="" style="width:40px;height:40px;border-radius:10px">
-        <div class="brand-name" style="font-size:15px">Blockchain <span>Bullhorn</span><small>Admin Console</small></div>
+        <div class="brand-name" style="font-size:15px">Blockchain <span>Bullhorn</span><small>Operations Console</small></div>
       </a>
+      <div class="adm-op">
+        <img alt="Calvin Hill" src="/assets/img/community/founder.jpg"/>
+        <div><b>Calvin Hill</b><small>Founder &amp; Owner</small></div>
+      </div>
       <nav id="admNav">
       <div class="nav-group-label">Operations</div>
         <a data-view="overview" class="active"><i class="fas fa-gauge-high"></i> Overview</a>
@@ -153,7 +158,9 @@
       R('adminShell').style.display = 'grid';
       const h = R('site-header'), f = R('site-footer');
       if (h) h.remove(); if (f) f.remove();
-      R('admWho').textContent = ME.email;
+      R('admWho').innerHTML = `<b>${BB.esc(ME.name || 'Calvin Hill')}</b><small>${BB.esc(ME.email)}</small>`;
+      const admInitials = (ME.name || ME.email || 'CH').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+      const admAv = document.querySelector('.adm-av'); if (admAv) admAv.textContent = admInitials;
       const logout = async () => { await api('/api/auth/logout', { method: 'POST', body: {} }); location.reload(); };
       R('admLogout').addEventListener('click', logout);
       R('admMenuLogout').addEventListener('click', logout);
@@ -480,6 +487,13 @@ ${r.topLosers.map(a => `<div class="mv-row"><span>${a.symbol}</span><b class="do
                 <h3><i class="fas fa-clock-rotate-left" style="color:var(--gold)"></i> Recent Activity <a class="adm-card-link" href="#" data-goto="audit">Audit log <i class="fas fa-angle-right"></i></a></h3>
               <div class="act-list">${activity}</div>
                 </div>
+        </div>
+
+        <div class="adm-cols" style="margin-top:18px">
+          <div class="admin-card">
+            <h3><i class="fas fa-heart-pulse" style="color:var(--gold)"></i> Platform Health <span class="muted" id="healthAt"></span></h3>
+            <div id="healthBox"><span class="skeleton" style="width:100%;height:70px"></span></div>
+          </div>
         </div>`;
 
 $$('[data-goto]').forEach(el => el.addEventListener('click', e => {
@@ -488,6 +502,35 @@ const target = el.dataset.goto || el.getAttribute('data-goto');
 if (target) switchView(target);
 }));
       $$('[data-user]').forEach(tr => tr.addEventListener('click', () => { switchView('users'); setTimeout(() => openUser(tr.dataset.user), 300); }));
+      loadHealth();
+    }
+
+    // ---------- platform health ----------
+    // Reads the same /healthz snapshot the deploy health check uses, so the owner
+    // can confirm from this console that the disk is genuinely mounted, that
+    // request throttling is on, and that the off-site backup mirror is running —
+    // the three things that are invisible from the website itself.
+    async function loadHealth() {
+      const box = R('healthBox'); if (!box) return;
+      let h = null;
+      try { h = await (await fetch('/healthz', { credentials: 'same-origin' })).json(); } catch (e) { h = null; }
+      if (!h || !h.ok) return box.innerHTML = admEmpty('fa-heart-pulse', 'Health probe unavailable', 'The server did not answer /healthz.');
+      const up = h.uptime || 0;
+      const diskOk = /^\/var\/data\/?$/.test(String((h.persistence || {}).dataDir || ''));
+      const bytes = (h.persistence || {}).dbBytes || 0;
+      const row = (label, value, warn) => `<div class="health-row${warn ? ' warn' : ''}">
+        <i class="fas ${warn ? 'fa-triangle-exclamation' : 'fa-circle-check'}"></i>
+        <span>${label}</span><b>${BB.esc(String(value))}</b></div>`;
+      box.innerHTML = [
+        row('Service uptime', Math.floor(up / 86400) + 'd ' + Math.floor((up % 86400) / 3600) + 'h', false),
+        row('Data directory', (h.persistence || {}).dataDir + (diskOk ? ' · persistent disk' : ' · not the documented /var/data mount'), !diskOk),
+        row('Database size', bytes ? (bytes / 1048576).toFixed(1) + ' MB' : 'not written yet', false),
+        row('Backup mirror', (h.persistence || {}).backupSync ? 'on — restored automatically on boot' : 'off', !(h.persistence || {}).backupSync),
+        row('Request throttling', (h.rateLimit || {}).enabled ? 'enabled' : 'DISABLED — set RATE_LIMIT=on', !(h.rateLimit || {}).enabled),
+        row('Trading', ((h.trading || {}).enabled ? 'enabled' : 'paused') + ' · live ' + ((h.trading || {}).liveEnabled ? 'on' : 'off') + ' · max ' + ((h.trading || {}).maxLeverage || '?') + '× / ' + BB.fmtUSD((h.trading || {}).maxOrderUsd || 0) + ' order', false),
+        row('Market feed', ((h.markets || {}).assets || 0) + ' assets · ' + ((h.markets || {}).lastRefresh ? BB.timeAgo(h.markets.lastRefresh) : 'not loaded'), !(h.markets || {}).assets)
+      ].join('') + `<p class="muted small" style="margin:12px 0 0"><i class="fas fa-circle-info"></i> If the data directory is not the disk mount, the database is only surviving through the backup mirror — check the disk mount path in Render.</p>`;
+      const at = R('healthAt'); if (at) at.textContent = '· checked ' + new Date().toLocaleTimeString();
     }
 
     async function viewUsers() {

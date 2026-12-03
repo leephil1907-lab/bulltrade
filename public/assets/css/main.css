@@ -1168,3 +1168,49 @@ body.bb-tour-open { overscroll-behavior: contain; }
 @media (prefers-reduced-motion: reduce) {
   .bb-tour::before, .bbt-card, .bbt-hole { animation: none !important; transition: none !important; }
 }
+
+/* ============================================================
+   PROFILE PICTURE — user-uploaded avatar
+   The photo is cropped to a square in the browser before upload, so
+   it only ever needs to fill a round frame.
+   ============================================================ */
+.avatar img {
+  width: 100%; height: 100%; border-radius: inherit;
+  object-fit: cover; display: block;
+}
+.avatar-xl {
+  width: 82px; height: 82px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-head); font-weight: 700; font-size: 30px;
+  color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.35); background: var(--green);
+  object-fit: cover; flex: 0 0 auto;
+}
+.profile-card { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+/* the avatar sits inside a thin gold→green ring; padding is the ring width */
+.pc-photo {
+  flex: 0 0 auto; padding: 5px; border-radius: 50%;
+  background: conic-gradient(from 210deg, var(--gold), var(--green-bright), var(--gold));
+  box-shadow: 0 6px 18px rgba(63,20,12,.14);
+}
+.pc-photo img.avatar-xl { display: block; border: 3px solid var(--bg-soft); }
+.pc-body { flex: 1; min-width: 230px; }
+.pc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+#pcMsg.ok { color: var(--green); }
+#pcMsg.err { color: var(--red); }
+@media (max-width: 620px) {
+  .profile-card { gap: 13px; }
+  .avatar-xl { width: 66px; height: 66px; font-size: 24px; }
+}
+
+/* ============================================================
+   ORDER TICKET — quick size and leverage presets
+   ============================================================ */
+.qsize, .lev-quick { display: flex; gap: 6px; flex-wrap: wrap; margin: 9px 0 2px; }
+.qsize button, .lev-quick button {
+  flex: 1; min-width: 56px; padding: 7px 4px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg-soft); color: var(--ink);
+  font-family: var(--font-head); font-size: 12px; font-weight: 700; transition: .15s;
+}
+.qsize button:hover, .lev-quick button:hover { border-color: var(--green); color: var(--green); background: #fff; }
+.qsize button:active, .lev-quick button:active { transform: translateY(1px); }
+.qsize button:focus-visible, .lev-quick button:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }

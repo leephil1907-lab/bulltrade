@@ -295,7 +295,7 @@
             <div><small>${BB.t('mkt.prevClose')}</small><b class="num">${a.prevClose ? BB.sym() + BB.fmtPrice(a.prevClose) : '—'}</b></div>
             <div><small>${BB.t('mkt.mcap')}</small><b class="num">${a.marketCap ? BB.fmtCompact(a.marketCap) : '—'}</b></div>
             <div><small>${BB.t('mkt.vol24')}</small><b class="num">${a.volume24h ? BB.fmtCompact(a.volume24h) : '—'}</b></div>
-            <div><small>Max leverage</small><b class="num">${a.maxLeverage || 5}×</b></div>
+            <div><small>Max leverage</small><b class="num">${Math.max(1, Math.min(a.maxLeverage || 5, (BB.settings && BB.settings.trading && Number(BB.settings.trading.maxLeverage)) || 100))}×</b></div>
           </div>
           <div class="coin-chart mt-2"><div style="position:relative;height:230px"><canvas id="coinCv"></canvas></div></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">

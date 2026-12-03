@@ -123,6 +123,13 @@ services:
       - key: NODE_ENV
         value: production
 
+      # Throttling is ON by default (lib/ratelimit.js) and only off when a
+      # deploy says RATE_LIMIT=off. Declared explicitly so the protection on
+      # signup / password reset / 2FA / leads / chat is visible in the
+      # blueprint instead of being an implicit default.
+      - key: RATE_LIMIT
+        value: on
+
       # Points the app at the mounted disk. Keep in sync with disk.mountPath.
       - key: DATA_DIR
         value: /var/data

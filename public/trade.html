@@ -212,11 +212,24 @@
 <div class="field">
 <label data-i18n="trd.s17">Amount (USD)</label>
 <input class="input num" data-i18n-ph="trd.amtPh" id="orderAmount" min="10" placeholder="Min. $10 (USD)" step="any" type="number"/>
+<div class="qsize" id="sizeQuick">
+<button data-size="0.25" type="button">25%</button>
+<button data-size="0.5" type="button">50%</button>
+<button data-size="0.75" type="button">75%</button>
+<button data-size="max" type="button">Max</button>
+</div>
 <div class="hint" data-i18n="trd.s18" id="qtyHint">≈ 0 units</div>
+<div class="hint" id="availHint"></div>
 </div>
 <div class="field">
 <label data-i18n-html="trd.h19">Leverage: <b id="levVal" style="color:var(--gold)">1×</b></label>
 <input class="lev-slider" id="levSlider" max="20" min="1" type="range" value="1"/>
+<div class="lev-quick" id="levQuick">
+<button data-lev="1" type="button">1×</button>
+<button data-lev="2" type="button">2×</button>
+<button data-lev="5" type="button">5×</button>
+<button data-lev="10" type="button">10×</button>
+</div>
 <div class="muted small" style="display:flex;justify-content:space-between"><span>1×</span><span id="levMax">20×</span></div>
 </div>
 <div class="form-row">
@@ -410,14 +423,26 @@
         history.replaceState(null, '', '/trade?asset=' + asset.id);
       }
 
+      // Platform-wide cap from Admin → Settings, published by
+      // /api/settings/public. The order endpoint clamps to
+      // min(asset leverage, this cap), so the slider must use the same number —
+      // otherwise choosing 20× silently placed a 10× order.
+      function maxLeverageFor(a) {
+        const t = BB.settings && BB.settings.trading;
+        const cfg = t && Number(t.maxLeverage);
+        const cap = Number.isFinite(cfg) && cfg > 0 ? cfg : 100;
+        return Math.max(1, Math.min(Number(a.maxLeverage) || 1, cap));
+      }
+
       function renderHead() {
         if (!asset) return;
         $('#headAsset').innerHTML = `${BB.assetIcon(asset, 34)}<div><b style="font-size:15px">${BB.esc(asset.name)}</b><span>${BB.esc(asset.symbol)} · ${asset.category.toUpperCase()}</span></div>`;
         $('#headPrice').textContent = BB.sym() + BB.fmtPrice(asset.price);
         $('#headChg').innerHTML = `<span class="${BB.chgClass(asset.changePct)}">${BB.chgIcon(asset.changePct)} ${BB.fmtPct(asset.changePct)} · 24h</span>`;
-        $('#levSlider').max = asset.maxLeverage || 1;
-        $('#levMax').textContent = (asset.maxLeverage || 1) + '×';
-        if (+$('#levSlider').value > +$('#levSlider').max) $('#levSlider').value = $('#levSlider').max;
+        const levCap = maxLeverageFor(asset);
+        $('#levSlider').max = levCap;
+        $('#levMax').textContent = levCap + '×';
+        if (+$('#levSlider').value > levCap) { $('#levSlider').value = levCap; updateQty(); }
       }
 
       async function loadChart() {
@@ -480,6 +505,28 @@
       $('#orderAmount').addEventListener('input', updateQty);
       $('#limitPrice').addEventListener('input', updateQty);
       $('#levSlider').addEventListener('input', updateSummary);
+
+      // Quick sizing: the largest order this leverage can support out of the
+      // wallet's free cash, once the 0.1% fee is accounted for. Typing an
+      // amount is still possible — these just save the arithmetic.
+      function maxNotional(lev) {
+        const free = (state && state.equity && Number(state.equity.free)) || 0;
+        if (!(free > 0)) return 0;
+        return (free / (1 / (lev || 1) + 0.001)) * 0.995;
+      }
+      $$('#sizeQuick [data-size]').forEach(btn => btn.addEventListener('click', () => {
+        const lev = +$('#levSlider').value || 1;
+        const cap = maxNotional(lev);
+        if (!cap) return BB.toast('No free balance left in this wallet.', 'error');
+        const pct = btn.dataset.size === 'max' ? 1 : Number(btn.dataset.size);
+        $('#orderAmount').value = Math.max(10, Math.round(cap * pct));
+        updateQty();
+      }));
+      $$('#levQuick [data-lev]').forEach(btn => btn.addEventListener('click', () => {
+        const lev = Math.min(Number(btn.dataset.lev) || 1, maxLeverageFor(asset));
+        $('#levSlider').value = lev;
+        updateSummary();
+      }));
       $('#sideBuy').addEventListener('click', () => setSide('buy'));
       $('#sideSell').addEventListener('click', () => setSide('sell'));
       function setSide(s) {
@@ -590,6 +637,8 @@
         if (!r.ok) return;
         state = r;
         $('#walletBadge').innerHTML = `<i class="fas fa-wallet"></i> ${mode.toUpperCase()} ${BB.fmtUSD(r.equity.free)} ${BB.t('trd.free')}`;
+        const availHint = $('#availHint');
+        if (availHint) availHint.textContent = 'Available to trade: ' + BB.fmtUSD(r.equity.free);
         $('#cntPos').textContent = r.positions.length;
         $('#cntOrd').textContent = r.orders.length;
         renderPositions(r.positions);

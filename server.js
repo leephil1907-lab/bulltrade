@@ -484,6 +484,39 @@ api['GET /api/auth/me'] = async (req, res, body, cookies) => {
   });
 };
 
+// ---- profile picture upload / removal (own account only) ----
+api['POST /api/me/avatar'] = async (req, res, body, cookies) => {
+  const user = requireUser(req, res, cookies); if (!user) return;
+  const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=\s]+)$/.exec(String(body.image || '').trim());
+  if (!m) return fail(res, 400, 'Choose a JPG, PNG or WEBP image.');
+  let buf = null;
+  try { buf = Buffer.from(m[2], 'base64'); } catch (e) { buf = null; }
+  if (!buf || buf.length < 100) return fail(res, 400, 'That image appears to be empty.');
+  if (buf.length > AVATAR_MAX) return fail(res, 400, 'Profile pictures must be under 2MB.');
+  // Trust the bytes, not the data-URL label: a renamed file must not slip through.
+  if (sniffImage(buf) !== m[1]) return fail(res, 400, 'That file is not a valid image.');
+  const fname = 'avatar-' + Date.now() + AVATAR_TYPES[m[1]];
+  try {
+    const dir = path.join(D.UPLOAD_DIR, user.id);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, fname), buf);
+    Backup.pushFile(path.join(dir, fname)); // GitHub data-sync
+  } catch (e) { return fail(res, 500, 'Could not save your picture. Try again.'); }
+  dropAvatarFile(user); // removes the previous picture before we repoint
+  user.avatarFile = fname;
+  // A query stamp so a replaced photo is never served from a stale cache.
+  user.avatar = '/api/avatar?u=' + encodeURIComponent(user.id) + '&v=' + Date.now();
+  D.save();
+  ok(res, { user: Auth.publicUser(user), message: 'Profile picture updated.' });
+};
+
+api['DELETE /api/me/avatar'] = async (req, res, body, cookies) => {
+  const user = requireUser(req, res, cookies); if (!user) return;
+  dropAvatarFile(user);
+  D.save();
+  ok(res, { user: Auth.publicUser(user), message: 'Profile picture removed.' });
+};
+
 api['POST /api/auth/forgot'] = async (req, res, body) => {
   const email = String(body.email || '').trim().toLowerCase();
   const user = D.find('users', u => u.email === email);
@@ -795,6 +828,36 @@ const PRODUCTS = {
   combo: { id: 'combo', name: 'Crypto Cheat Guide — COMBO PACK',      price: 47  }
 };
 const PROOF_MAX = 5 * 1024 * 1024;
+
+// ---------------- profile pictures ----------------
+// A user's own photo, stored beside their KYC/deposit files in the data
+// directory and served through GET /api/avatar. The browser crops and downscales
+// it to a square 256x256 JPEG before upload (usually 10-40 KB), so the cap here
+// is a backstop for a client that skips that step, not the expected size.
+const AVATAR_MAX = 2 * 1024 * 1024;
+const AVATAR_TYPES = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
+
+/** The real image type of a buffer, or '' when it is not an image we accept. */
+function sniffImage(buf) {
+  if (!buf || buf.length < 16) return '';
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg';
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return 'image/png';
+  if (buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') return 'image/webp';
+  return '';
+}
+
+/** Absolute path of a user's current picture, or '' when they have none. */
+function avatarPath(user) {
+  if (!user || !user.avatarFile || !user.id) return '';
+  return path.join(D.UPLOAD_DIR, path.basename(user.id), path.basename(user.avatarFile));
+}
+
+/** Remove the picture file on disk and clear the fields that point at it. */
+function dropAvatarFile(user) {
+  const p = avatarPath(user);
+  try { if (p) fs.unlinkSync(p); } catch (e) { /* already gone */ }
+  if (user) { user.avatarFile = ''; user.avatar = ''; }
+}
 
 api['POST /api/funding/deposit'] = async (req, res, body, cookies) => {
   const user = requireUser(req, res, cookies); if (!user) return;
@@ -1202,13 +1265,19 @@ api['GET /api/copy/my'] = async (req, res, body, cookies) => {
 
 api['POST /api/copy/start'] = async (req, res, body, cookies) => {
   const user = requireUser(req, res, cookies); if (!user) return;
-  // bots are gated behind admin-approved connection keys + minimum live portfolio balance
+  // Every bot is gated behind an admin-approved connection key. The bot's
+  // minimum portfolio balance is a LIVE-money requirement only: demo practice
+  // runs on the demo wallet (which trading.startCopy still has to cover), so
+  // applying a live balance minimum to it locked new accounts out of the
+  // practice mode the page advertises.
   const leader = D.find('copy_leaders', l => l.id === body.leaderId);
   if (leader && leader.bot) {
     const approved = D.find('bot_requests', q => q.userId === user.id && q.leaderId === leader.id && q.status === 'approved');
     if (!approved) return fail(res, 403, 'This bot requires an admin-issued connection key. Request one from the Trading Bots page.');
-    const liveEq = trading.equity(user.id, 'live').equity;
-    if (liveEq < leader.minBalance) return fail(res, 400, `This bot requires a minimum live portfolio balance of $${leader.minBalance.toLocaleString()}. Your live portfolio is currently $${liveEq.toLocaleString()}.`);
+    if (String(body.mode) === 'live') {
+      const liveEq = trading.equity(user.id, 'live').equity;
+      if (liveEq < leader.minBalance) return fail(res, 400, `This bot requires a minimum live portfolio balance of $${leader.minBalance.toLocaleString()} for live trading. Your live portfolio is currently $${liveEq.toLocaleString()}. Practice in demo mode with no minimum.`);
+    }
   }
   const r = trading.startCopy(user, body.leaderId, body.mode, body.amount);
   if (r.error) return fail(res, r.status, r.error);
@@ -1267,11 +1336,17 @@ api['POST /api/bots/activate'] = async (req, res, body, cookies) => {
   const req_ = D.find('bot_requests', r => r.userId === user.id && r.leaderId === leader.id && r.status === 'approved');
   if (!req_ || !req_.key) return fail(res, 400, 'No approved connection key for this bot. Request a key first — it is issued after admin approval.');
   if (String(body.key || '').trim().toUpperCase() !== req_.key.toUpperCase()) return fail(res, 400, 'Invalid connection key. Check the key issued to you and try again.');
-  const liveEq = trading.equity(user.id, 'live').equity;
-  if (liveEq < leader.minBalance) {
-    return fail(res, 400, `This bot requires a minimum live portfolio balance of $${leader.minBalance.toLocaleString()}. Your live portfolio is currently $${liveEq.toLocaleString()}.`);
+  // The minimum portfolio balance is a LIVE-money gate only. Demo practice runs
+  // on the demo wallet, so requiring $2,500 of live funds for it left a new
+  // account with no way to try a bot at all.
+  const mode = String(body.mode) === 'live' ? 'live' : 'demo';
+  if (mode === 'live') {
+    const liveEq = trading.equity(user.id, 'live').equity;
+    if (liveEq < leader.minBalance) {
+      return fail(res, 400, `This bot requires a minimum live portfolio balance of $${leader.minBalance.toLocaleString()}. Your live portfolio is currently $${liveEq.toLocaleString()}. Practice in demo mode with no minimum.`);
+    }
   }
-  const r = trading.startCopy(user, leader.id, body.mode, body.amount);
+  const r = trading.startCopy(user, leader.id, mode, body.amount);
   if (r.error) return fail(res, r.status, r.error);
   ok(res, r);
 };
@@ -1348,6 +1423,15 @@ api['GET /api/settings/public'] = async (req, res) => {
     siteName: s.siteName,
     supportEmail: s.supportEmail,
     contest: { enabled: s.contest ? s.contest.enabled !== false : true, prize: (s.contest && s.contest.prize) || '' },
+    // Server-enforced trading caps. The terminal's leverage slider and the
+    // market cards read these so the UI can never offer a leverage the order
+    // endpoint would silently clamp.
+    trading: {
+      enabled: !(s.trading && s.trading.enabled === false),
+      liveEnabled: !!(s.trading && s.trading.liveEnabled),
+      maxLeverage: Number((s.trading || {}).maxLeverage) || 10,
+      maxOrderUsd: Number((s.trading || {}).maxOrderUsd) || 0
+    },
     chatOnline: adminOnline
   });
 };
@@ -2116,6 +2200,18 @@ function serveProofFile(req, res, cookies, query) {
 }
 
 // ---------------- KYC file serving (admin only, binary) ----------------
+// ---------------- profile picture serving (public, binary) ----------------
+// Avatars are shown next to a user's name in the header and on the dashboard,
+// so they carry no auth requirement — the file name is unguessable and the URL
+// is only ever produced by the account that owns it.
+function serveAvatar(req, res, query) {
+  const id = String(query.get('u') || '');
+  const user = D.find('users', u => u.id === id);
+  const p = avatarPath(user);
+  if (!p || !fs.existsSync(p)) return fail(res, 404, 'No profile picture');
+  return serveFile(req, res, p);
+}
+
 function serveKycFile(req, res, cookies, query) {
   const admin = Auth.userFromRequest(req, cookies);
   if (!admin || admin.role !== 'admin') return fail(res, 403, 'Admin access required.');
@@ -2162,7 +2258,9 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith('/api/')) {
       // admin binary file route
       if (req.method === 'GET' && pathname === '/api/admin/kyc-file') return serveKycFile(req, res, cookies, url.searchParams);
-    if (req.method === 'GET' && pathname === '/api/admin/proof') return serveProofFile(req, res, cookies, url.searchParams);
+          if (req.method === 'GET' && pathname === '/api/admin/proof') return serveProofFile(req, res, cookies, url.searchParams);
+      // public profile picture (binary) — every avatar URL points here
+      if (req.method === 'GET' && pathname === '/api/avatar') return serveAvatar(req, res, url.searchParams);
 
       const key = `${req.method} ${pathname}`;
       const handler = api[key];

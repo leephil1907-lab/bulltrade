@@ -854,11 +854,16 @@ function renderHeaderActions() {
   if (BB.user) {
     const kyc = BB.user.kycStatus;
     const initials = (BB.user.name || BB.user.email).split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+    // A user who uploaded their own photo gets it here; everyone else keeps the
+    // coloured initials disc, so the chip is never empty either way.
+    const avatarInner = BB.user.avatar
+      ? `<img src="${BB.esc(BB.user.avatar)}" alt="${BB.esc(initials)}" loading="lazy" decoding="async">`
+      : BB.esc(initials);
     el.innerHTML = `
       ${PICKERS}
       <a href="/dashboard" class="btn btn-ghost btn-sm"><i class="fas fa-gauge-high"></i> ${BB.t('hdr.dashboard')}</a>
       <div class="user-chip">
-        <div class="avatar" id="avatarBtn" style="background:${BB.user.avatarColor || '#d3a877'}">${BB.esc(initials)}</div>
+        <div class="avatar" id="avatarBtn" style="background:${BB.user.avatarColor || '#d3a877'}">${avatarInner}</div>
         <div class="user-menu" id="userMenu">
           <div class="um-head"><b>${BB.esc(BB.user.name || BB.user.email)}</b>
             <small>${BB.esc(BB.user.email)}</small>
