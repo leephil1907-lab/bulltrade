@@ -1621,6 +1621,24 @@ api['POST /api/telegram/miniapp/unlink'] = async (req, res, body, cookies) => {
   ok(res, { message: 'Telegram account unlinked.' });
 };
 
+api['GET /api/telegram/miniapp/brief'] = async (req, res, body, cookies) => {
+  const user = requireUser(req, res, cookies); if (!user) return;
+  const live = markets.snapshot().assets.filter(a => a.price != null && a.changePct != null);
+  const gainers = live.slice().sort((a, b) => b.changePct - a.changePct).slice(0, 3);
+  const losers = live.slice().sort((a, b) => a.changePct - b.changePct).slice(0, 3);
+  const up = live.filter(a => a.changePct > 0).length;
+  const down = live.filter(a => a.changePct < 0).length;
+  const fmt = a => ({ symbol: a.symbol, price: a.price, changePct: a.changePct });
+  ok(res, {
+    updated: markets.snapshot().updated,
+    breadth: { up, down, flat: live.length - up - down, total: live.length },
+    gainers: gainers.map(fmt), losers: losers.map(fmt),
+    summary: live.length
+      ? `Market breadth: ${up} assets up and ${down} down out of ${live.length} priced assets. Strongest tracked mover: ${gainers[0] ? gainers[0].symbol + ' +' + Number(gainers[0].changePct).toFixed(2) + '%' : 'not available'}. Weakest tracked mover: ${losers[0] ? losers[0].symbol + ' ' + Number(losers[0].changePct).toFixed(2) + '%' : 'not available'}.`
+      : 'Live market data is not available yet.'
+  });
+};
+
 api['GET /api/telegram/miniapp/overview'] = async (req, res, body, cookies) => {
   const user = requireUser(req, res, cookies); if (!user) return;
   const live = trading.equity(user.id, 'live');
@@ -1749,6 +1767,16 @@ async function telegramUpdate(update) {
     if (a.price == null) return reply(`${esc(a.symbol)} has no live price at the moment.`);
     const chg = Number(a.changePct || 0);
     return reply(`${esc(a.name)} (${esc(a.symbol)})\n<b>$${Number(a.price).toLocaleString('en-US', { maximumFractionDigits: Number(a.price) >= 1 ? 2 : 6 })}</b> ${chg >= 0 ? '▲ +' : '▼ '}${chg.toFixed(2)}%`);
+  }
+
+  if (cmd === '/brief') {
+    const live = markets.snapshot().assets.filter(a => a.price != null && a.changePct != null);
+    const up = live.filter(a => a.changePct > 0).length;
+    const down = live.filter(a => a.changePct < 0).length;
+    const movers = live.slice().sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct)).slice(0, 5);
+    return reply(`🧭 <b>Market brief</b>\n${up} up · ${down} down · ${live.length} priced assets\n\n` +
+      movers.map(a => `${a.changePct >= 0 ? '▲' : '▼'} <b>${esc(a.symbol)}</b> ${Number(a.changePct) >= 0 ? '+' : ''}${Number(a.changePct).toFixed(2)}% · ${Number(a.price).toLocaleString('en-US', { maximumFractionDigits: 4 })}`).join('\n') +
+      '\n\nRule-based snapshot of the live feed, not personalized financial advice.');
   }
 
   if (cmd === '/markets') {
