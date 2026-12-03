@@ -14,6 +14,7 @@ const Auth = require('./lib/auth');
 const jwt = require('./lib/jwt');
 const totp = require('./lib/totp');
 const mailer = require('./lib/mailer');
+const telegram = require('./lib/telegram');
 const gamify = require('./lib/gamify');
 const markets = require('./lib/markets');
 
@@ -793,6 +794,14 @@ api['POST /api/trading/order'] = async (req, res, body, cookies) => {
   const r = trading.placeOrder(user, Object.assign({}, body, { mode: body.mode || cookies['bb_mode'] || 'demo' }));
   if (r.error) return fail(res, r.status, r.error);
   ok(res, r);
+  if (r.position) {
+    telegram.notifyUser(user, `📈 <b>${telegram.esc(r.position.symbol)} ${r.position.side.toUpperCase()} filled</b>\n` +
+      `$${Number(r.position.margin).toFixed(2)} margin · ${r.position.leverage}× · ${r.position.mode.toUpperCase()}\n` +
+      `Entry <b>$${Number(r.position.entry).toLocaleString('en-US', { maximumFractionDigits: 6 })}</b>`);
+  } else if (r.order) {
+    telegram.notifyUser(user, `📋 <b>${telegram.esc(r.order.symbol)} limit ${r.order.side.toUpperCase()} placed</b>\n` +
+      `$${Number(r.order.notional).toFixed(2)} at $${Number(r.order.limitPrice).toLocaleString('en-US', { maximumFractionDigits: 6 })}`);
+  }
 };
 
 api['POST /api/trading/close'] = async (req, res, body, cookies) => {
@@ -800,6 +809,8 @@ api['POST /api/trading/close'] = async (req, res, body, cookies) => {
   const r = trading.closePosition(user, body.positionId);
   if (r.error) return fail(res, r.status, r.error);
   ok(res, r);
+  telegram.notifyUser(user, `${r.liquidated ? '⚠️' : r.pnl >= 0 ? '✅' : '📉'} <b>Position closed${r.liquidated ? ' (liquidated)' : ''}</b>\n` +
+    `P/L <b>${r.pnl >= 0 ? '+' : '−'}$${Math.abs(Number(r.pnl || 0)).toFixed(2)}</b> · $${Number(r.returned || 0).toFixed(2)} returned`);
 };
 
 api['POST /api/trading/cancel'] = async (req, res, body, cookies) => {
@@ -1559,6 +1570,181 @@ api['POST /api/admin/push'] = async (req, res, body, cookies) => {
   ok(res, { message: `Notification sent to ${r.sent} subscriber(s)${r.failed ? `, ${r.failed} failed` : ''}${r.removed ? `, ${r.removed} stale removed` : ''}.`, ...r });
 };
 
+/* ---------------- Telegram notifications ----------------
+ * The bot is a second delivery channel beside email. A member links it once
+ * from the dashboard (t.me deep link → /start <code>) and every alert we send
+ * also lands in Telegram. Nothing here is required for the platform to work:
+ * with no token configured the status endpoint simply says "not configured"
+ * and every notify call is a no-op. */
+api['GET /api/telegram/status'] = (req, res, body, cookies) => {
+  const user = requireUser(req, res, cookies); if (!user) return;
+  ok(res, telegram.status(user));
+};
+
+api['POST /api/telegram/link'] = (req, res, body, cookies) => {
+  const user = requireUser(req, res, cookies); if (!user) return;
+  if (!telegram.configured()) return fail(res, 400, 'Telegram notifications are not configured yet — ask the platform admin to connect the bot.');
+  const l = telegram.linkCode(user);
+  ok(res, {
+    message: `Open @${telegram.status(user).botUsername} in Telegram and press Start — this code expires in 15 minutes.`,
+    code: l.code, deepLink: l.deepLink, expiresAt: l.expiresAt
+  });
+};
+
+api['POST /api/telegram/unlink'] = (req, res, body, cookies) => {
+  const user = requireUser(req, res, cookies); if (!user) return;
+  user.telegramChatId = null;
+  user.telegramLink = null;
+  user.telegramUnlinkedAt = Date.now();
+  D.save();
+  ok(res, { message: 'Telegram disconnected — you will still get every email.' });
+};
+
+api['POST /api/telegram/test'] = async (req, res, body, cookies) => {
+  const user = requireUser(req, res, cookies); if (!user) return;
+  if (!user.telegramChatId) return fail(res, 400, 'Connect Telegram first from the dashboard card.');
+  const r = await telegram.notifyUser(user, `🔔 <b>Blockchain Bullhorn</b>\nThis is a test — notifications for your account (${telegram.esc(user.email)}) will arrive here.`);
+  if (r.sent) ok(res, { message: 'Test message sent — check Telegram.' });
+  else fail(res, 502, r.error || 'Telegram did not accept the message.');
+};
+
+api['POST /api/telegram/webhook'] = async (req, res, body) => {
+  const c = telegram.cfg();
+  if (!c.token || !c.webhookSecret) return fail(res, 503, 'Telegram webhook is not configured');
+  const got = String(req.headers['x-telegram-bot-api-secret-token'] || '');
+  if (got !== c.webhookSecret) return fail(res, 401, 'Bad webhook secret');
+  // Telegram treats any non-2xx as a delivery failure and retries, so command
+  // errors are answered 200 and reported to the member in the chat instead.
+  try { await telegramUpdate(body || {}); } catch (e) { console.error('[telegram]', e.message); }
+  ok(res, { ok: true });
+};
+
+async function telegramUpdate(update) {
+  const msg = update.message || update.edited_message;
+  if (!msg || !msg.text || !msg.chat) return;
+  const chatId = msg.chat.id;
+  const from = msg.from || {};
+  const parts = String(msg.text).trim().split(/\s+/);
+  const cmd = String(parts[0] || '').toLowerCase().replace(/@.*$/, '');
+  const arg = String(parts[1] || '').trim();
+  const reply = html => telegram.sendMessage(chatId, html).catch(() => {});
+  const linked = D.find('users', u => String(u.telegramChatId) === String(chatId));
+  const esc = telegram.esc;
+  const help = `🐂 <b>Blockchain Bullhorn</b>\n\n` +
+    `<b>/status</b> — your linked account\n` +
+    `<b>/markets</b> — biggest movers right now\n` +
+    `<b>/price BTC</b> — live price for one asset\n` +
+    `<b>/stop</b> — disconnect this chat\n\n` +
+    `We never DM you first or ask for a seed phrase, password or crypto transfer.`;
+
+  if (cmd === '/start') {
+    if (!arg) return reply(help + '\n\nTo connect an account, open Dashboard → Telegram alerts and press Connect.');
+    const user = D.find('users', u => u.telegramLink && u.telegramLink.code === arg);
+    if (!user) return reply('⚠️ That connect link is not valid. Open Dashboard → Telegram alerts and generate a fresh one.');
+    if (!(user.telegramLink.expiresAt > Date.now())) {
+      user.telegramLink = null;
+      D.save();
+      return reply('⚠️ That connect link has expired. Open Dashboard → Telegram alerts to generate a fresh one.');
+    }
+    user.telegramChatId = chatId;
+    user.telegramUsername = from.username || user.telegramUsername || '';
+    user.telegramLinkedAt = Date.now();
+    user.telegramLink = null;
+    D.save();
+    return reply(`✅ <b>Connected</b> — ${esc(user.name || user.email)} now gets account alerts here.\n\n` + help);
+  }
+
+  if (cmd === '/stop') {
+    if (!linked) return reply('This chat is not linked yet. Open Dashboard → Telegram alerts to connect.');
+    linked.telegramChatId = null;
+    linked.telegramUnlinkedAt = Date.now();
+    D.save();
+    return reply('🔕 Telegram notifications are off for your account. Your emails are unchanged — send /start again from the dashboard whenever you want them back.');
+  }
+
+  if (cmd === '/status') {
+    if (!linked) return reply('No account linked to this chat yet. Open Dashboard → Telegram alerts to connect.');
+    const live = trading.equity(linked.id, 'live');
+    const demo = trading.equity(linked.id, 'demo');
+    const mask = String(linked.email || '').replace(/^(.{2}).*(@.*)$/, '$1•••$2');
+    return reply(`👤 <b>${esc(linked.name || 'Trader')}</b>\n${esc(mask)}\n` +
+      `KYC: <b>${esc(String(linked.kycStatus || 'none').replace('_', ' '))}</b>\n` +
+      `Live equity: <b>$${Number(live.equity || 0).toFixed(2)}</b>\n` +
+      `Demo equity: <b>$${Number(demo.equity || 0).toFixed(2)}</b>`);
+  }
+
+  if (cmd === '/price') {
+    const assets = markets.snapshot().assets;
+    const a = assets.find(x => x.symbol.toUpperCase() === arg.toUpperCase()) || assets.find(x => x.id === arg);
+    if (!a) return reply(`Enter an asset symbol, e.g. <code>/price BTC</code>`);
+    if (a.price == null) return reply(`${esc(a.symbol)} has no live price at the moment.`);
+    const chg = Number(a.changePct || 0);
+    return reply(`${esc(a.name)} (${esc(a.symbol)})\n<b>$${Number(a.price).toLocaleString('en-US', { maximumFractionDigits: Number(a.price) >= 1 ? 2 : 6 })}</b> ${chg >= 0 ? '▲ +' : '▼ '}${chg.toFixed(2)}%`);
+  }
+
+  if (cmd === '/markets') {
+    const live = markets.snapshot().assets.filter(a => a.price != null && a.changePct != null);
+    const up = live.filter(a => a.changePct > 0).sort((a, b) => b.changePct - a.changePct).slice(0, 3);
+    const down = live.filter(a => a.changePct < 0).sort((a, b) => a.changePct - b.changePct).slice(0, 3);
+    const row = a => `${a.changePct >= 0 ? '▲' : '▼'} <b>${esc(a.symbol)}</b> $${Number(a.price).toLocaleString('en-US', { maximumFractionDigits: Number(a.price) >= 1 ? 2 : 6 })} (${a.changePct >= 0 ? '+' : ''}${Number(a.changePct).toFixed(2)}%)`;
+    return reply(`📈 <b>Biggest movers</b> — ${live.filter(a => a.changePct > 0).length} up / ${live.filter(a => a.changePct < 0).length} down\n\n` +
+      up.map(row).join('\n') + '\n\n' + down.map(row).join('\n'));
+  }
+
+  return reply(help);
+}
+
+api['POST /api/admin/telegram'] = async (req, res, body, cookies) => {
+  const admin = requireAdmin(req, res, cookies); if (!admin) return;
+  const token = String(body.token || '').trim().slice(0, 200);
+  const s = D.db().settings = D.db().settings || {};
+  if (!token) {
+    s.telegram = null;
+    D.save();
+    D.logAudit(admin.id, 'telegram.reset', '', 'bot disconnected');
+    return ok(res, { message: 'Telegram bot removed — notifications stop immediately.' });
+  }
+  // Verify the token with Telegram before saving it, so a typo cannot silently
+  // disable notifications. getMe also gives us the real bot username.
+  let me;
+  try { me = await telegram.getMe(token); }
+  catch (e) { return fail(res, 400, 'Telegram rejected that token: ' + e.message); }
+  const secret = (s.telegram && s.telegram.webhookSecret) || U.token(24);
+  s.telegram = { token, username: me.username, webhookSecret: secret, updatedAt: Date.now() };
+  D.save();
+  let webhookOk = false, webhookError = '';
+  try { await telegram.setWebhook(`${SITE_URL}/api/telegram/webhook`, secret); webhookOk = true; }
+  catch (e) { webhookError = e.message; }
+  D.logAudit(admin.id, 'telegram.configure', '', `@${me.username} webhook ${webhookOk ? 'set' : 'failed'}`);
+  ok(res, {
+    message: webhookOk
+      ? `Connected to @${me.username}. Members can now link Telegram from their dashboard.`
+      : `Token saved for @${me.username}, but Telegram could not set the webhook: ${webhookError}. Members' messages will be delivered once a public HTTPS URL is reachable.`,
+    botUsername: me.username, webhookOk, webhookError
+  });
+};
+
+api['GET /api/admin/telegram'] = async (req, res, body, cookies) => {
+  const admin = requireAdmin(req, res, cookies); if (!admin) return;
+  const linked = D.filter('users', u => u.telegramChatId).length;
+  ok(res, {
+    configured: telegram.configured(),
+    botUsername: telegram.cfg().username || '',
+    linkedUsers: linked,
+    webhookUrl: `${SITE_URL}/api/telegram/webhook`
+  });
+};
+
+api['POST /api/admin/telegram/broadcast'] = async (req, res, body, cookies) => {
+  const admin = requireAdmin(req, res, cookies); if (!admin) return;
+  if (!telegram.configured()) return fail(res, 400, 'Telegram is not configured yet — save a bot token first.');
+  const message = String(body.message || '').trim().slice(0, 900);
+  if (!message) return fail(res, 400, 'Type a message to broadcast');
+  const r = await telegram.broadcast(`🐂 <b>Blockchain Bullhorn</b>\n${telegram.esc(message)}`);
+  D.logAudit(admin.id, 'telegram.broadcast', '', `${r.sent} sent / ${r.failed} failed`);
+  ok(res, { message: `Sent to ${r.sent} Telegram chat(s)${r.failed ? `, ${r.failed} failed` : ''}.`, ...r });
+};
+
 api['GET /api/admin/overview'] = async (req, res, body, cookies) => {
   const admin = requireAdmin(req, res, cookies); if (!admin) return;
   const db = D.db();
@@ -1743,6 +1929,9 @@ api['POST /api/admin/kyc'] = async (req, res, body, cookies) => {
       ? { to: u.email, subject: '✅ KYC verified — Blockchain Bullhorn', html: mailer.templates.kycApproved(u) }
       : { to: u.email, subject: 'KYC verification update — Blockchain Bullhorn', html: mailer.templates.kycRejected(u, kyc.reason) }
     ).catch(() => {});
+    telegram.notifyUser(u, action === 'approved'
+      ? '✅ <b>KYC verified</b>\nLive trading, withdrawals and bots are unlocked on your account.'
+      : `🔎 <b>KYC update</b>\nWe could not verify your documents. ${telegram.esc(kyc.reason || 'Please resubmit clearer photos.')}`);
   }
   ok(res, { message: `KYC ${action} for ${kyc.idType}` });
 };
@@ -1927,6 +2116,9 @@ api['POST /api/admin/tx'] = async (req, res, body, cookies) => {
         ? { to: tu.email, subject: `📦 Purchase confirmed — ${tx.productName}`, html: mailer.templates.purchaseApproved(tu, tx.productName) }
         : { to: tu.email, subject: '📤 Withdrawal processed — Blockchain Bullhorn', html: mailer.templates.withdrawDone(tu, tx.amountUsd, tx.asset, tx.address || '') };
       mailer.sendMail(tpl).catch(() => {});
+      if (tx.type === 'deposit') telegram.notifyUser(tu, `💰 <b>Deposit credited</b>\n$${Number(tx.amountUsd).toFixed(2)} ${telegram.esc(tx.asset)} is in your live wallet.`);
+      else if (tx.type === 'withdraw') telegram.notifyUser(tu, `📤 <b>Withdrawal processed</b>\n$${Number(tx.amountUsd).toFixed(2)} ${telegram.esc(tx.asset)} was sent to your address.`);
+      else if (tx.type === 'product') telegram.notifyUser(tu, `📦 <b>Purchase confirmed</b>\n${telegram.esc(tx.productName)} is unlocked on your account.`);
     }
     ok(res, { message: 'Transaction approved' });
   } else if (body.action === 'reject') {
@@ -1944,6 +2136,10 @@ api['POST /api/admin/tx'] = async (req, res, body, cookies) => {
       const tu = D.find('users', x => x.id === tx.userId);
       if (tu) mailer.sendMail({ to: tu.email, subject: 'Purchase payment not verified — Blockchain Bullhorn',
         html: mailer.templates.purchaseRejected(tu, tx.productName, tx.adminNote) }).catch(() => {});
+    }
+    if (tx.type === 'withdraw') {
+      const tu = D.find('users', x => x.id === tx.userId);
+      if (tu) telegram.notifyUser(tu, `⚠️ <b>Withdrawal declined</b>\n$${Number(tx.amountUsd).toFixed(2)} is back in your live wallet. ${telegram.esc(tx.adminNote || '')}`);
     }
     ok(res, { message: 'Transaction rejected' + (tx.type === 'withdraw' ? ' and funds returned to user wallet' : '') });
   } else fail(res, 400, 'Unknown action');

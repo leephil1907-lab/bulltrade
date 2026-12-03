@@ -70,7 +70,29 @@
     .pos-card .row { display: flex; justify-content: space-between; font-size: 12.5px; font-family: var(--font-head); padding: 2.5px 0; color: var(--ink-soft); }
     .pnl-big { font-family: var(--font-head); font-weight: 700; font-size: 19px; }
     .kyc-lock { text-align: center; padding: 34px 18px; }
+    /* standard order-ticket layout: titled head, padded body, sticky CTA on phones */
+    #orderPanel { padding: 0; overflow: hidden; }
+    .op-head { padding: 16px 19px 13px; background: linear-gradient(135deg, #fff, #fbf7ef); border-bottom: 1px solid var(--line); }
+    .op-kicker { display: block; font-family: var(--font-head); font-size: 10px; letter-spacing: 1.7px; text-transform: uppercase; color: var(--ink-dim); font-weight: 700; margin-bottom: 4px; }
+    .op-body { padding: 16px 19px 18px; }
+    .ot-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; margin-bottom: 15px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-soft); }
+    .ot-seg button { border: 0; background: none; padding: 8px; border-radius: 8px; cursor: pointer; font-family: var(--font-head); font-weight: 700; font-size: 13px; color: var(--ink-soft); transition: .15s; }
+    .ot-seg button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 5px rgba(63,20,12,.14); }
+    #orderAmount { font-size: 19px; font-weight: 700; padding: 13px 14px; }
+    #levVal { display: inline-flex; padding: 2px 10px; border-radius: 20px; background: rgba(27,169,75,.1); }
+    .lev-quick button { min-width: 0; }
+    .lev-quick button.active { background: var(--green); border-color: var(--green); color: #fff; }
+    .order-summary { border: 1px solid var(--line); background: #fbfaf7; }
+    .order-summary div { padding: 5px 0; }
+    #placeBtn { margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; font-size: 14px; box-shadow: 0 10px 24px rgba(27,169,75,.26); }
     @media (max-width: 1200px) { .trade-layout { grid-template-columns: 1fr; } .asset-list { max-height: 260px; } .chart-box { height: 340px; } }
+    @media (max-width: 640px) {
+      .chart-box { height: 260px; }
+      .chart-head { gap: 9px; padding: 12px 14px; }
+      .big-price { font-size: 21px; }
+      .op-head, .op-body { padding-left: 15px; padding-right: 15px; }
+      #placeBtn { position: sticky; bottom: 8px; z-index: 6; }
+    }
   </style>
 <script>document.documentElement.classList.add('js')</script>
   <meta name="robots" content="index, follow, max-image-preview:large"/>
@@ -199,18 +221,22 @@
 </div>
 <!-- order form -->
 <div class="card" id="orderPanel">
-<div class="flex-between mb-2">
-<b class="font-head" data-i18n="trd.s10" style="font-size:15px">Place Order</b>
+<div class="op-head">
+<span class="op-kicker">Order ticket</span>
+<div class="flex-between" style="gap:10px;flex-wrap:wrap">
+<b class="font-head" data-i18n="trd.s10" style="font-size:18px">Place Order</b>
 <span style="display:flex;gap:6px;align-items:center">
 <button class="btn btn-gold btn-sm" id="swapBtn" title="Instantly swap one coin for another"><i class="fas fa-exchange-alt"></i><span data-i18n="trd.s11">Swap Coins</span></button>
 <span class="badge badge-gold" id="walletBadge">—</span>
 </span>
 </div>
+</div>
+<div class="op-body">
 <div class="side-tabs">
 <button class="buy active" data-i18n="trd.s12" id="sideBuy">Buy / Long</button>
 <button class="sell" data-i18n="trd.s13" id="sideSell">Sell / Short</button>
 </div>
-<div class="tab-bar" style="margin-bottom:14px">
+<div class="ot-seg" id="otTabs">
 <button class="tab-btn active" data-i18n="trd.s14" data-ot="market" style="flex:1;text-align:center">Market</button>
 <button class="tab-btn" data-i18n="trd.s15" data-ot="limit" style="flex:1;text-align:center">Limit</button>
 </div>
@@ -253,6 +279,7 @@
 </div>
 <button class="btn btn-green btn-block btn-lg" id="placeBtn"><i class="fas fa-bolt"></i><span data-i18n="trd.s12">Buy / Long</span></button>
 <p class="muted small text-center mt-1" data-i18n-html="trd.h26">By trading you accept the <a href="/legal?p=disclaimer">Risk Disclosure</a>. Live trading requires KYC.</p>
+</div>
 </div>
 </div>
 <!-- positions / orders / history -->
