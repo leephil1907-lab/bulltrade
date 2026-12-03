@@ -525,6 +525,18 @@ if (!ADMIN_PW) { console.error('Set ADMIN_PASSWORD=<admin password> to run the e
     cjs.includes('chat-launcher-logo') && cjs.includes("smartsupp('chat:hide')")
     && cjs.includes("window.smartsupp('on', 'chat:close'"), 'chat-brand');
   ok('markets + trade have a forex tab', mktHtml.includes('data-cat="forex"') && tradeHtml.includes('data-cat="forex"'), 'forex-tabs');
+  ok('mobile market groups use a native dropdown', mktHtml.includes('id="mktCatSelect"') && tradeHtml.includes('id="assetCatSelect"')
+    && mktHtml.includes('mkt-cat-pick') && tradeHtml.includes('mkt-cat-pick'), 'category-dropdown');
+  const dashHtml = await (await fetch(BASE + '/dashboard')).text();
+  ok('dashboard has portfolio overview + account security', dashHtml.includes('id="ovCard"') && dashHtml.includes('id="ovSecurity"')
+    && dashHtml.includes('id="ovTabs"') && dashHtml.includes('id="ovCash"'), 'dash-overview');
+  ok('footer hides Log In/Sign Up for signed-in users', cjs.includes('const authBlock = BB.user ?')
+    && cjs.includes('id="footLogout"') && cjs.includes("onAuthPage ? '' :"), 'footer-auth');
+  const premiumCss = await (await fetch(BASE + '/assets/css/premium.css')).text();
+  ok('footer is a four-column layout', premiumCss.includes('grid-template-columns: 1.5fr .95fr .95fr 1.25fr'), 'footer-columns');
+  const mainCss = await (await fetch(BASE + '/assets/css/main.css')).text();
+  ok('portfolio overview collapses on phones', mainCss.includes('.ov-grid')
+    && mainCss.includes('.ov-grid { grid-template-columns: 1fr; gap: 20px; }'), 'ov-responsive');
   const idxHtml = await (await fetch(BASE + '/')).text();
   ok('homepage Elite Mentorship CTA opens live chat', idxHtml.includes('data-open-chat') && idxHtml.includes('>Elite Mentorship'));
   const storeHtml = await (await fetch(BASE + '/store')).text();

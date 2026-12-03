@@ -79,6 +79,16 @@
 <button class="tab-btn" data-cat="rwa"><i class="fas fa-gem"></i><span data-i18n="idx.s13">RWA &amp; Commodities</span></button>
 <button class="tab-btn" data-cat="indices"><i class="fas fa-chart-column"></i><span data-i18n="idx.s14">Indices</span></button>
 </div>
+<label class="mkt-cat-pick" for="mktCatSelect"><span>Market group</span>
+<select class="input" id="mktCatSelect">
+<option value="all">All markets</option>
+<option value="watch">My Watchlist</option>
+<option value="crypto">Crypto</option>
+<option value="stocks">Stocks</option>
+<option value="forex">Forex</option>
+<option value="rwa">RWA &amp; Commodities</option>
+<option value="indices">Indices</option>
+</select></label>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
 <div style="position:relative;min-width:220px">
 <input class="input" id="mktSearch" placeholder="Search assets… (e.g. BTC, Apple, gold)" data-i18n-ph="mkt.searchPh" style="padding:10px 14px;padding-left:38px"/>
@@ -422,8 +432,16 @@
 
       $$('#mktTabs .tab-btn').forEach(b => b.addEventListener('click', () => {
         $$('#mktTabs .tab-btn').forEach(x => x.classList.remove('active'));
-        b.classList.add('active'); cat = b.dataset.cat; render();
+        b.classList.add('active'); cat = b.dataset.cat;
+        const sel = $('#mktCatSelect'); if (sel) sel.value = cat;
+        render();
       }));
+      const mktSel = $('#mktCatSelect');
+      if (mktSel) mktSel.addEventListener('change', () => {
+        cat = mktSel.value;
+        $$('#mktTabs .tab-btn').forEach(x => x.classList.toggle('active', x.dataset.cat === cat));
+        render();
+      });
       $('#psMover').addEventListener('click', () => { if ($('#psMover').dataset.asset) coinView($('#psMover').dataset.asset); });
       $('#mktSearch').addEventListener('input', e => { query = e.target.value.trim(); render(); });
       [['#sortRank','rank'],['#sortName','name'],['#sortPrice','price'],['#sortChg','chg'],['#sortCap','cap']].forEach(([id, key]) => {

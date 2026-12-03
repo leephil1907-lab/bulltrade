@@ -1011,6 +1011,16 @@ function bindPickers() {
 
 function renderFooter() {
   const el = $('#site-footer'); if (!el) return;
+  const onAuthPage = location.pathname === '/login' || location.pathname === '/signup';
+  const authBlock = BB.user ? `
+        <div class="footer-auth">
+          <a href="/dashboard" class="fa-login"><i class="fas fa-gauge-high"></i> ${BB.t('hdr.dashboard')}</a>
+          <button type="button" id="footLogout" class="fa-login"><i class="fas fa-arrow-right-from-bracket"></i> ${BB.t('hdr.logout')}</button>
+        </div>` : onAuthPage ? '' : `
+        <div class="footer-auth">
+          <a href="/login" class="fa-login"><i class="fas fa-arrow-right-to-bracket"></i> ${BB.t('ftr.login')}</a>
+          <a href="/signup" class="fa-signup"><i class="fas fa-bolt"></i> ${BB.t('ftr.signup')}</a>
+        </div>`;
   el.innerHTML = `
   <div class="container">
     <div class="footer-grid">
@@ -1026,6 +1036,11 @@ function renderFooter() {
           <a href="https://www.youtube.com/@blockchainbullhorn" target="_blank" rel="noopener" title="YouTube"><i class="fab fa-youtube"></i></a>
         </div>
         <div class="footer-fraud"><i class="fas fa-triangle-exclamation"></i> <b>${BB.t('ftr.fraudAlert')}:</b> ${BB.t('ftr.fraudText')} <a href="/avoid-scams" style="color:#ffd7de;text-decoration:underline">${BB.t('ftr.fraudLink')}</a>.</div>
+        ${authBlock}
+        <div class="footer-links footer-tools">
+          <a href="#" id="footInstall"><i class="fas fa-mobile-alt"></i> <span data-i18n="ftr.install">Install App</span></a>
+          <a href="#" id="footNotify"><i class="fas fa-bell"></i> <span data-i18n="ftr.notify">Notifications</span></a>
+        </div>
       </div>
       <div>
         <h5 data-i18n="ftr.platform">Platform</h5>
@@ -1051,36 +1066,19 @@ function renderFooter() {
         </div>
       </div>
       <div>
-        <h5>Company</h5>
-        <div class="footer-links">
+        <h5>Company &amp; Legal</h5>
+        <div class="footer-links footer-two">
           <a href="/contact" data-i18n="ftr.contact">Contact</a>
           <a href="mailto:blockchainbullhornfaqs@gmail.com">Support</a>
           <a href="/legal?p=terms">Terms &amp; Conditions</a>
-          <a href="/sitemap.xml">Sitemap</a>
-        </div>
-      </div>
-      <div>
-        <h5>Legal</h5>
-        <div class="footer-links">
           <a href="/legal?p=purchase">Fulfillment &amp; Refunds</a>
           <a href="/legal?p=disclaimer">Risk Disclaimer</a>
           <a href="/legal?p=affiliate">Affiliate Disclaimer</a>
           <a href="/legal?p=gdpr">GDPR Privacy Policy</a>
           <a href="/legal?p=coaching">Coaching Terms</a>
+          <a href="/avoid-scams">Fraud Alert</a>
           <a href="mailto:calvin.hill@blockchainbullhorn.com">Compliance</a>
-        </div>
-      </div>
-      <div class="footer-follow">
-        <h5 data-i18n="ftr.join">Get started</h5>
-        <!-- Log In and Sign Up sit side by side: they are the same decision, so
-             they should never be a scroll apart in a link list. -->
-        <div class="footer-auth">
-          <a href="/login" class="fa-login"><i class="fas fa-arrow-right-to-bracket"></i> <span data-i18n="ftr.login">Log In</span></a>
-          <a href="/signup" class="fa-signup"><i class="fas fa-bolt"></i> <span data-i18n="ftr.signup">Sign Up Free</span></a>
-        </div>
-        <div class="footer-links footer-tools">
-          <a href="#" id="footInstall"><i class="fas fa-mobile-alt"></i> <span data-i18n="ftr.install">Install App</span></a>
-          <a href="#" id="footNotify"><i class="fas fa-bell"></i> <span data-i18n="ftr.notify">Notifications</span></a>
+          <a href="/sitemap.xml">Sitemap</a>
         </div>
       </div>
     </div>
@@ -1664,9 +1662,15 @@ async function bootCommon() {
   Chat.init();
   PWA.init();
   // any element with data-open-chat opens the support live chat (Smartsupp or built-in)
-  document.addEventListener('click', e => {
+  document.addEventListener('click', async e => {
     const t = e.target.closest('[data-open-chat]');
-    if (t) { e.preventDefault(); BB.openChat(); }
+    if (t) { e.preventDefault(); BB.openChat(); return; }
+    const fl = e.target.closest('#footLogout');
+    if (!fl) return;
+    e.preventDefault();
+    fl.disabled = true;
+    await BB.api('/api/auth/logout', { method: 'POST', body: {} });
+    location.href = '/';
   });
   document.dispatchEvent(new CustomEvent('bb:ready'));
 }
