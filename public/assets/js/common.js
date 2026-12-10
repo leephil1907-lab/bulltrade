@@ -1228,7 +1228,12 @@ function initCounters() {
   const io = new IntersectionObserver(entries => {
     entries.forEach(e => {
       if (!e.isIntersecting) return;
-      const el = e.target, target = parseFloat(el.dataset.count), dur = 1400, t0 = performance.now();
+      const el = e.target;
+      // Only numeric targets are counters. Other components reuse data-count
+      // as a key (e.g. the session countdowns on /sessions) — animating those
+      // would overwrite live text with "NaN".
+      if (!/^-?\d+(\.\d+)?$/.test(el.dataset.count || '')) { io.unobserve(el); return; }
+      const target = parseFloat(el.dataset.count), dur = 1400, t0 = performance.now();
       const suffix = el.dataset.suffix || '', prefix = el.dataset.prefix || '';
       const isFloat = el.dataset.float === '1';
       const tick = t => {

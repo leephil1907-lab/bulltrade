@@ -145,7 +145,8 @@
           { k: 'tbo.stratSl', icon: 'fa-shield-halved', v: pct(g.stopLossPct, true) },
           { k: 'tbo.stratSize', icon: 'fa-layer-group', v: pct(g.positionSizePct) },
           { k: 'tbo.stratMaxPos', icon: 'fa-th', v: g.maxPositions != null ? String(g.maxPositions) : null },
-          { k: 'tbo.stratTrigger', icon: 'fa-wave-square', v: pct(g.momentumTriggerPct) }
+          { k: 'tbo.stratTrigger', icon: 'fa-wave-square', v: pct(g.momentumTriggerPct) },
+          { k: 'tbo.stratCooldown', icon: 'fa-clock', v: g.cooldown || null }
         ].filter(f => f.v != null);
         const strategy = facts.length ? `<div class="bot-strategy">${facts.map(f =>
           `<div class="bot-sfact"><small><i class="fas ${f.icon}"></i> ${BB.t(f.k)}</small><b>${BB.esc(f.v)}</b></div>`).join('')}</div>` : '';
