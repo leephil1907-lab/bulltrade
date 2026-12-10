@@ -1257,6 +1257,8 @@ api['GET /api/copy/leaders'] = async (req, res, body, cookies) => {
         // Minimum 24h move before the bot will act; below it the market is too
         // quiet for this strategy.
         momentumTriggerPct: p.momo != null ? Number(p.momo) : null,
+        // Enforced rest window between trades — part of the published risk limits.
+        cooldown: p.cdMin != null && p.cdMax != null ? `${p.cdMin}–${p.cdMax}h` : null,
         universe: (l.universe || []).map(id => {
           const a = byAssetId.get(id);
           return a ? { id, symbol: a.symbol, name: a.name } : { id, symbol: String(id).replace(/^cg-/, '').toUpperCase(), name: '' };

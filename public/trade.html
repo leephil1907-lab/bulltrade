@@ -311,12 +311,42 @@
 <script src="/assets/js/tour.js?v=6"></script>
 <script src="/assets/js/chart.js?v=7"></script>
 <script>
+    // Public preview: guests see the full live terminal — asset list, candles,
+    // order book, TradingView — with the order ticket locked behind a signup
+    // card. No forced redirect; trading still requires an account.
+    function showGuestBanner() {
+      const host = document.querySelector('.trade-layout');
+      if (!host || document.getElementById('guestPreviewBar')) return;
+      const d = document.createElement('div');
+      d.id = 'guestPreviewBar';
+      d.className = 'card';
+      d.style.cssText = 'margin-bottom:16px;padding:14px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-color:rgba(211,168,119,.45);background:var(--gold-dim)';
+      d.innerHTML = `<i class="fas fa-eye" style="color:var(--gold);font-size:20px"></i>
+        <div style="flex:1;min-width:220px"><b class="font-head">Public preview — live prices, real charts.</b>
+        <div class="muted small">Create a free account to place trades with a $10,000 demo balance, or log in to pick up where you left off.</div></div>
+        <a class="btn btn-primary btn-sm" href="/signup"><i class="fas fa-bolt"></i> Start Free — $10,000 Demo</a>
+        <a class="btn btn-outline btn-sm" href="/login?next=/trade"><i class="fas fa-right-to-bracket"></i> Log In</a>`;
+      host.parentNode.insertBefore(d, host);
+    }
+    function renderGuestLock() {
+      const panel = document.getElementById('orderPanel');
+      if (!panel) return;
+      panel.innerHTML = `
+        <div class="kyc-lock">
+          <i class="fas fa-lock" style="font-size:34px;color:var(--gold);margin-bottom:14px"></i>
+          <h3 style="margin-bottom:8px">Start Trading in Minutes</h3>
+          <p class="muted small" style="margin-bottom:18px">This terminal runs on live CoinGecko &amp; Yahoo Finance prices. Open a free account to trade it with a <b>$10,000</b> demo balance — then switch to live after a one-time KYC check.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+            <a class="btn btn-primary" href="/signup"><i class="fas fa-bolt"></i> Start Free — Get $10,000 Demo</a>
+            <a class="btn btn-outline" href="/login?next=/trade"><i class="fas fa-right-to-bracket"></i> Log In</a>
+          </div>
+          <div class="muted small" style="margin-top:14px"><i class="fas fa-shield-halved"></i> Demo mode · real prices · no card required</div>
+        </div>`;
+    }
+
     document.addEventListener('bb:ready', async () => {
-      if (!BB.user) {
-        const next = encodeURIComponent(location.pathname + location.search);
-        location.href = `/login?next=${next}&msg=trade`;
-        return;
-      }
+      const guest = !BB.user;
+      if (guest) showGuestBanner();
       let assets = [], asset = null, tf = '1W', cat = 'crypto', aquery = '';
       let side = 'buy', otype = 'market', mode = 'demo';
       let state = null;
@@ -466,7 +496,53 @@
         await loadChart();
         updateQty();
         updateSummary();
+        if (!guest) applyCmfPrefill();
         history.replaceState(null, '', '/trade?asset=' + asset.id);
+      }
+
+      // ---------- CMF engine handoff (Send Plan to Terminal on /cmf-engine) ----------
+      let cmfPlan = null;
+      try { cmfPlan = JSON.parse(localStorage.getItem('bb_cmf_plan') || 'null'); } catch (e) { cmfPlan = null; }
+      let cmfApplied = false;
+      function applyCmfPrefill() {
+        if (cmfApplied || !cmfPlan || !Array.isArray(cmfPlan.trades) || !cmfPlan.trades.length) return;
+        cmfApplied = true;
+        const t = cmfPlan.trades[0];
+        try {
+          setSide(t.side === 'short' ? 'sell' : 'buy');
+          const limitBtn = $$('#orderPanel [data-ot]').find(b => b.dataset.ot === 'limit');
+          if (limitBtn && Number(t.entry) > 0) limitBtn.click();
+          const lp = $('#limitPrice'); if (lp && Number(t.entry) > 0) lp.value = t.entry;
+          const tp = $('#tpInput'); if (tp && Number(t.target) > 0) tp.value = t.target;
+          const sl = $('#slInput'); if (sl && Number(t.stop) > 0) sl.value = t.stop;
+          const lev = $('#levSlider');
+          if (lev && Number(t.lev) > 0) lev.value = Math.min(Number(t.lev), maxLeverageFor(asset));
+          updateQty();
+          BB.toast('CMF plan loaded — Trade #1 of your sequence is prefilled in the order ticket.', 'success');
+        } catch (e) { /* prefill is a convenience — never block the terminal */ }
+      }
+      function showCmfBanner() {
+        if (!cmfPlan || !Array.isArray(cmfPlan.trades) || !cmfPlan.trades.length) return;
+        const host = document.querySelector('.trade-layout');
+        if (!host || document.getElementById('cmfPlanBar')) return;
+        const n = cmfPlan.trades.length;
+        const t = cmfPlan.trades[0];
+        const d = document.createElement('div');
+        d.id = 'cmfPlanBar';
+        d.className = 'card';
+        d.style.cssText = 'margin-bottom:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-color:rgba(27,169,75,.4);background:rgba(27,169,75,.07)';
+        d.innerHTML = `<i class="fas fa-clipboard-check" style="color:var(--green-deep);font-size:20px"></i>
+          <div style="flex:1;min-width:220px"><b class="font-head">CMF plan loaded — ${n} trade${n > 1 ? 's' : ''} planned.</b>
+          <div class="muted small">${guest ? 'Log in to send Trade #1 into the order ticket.' : `Trade #1 (${t.side === 'short' ? 'Short' : 'Long'} ${t.lev || 1}×) is prefilled in the order ticket.`}</div></div>
+          ${guest ? '<a class="btn btn-primary btn-sm" href="/login?next=/trade"><i class="fas fa-right-to-bracket"></i> Log In</a>' : ''}
+          <button class="btn btn-outline btn-sm" id="cmfPlanClear"><i class="fas fa-xmark"></i> Dismiss</button>`;
+        host.parentNode.insertBefore(d, host);
+        const c = document.getElementById('cmfPlanClear');
+        if (c) c.addEventListener('click', () => {
+          try { localStorage.removeItem('bb_cmf_plan'); } catch (e) {}
+          cmfPlan = null;
+          d.remove();
+        });
       }
 
       // Platform-wide cap from Admin → Settings, published by
@@ -529,6 +605,7 @@
 
       // ---------- order form ----------
       function updateQty() {
+        if (!$('#orderAmount')) return; // panel swapped (KYC lock / guest preview)
         const amt = parseFloat($('#orderAmount').value) || 0;
         const px = otype === 'limit' ? (parseFloat($('#limitPrice').value) || (asset ? asset.price : 0)) : (asset ? asset.price : 0);
         const qty = px ? amt / px : 0;
@@ -536,6 +613,7 @@
         updateSummary();
       }
       function updateSummary() {
+        if (!$('#sumNotional')) return; // panel swapped (KYC lock / guest preview)
         const amt = parseFloat($('#orderAmount').value) || 0;
         const lev = +$('#levSlider').value || 1;
         $('#levVal').textContent = lev + '×';
@@ -932,8 +1010,10 @@
 
       refreshPrices().then(() => { if (selectedId) selectAsset(selectedId, true); });
       refreshState();
+      if (params.get('cmf') === '1') showCmfBanner();
+      if (guest) renderGuestLock();
       setInterval(refreshPrices, 15000);
-      setInterval(refreshState, 12000);
+      if (!guest) setInterval(refreshState, 12000);
       setInterval(loadChart, 60000);
     });
   </script>

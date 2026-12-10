@@ -84,8 +84,8 @@
 <div id="applyStage"></div>
 </div>
 <div class="grid grid-4 mt-3">
-<div class="card stat-tile reveal"><b><span data-count="125" data-suffix="K+">0</span></b><span data-i18n="hero.stat1">TikTok Community</span></div>
-<div class="card stat-tile reveal reveal-d1"><b id="memberCount">—</b><span data-i18n="com.s10">Approved Members</span></div>
+<div class="card stat-tile reveal"><b><span data-count="125" data-suffix="K+">125K+</span></b><span data-i18n="hero.stat1">TikTok Community</span></div>
+<div class="card stat-tile reveal reveal-d1"><b id="memberCount">Members only</b><span id="memberCountLabel" data-i18n="com.s10">Approved Members</span></div>
 <div class="card stat-tile reveal reveal-d2"><b>9</b><span data-i18n="com.s11">Academy Lessons</span></div>
 <div class="card stat-tile reveal reveal-d3"><b data-i18n="com.s12">Weekly</b><span data-i18n="com.s13">Live Sessions 7–8PM EST</span></div>
 </div>
@@ -277,7 +277,10 @@
     document.addEventListener('bb:ready', async () => {
       const r = await BB.api('/api/community/status', { silent: true });
       const status = r.status || 'guest';
-      $('#memberCount').textContent = (r.memberCount || 0).toLocaleString();
+      // A real approved-member count is credibility. Until there is one (fresh
+      // platform, throttled request or offline), the tile keeps the honest
+      // "Members only" fallback instead of a bare 0 or dash.
+      if (r.memberCount > 0) $('#memberCount').textContent = r.memberCount.toLocaleString();
 
       const meR = await BB.api('/api/auth/me', { silent: true });
       const meStatus = meR.ok && meR.user ? meR.user.communityStatus : 'guest';

@@ -620,6 +620,7 @@
   "tbo.stratSize": "Position size",
   "tbo.stratMaxPos": "Max open",
   "tbo.stratTrigger": "Entry trigger",
+  "tbo.stratCooldown": "Cooldown",
   "tbo.perfHead": "Live performance",
   "tbo.perfRoi": "ROI",
   "tbo.perfWin": "Win rate",

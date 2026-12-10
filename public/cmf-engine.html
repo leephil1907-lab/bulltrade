@@ -41,6 +41,7 @@
 <p class="lead" data-i18n="cmf.s3" style="margin:0 auto 28px">Plan your trades, control your risk, and project your profits — before you ever enter the market. Built for traders who are tired of losing money guessing.</p>
 <div class="hero-cta" style="justify-content:center">
 <a class="btn btn-gold btn-lg" href="/signup"><i class="fas fa-unlock"></i><span data-i18n="cmf.s4">Unlock The CMF Engine Now</span></a>
+<a class="btn btn-primary btn-lg" href="#engine"><i class="fas fa-gauge-high"></i> Try the Interactive Engine ↓</a>
 <a class="btn btn-ghost btn-lg" data-i18n="cmf.s5" href="#how">See How It Works ↓</a>
 </div>
 <p class="muted small mt-2" data-i18n="cmf.s6"><i class="fas fa-check"></i> Used by serious traders   <i class="fas fa-check"></i> Built from real market experience   <i class="fas fa-check"></i> Designed for consistency</p>
@@ -130,6 +131,119 @@
 </div>
 </section>
 
+<!-- ================= INTERACTIVE CMF ENGINE (the working tool) ================= -->
+<section class="section" id="engine">
+<div class="container">
+<div class="section-head reveal">
+<span class="eyebrow">The CMF Engine · Interactive Trade Planner</span>
+<h2>Build Your Compounding Sequence — Right Here</h2>
+<p class="muted" style="max-width:72ch;margin:8px auto 0">This is the real engine, running entirely in your browser: input your capital, plan up to six compounding trades with entry, target and stop-loss, apply your risk rules, and project every outcome before you risk a dollar. Save, load and export your sequences — then send the plan straight to the trading terminal.</p>
+</div>
+<div class="card reveal" id="cmxPlanner" style="padding:26px">
+<!-- step 1 + 3: capital & risk management -->
+<div class="cmx-grid">
+<div class="cmx-field"><label for="cmxCapital">1 · Total Capital (USD)</label><input class="input num" id="cmxCapital" type="number" min="10" step="any" value="10000"/></div>
+<div class="cmx-field"><label for="cmxRisk">3 · Risk per Trade (%)</label><input class="input num" id="cmxRisk" type="number" min="0.05" max="10" step="0.05" value="1.75"/></div>
+<div class="cmx-field"><label for="cmxMaxDd">Max Drawdown Limit (%)</label><input class="input num" id="cmxMaxDd" type="number" min="1" max="100" step="0.5" value="12"/></div>
+<div class="cmx-field"><label for="cmxWin">Base-case Win Rate (%)</label><input class="input num" id="cmxWin" type="number" min="1" max="99" step="1" value="60"/></div>
+<div class="cmx-field"><label for="cmxMarket">Market for the Terminal</label>
+<select class="input" id="cmxMarket">
+<option value="cg-bitcoin">BTC — Bitcoin</option>
+<option value="cg-ethereum">ETH — Ethereum</option>
+<option value="cg-solana">SOL — Solana</option>
+<option value="cg-chainlink">LINK — Chainlink</option>
+<option value="cg-ripple">XRP — Ripple</option>
+<option value="cg-dogecoin">DOGE — Dogecoin</option>
+<option value="yh-XAU">XAU — Gold</option>
+<option value="yh-AAPL">AAPL — Apple</option>
+<option value="yh-NVDA">NVDA — NVIDIA</option>
+</select></div>
+</div>
+<!-- step 2: the sequence + step 4: projections -->
+<div class="flex-between mt-2" style="flex-wrap:wrap;gap:10px">
+<b class="font-head" style="font-size:16px">2 · Your Trade Sequence <span class="muted" style="font-weight:400">(up to 6 compounding trades)</span></b>
+<div class="tab-bar" id="cmxScenarios" style="margin:0">
+<button class="tab-btn active" data-sc="opt" type="button">Optimistic · all targets</button>
+<button class="tab-btn" data-sc="base" type="button">Base · expected value</button>
+<button class="tab-btn" data-sc="pess" type="button">Pessimistic · all stops</button>
+</div>
+</div>
+<div class="cmx-kpis">
+<div class="cmx-kpi"><small>TOTAL CAPITAL</small><b id="cmxKpiCapital">$10,000</b></div>
+<div class="cmx-kpi"><small>RISK PER TRADE</small><b id="cmxKpiRisk">1.75%</b></div>
+<div class="cmx-kpi"><small>MAX DRAWDOWN</small><b id="cmxKpiDd">—</b></div>
+<div class="cmx-kpi"><small>RISK : REWARD</small><b id="cmxKpiRR">1 : —</b></div>
+<div class="cmx-kpi hot"><small>TOTAL PROJECTED RETURN</small><b id="cmxKpiReturn">—</b></div>
+<div class="cmx-kpi hot"><small>FINAL PROFIT</small><b id="cmxKpiProfit">—</b></div>
+<div class="cmx-kpi hot"><small>FINAL PORTFOLIO VALUE</small><b id="cmxKpiFinal">—</b></div>
+</div>
+<div class="cmx-alloc">
+<div class="cmx-alloc-bar"><i id="cmxDeployBar" style="width:0%"></i></div>
+<div class="flex-between small mt-1" style="flex-wrap:wrap;gap:8px">
+<span>Deployed (margin in play): <b class="num" id="cmxDeployed">—</b></span>
+<span>Sideline (reserve): <b class="num" id="cmxSideline">—</b></span>
+</div>
+<div class="alert alert-error" id="cmxDdWarn" style="display:none;margin-top:12px"><i class="fas fa-triangle-exclamation"></i> <span id="cmxDdWarnText"></span></div>
+<div class="alert alert-info" id="cmxDdOk" style="display:none;margin-top:12px"><i class="fas fa-shield-halved"></i> <span id="cmxDdOkText"></span></div>
+</div>
+<div class="table-wrap mt-2"><table class="dt cmx-table">
+<thead><tr>
+<th>#</th><th>Direction</th><th>Leverage</th><th>Entry</th><th>Target</th><th>Stop Loss</th><th>Risk %</th><th>Reward %</th><th>Est. P/L</th><th>Status</th><th></th>
+</tr></thead>
+<tbody id="cmxRows"></tbody>
+</table></div>
+<div class="cmx-actions" style="margin-top:14px">
+<button class="btn btn-outline btn-sm" id="cmxAdd" type="button"><i class="fas fa-plus"></i> Add Trade</button>
+<button class="btn btn-ghost btn-sm" id="cmxExample" type="button"><i class="fas fa-wand-magic-sparkles"></i> Load Example Ladder</button>
+<button class="btn btn-ghost btn-sm" id="cmxReset" type="button"><i class="fas fa-rotate-left"></i> Reset</button>
+<span class="muted small" style="align-self:center" id="cmxCount">—</span>
+</div>
+<!-- projected equity curve -->
+<div class="cmx-chart-wrap">
+<svg id="cmxChart" class="cmx-chart" viewBox="0 0 520 260" preserveAspectRatio="none" role="img" aria-label="Projected balance across the trade sequence">
+<defs>
+<linearGradient id="cmxFill" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#1ba94b" stop-opacity=".28"/>
+<stop offset="1" stop-color="#1ba94b" stop-opacity="0"/>
+</linearGradient>
+</defs>
+<g id="cmxGrid"></g>
+<path id="cmxArea" d="" fill="url(#cmxFill)"/>
+<path id="cmxFlat" d="" fill="none" stroke="#d3a877" stroke-width="2" stroke-dasharray="6 5"/>
+<path id="cmxLine" d="" fill="none" stroke="#1ba94b" stroke-width="2.5" stroke-linejoin="round"/>
+<circle id="cmxDot" r="5" cx="0" cy="0" fill="#1ba94b" stroke="#fff" stroke-width="2.5"/>
+</svg>
+<div class="cmx-legend">
+<span><i style="background:#1ba94b"></i> Projected balance (selected scenario)</span>
+<span><i style="background:#d3a877"></i> Starting capital held flat</span>
+</div>
+</div>
+<!-- step 5 + management -->
+<div class="cmx-actions">
+<button class="btn btn-primary" id="cmxSave" type="button"><i class="fas fa-bookmark"></i> Save Plan</button>
+<button class="btn btn-outline" id="cmxLoad" type="button"><i class="fas fa-folder-open"></i> Load Plan</button>
+<button class="btn btn-outline" id="cmxExport" type="button"><i class="fas fa-file-export"></i> Export JSON</button>
+<button class="btn btn-outline" id="cmxImport" type="button"><i class="fas fa-file-import"></i> Import JSON</button>
+<input accept="application/json,.json" hidden="" id="cmxImportFile" type="file"/>
+<button class="btn btn-gold" id="cmxSend" type="button"><i class="fas fa-chart-line"></i> Send Plan to Terminal</button>
+</div>
+<details class="cmx-formulas">
+<summary><i class="fas fa-square-root-variable"></i> See the exact formulas the engine uses</summary>
+<div class="mt-2" style="font-size:13.5px;line-height:1.75;color:var(--ink-soft)">
+<p><b style="color:var(--ink)">Risk amount</b> — <code>risk$ = balance × risk%</code>, where <code>balance</code> is your capital at that point in the sequence (compounding: each trade's profit or loss becomes the next trade's base).</p>
+<p><b style="color:var(--ink)">Position size</b> — <code>size = risk$ ÷ |entry − stop loss|</code>. The stop distance is what you lose if stopped out, so sizing this way risks exactly <code>risk$</code>.</p>
+<p><b style="color:var(--ink)">Notional &amp; margin</b> — <code>notional = size × entry</code>, <code>margin = notional ÷ leverage</code>.</p>
+<p><b style="color:var(--ink)">Reward %</b> — <code>risk% × (|target − entry| ÷ |entry − stop loss|)</code>: your risk multiplied by the trade's reward:risk ratio.</p>
+<p><b style="color:var(--ink)">Scenarios</b> — Optimistic assumes every target is hit: <code>P&amp;L = +risk$ × R:R</code>. Pessimistic assumes every stop is hit: <code>P&amp;L = −risk$</code>. Base applies your win rate: <code>P&amp;L = win% × risk$ × R:R − (1 − win%) × risk$</code>.</p>
+<p><b style="color:var(--ink)">Overall Risk : Reward</b> — <code>Σ(reward$) ÷ Σ(risk$)</code> across the sequence.</p>
+<p><b style="color:var(--ink)">Worst-case drawdown</b> (the circuit breaker) — if every stop is hit: <code>total loss % = 1 − Π(1 − risk%ᵢ)</code> across the sequence (each trade's own risk). If that exceeds your Max Drawdown limit, the engine flags the plan.</p>
+<p><b style="color:var(--ink)">Return &amp; final value</b> — <code>return% = (final − capital) ÷ capital</code>, <code>final = capital + Σ P&amp;L</code> (each trade applied to the running balance).</p>
+</div>
+</details>
+<p class="muted small mt-2"><i class="fas fa-circle-info"></i> An illustration of the arithmetic, not financial advice — and not a forecast. Markets gap through stop-losses, so real losses can exceed planned ones. Never risk capital you cannot afford to lose.</p>
+</div>
+</div>
+</section>
 <section class="section section-alt" id="how">
 <div class="container">
 <div class="section-head reveal">
@@ -156,7 +270,33 @@
   <script src="/assets/js/countries.js?v=1"></script>
   <script src="/assets/js/common.js?v=39"></script>
 <script src="/assets/js/tour.js?v=6"></script>
-<style>@media(max-width:1000px){#cmfSteps{grid-template-columns:1fr 1fr !important}}</style>
+<style>
+@media(max-width:1000px){#cmfSteps{grid-template-columns:1fr 1fr !important}}
+/* ---- Interactive CMF engine (existing site palette only) ---- */
+.cmx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 14px; }
+.cmx-field label { display: block; font-family: var(--font-head); font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 6px; }
+.cmx-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 12px; margin: 20px 0 16px; }
+.cmx-kpi { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.cmx-kpi small { display: block; font-size: 9.5px; letter-spacing: 1.2px; color: var(--ink-dim); font-weight: 700; }
+.cmx-kpi b { font-family: var(--font-head); font-size: 19px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.cmx-kpi.hot { background: rgba(27,169,75,.08); border-color: rgba(27,169,75,.3); }
+.cmx-kpi.hot b { color: var(--green-deep); }
+.cmx-alloc-bar { height: 12px; border-radius: 99px; background: var(--bg-soft); border: 1px solid var(--line); overflow: hidden; }
+.cmx-alloc-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--green-deep), var(--green)); border-radius: 99px; transition: width .35s ease; }
+.cmx-table input, .cmx-table select { padding: 7px 9px; font-size: 13px; width: 100%; min-width: 74px; }
+.cmx-table td, .cmx-table th { vertical-align: middle; }
+.cmx-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.cmx-chart-wrap { margin-top: 22px; border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 12px; background: var(--card-solid); }
+.cmx-chart { width: 100%; height: 230px; display: block; }
+.cmx-chart line { stroke: var(--line); stroke-width: 1; }
+.cmx-legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--ink-soft); }
+.cmx-legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.cmx-formulas { border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-top: 20px; background: var(--bg-soft); }
+.cmx-formulas summary { cursor: pointer; font-family: var(--font-head); font-weight: 700; font-size: 14.5px; color: var(--ink); }
+.cmx-formulas code { background: rgba(63,20,12,.08); padding: 2px 6px; border-radius: 6px; font-size: 12.5px; }
+.cmx-status { font-size: 11px; }
+@media (max-width: 720px) { .cmx-kpi b { font-size: 16px; } }
+</style>
 
 <script>
 /* ---------------------------------------------------------------------------
@@ -275,6 +415,341 @@
     io.observe(chart);
     setTimeout(() => render(true), 2500); // never leave it undrawn
   } else render(true);
+})();
+</script>
+<script>
+/* ---------------------------------------------------------------------------
+   INTERACTIVE CMF ENGINE — the working trade planner.
+   Pure client-side: capital + risk rules in, a full compounding projection out.
+   Nothing leaves the browser unless the trader saves/exports the plan or sends
+   it to the terminal. Math (and its documentation in the formulas panel):
+     risk$      = balance × risk%            (balance compounds each trade)
+     size       = risk$ ÷ |entry − stop|
+     margin     = size × entry ÷ leverage
+     reward%    = risk% × (|target − entry| ÷ |entry − stop|)
+     opt P&L    = +risk$ × R:R   ·  pess P&L = −risk$   ·  base = EV(win rate)
+     worst dd % = 1 − (1 − risk%)ⁿ   (the sequence circuit breaker)
+--------------------------------------------------------------------------- */
+(function () {
+  const $ = s => document.querySelector(s);
+  const $$ = (s, root) => Array.from((root || document).querySelectorAll(s));
+  const planner = $('#cmxPlanner'); if (!planner) return;
+
+  const MAX_TRADES = 6;
+  const MARKETS = { 'cg-bitcoin': 'BTC', 'cg-ethereum': 'ETH', 'cg-solana': 'SOL', 'cg-chainlink': 'LINK', 'cg-ripple': 'XRP', 'cg-dogecoin': 'DOGE', 'yh-XAU': 'XAU', 'yh-AAPL': 'AAPL', 'yh-NVDA': 'NVDA' };
+  const EXAMPLE = {
+    capital: 10000, riskPct: 1.75, maxDdPct: 12, winRate: 60, assetId: 'cg-bitcoin', scenario: 'opt',
+    trades: [
+      { side: 'long', lev: 3, entry: 61250, target: 63100, stop: 60800, riskPct: 1.55 },
+      { side: 'long', lev: 5, entry: 63150, target: 65400, stop: 62700, riskPct: 1.75 },
+      { side: 'long', lev: 5, entry: 65500, target: 68200, stop: 64900, riskPct: 1.5 },
+      { side: 'long', lev: 8, entry: 68300, target: 72900, stop: 67400, riskPct: 1.75 },
+      { side: 'long', lev: 10, entry: 73000, target: 78800, stop: 72200, riskPct: 1.5 },
+      { side: 'long', lev: 10, entry: 78700, target: 85900, stop: 77500, riskPct: 1.25 }
+    ]
+  };
+
+  let scenario = 'opt';
+  let trades = [];
+
+  // ---------- formatting ----------
+  const fmtUSD = v => (v < 0 ? '-' : '') + '$' + Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const fmtPct = v => (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+  const fmtPx = v => '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: Number(v) >= 100 ? 2 : 6 });
+
+  // ---------- inputs ----------
+  const num = id => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : NaN; };
+  const globals = () => ({
+    capital: Math.max(1, num('#cmxCapital') || 0),
+    riskPct: Math.min(10, Math.max(0.05, num('#cmxRisk') || 0)),
+    maxDdPct: Math.min(100, Math.max(1, num('#cmxMaxDd') || 0)),
+    winRate: Math.min(99, Math.max(1, num('#cmxWin') || 0)),
+    assetId: $('#cmxMarket').value
+  });
+
+  function blankTrade(i) { return { side: 'long', lev: Math.min(10, i + 2), entry: '', target: '', stop: '', riskPct: '' }; }
+
+  // ---------- rows ----------
+  function rowHTML(t, i) {
+    return `<tr class="cmx-row" data-i="${i}">
+      <td><b class="font-head">${i + 1}</b></td>
+      <td><select class="input cmx-dir"><option value="long" ${t.side === 'long' ? 'selected' : ''}>Long</option><option value="short" ${t.side === 'short' ? 'selected' : ''}>Short</option></select></td>
+      <td><input class="input num cmx-lev" type="number" min="1" max="50" step="1" value="${t.lev}" aria-label="Leverage"></td>
+      <td><input class="input num cmx-entry" type="number" min="0" step="any" value="${t.entry}" placeholder="0.00" aria-label="Entry price"></td>
+      <td><input class="input num cmx-target" type="number" min="0" step="any" value="${t.target}" placeholder="0.00" aria-label="Target price"></td>
+      <td><input class="input num cmx-stop" type="number" min="0" step="any" value="${t.stop}" placeholder="0.00" aria-label="Stop loss price"></td>
+      <td><input class="input num cmx-risk" type="number" min="0.05" max="10" step="0.05" value="${t.riskPct}" placeholder="—" aria-label="Risk percent"></td>
+      <td class="num"><b class="cmx-reward" style="color:var(--green-deep)">—</b></td>
+      <td class="num"><b class="cmx-pl">—</b></td>
+      <td><span class="badge badge-gray cmx-status">—</span></td>
+      <td><button class="btn btn-outline btn-sm cmx-del" type="button" title="Remove trade ${i + 1}"><i class="fas fa-trash"></i></button></td>
+    </tr>`;
+  }
+
+  function renderRows() {
+    $('#cmxRows').innerHTML = trades.map(rowHTML).join('');
+    $('#cmxAdd').disabled = trades.length >= MAX_TRADES;
+    $('#cmxCount').textContent = `${trades.length} of ${MAX_TRADES} trades planned`;
+  }
+
+  function readRow(tr) {
+    const g = globals();
+    const i = +tr.dataset.i;
+    const val = c => { const el = tr.querySelector(c); return el ? parseFloat(el.value) : NaN; };
+    const t = {
+      side: (tr.querySelector('.cmx-dir') || {}).value || 'long',
+      lev: Math.min(50, Math.max(1, val('.cmx-lev') || 1)),
+      entry: val('.cmx-entry'), target: val('.cmx-target'), stop: val('.cmx-stop'),
+      riskPct: val('.cmx-risk')
+    };
+    if (!Number.isFinite(t.riskPct) || t.riskPct <= 0) t.riskPct = g.riskPct; // default = global
+    trades[i] = t;
+    return t;
+  }
+
+  // ---------- the math ----------
+  function compute() {
+    const g = globals();
+    const out = [];
+    let bal = g.capital, sumRisk = 0, sumReward = 0, peakMargin = 0, sumMargin = 0, valid = 0;
+    for (const t of trades) {
+      const okNums = [t.entry, t.target, t.stop].every(v => Number.isFinite(v) && v > 0);
+      const stopDist = okNums ? Math.abs(t.entry - t.stop) : 0;
+      const tgtDist = okNums ? Math.abs(t.target - t.entry) : 0;
+      const complete = okNums && stopDist > 0 && tgtDist > 0;
+      const riskPct = Math.min(10, Math.max(0.05, t.riskPct || g.riskPct));
+      const rr = complete ? tgtDist / stopDist : 0;
+      const riskAmt = bal * (riskPct / 100);
+      const size = complete ? riskAmt / stopDist : 0;
+      const notional = size * t.entry;
+      const margin = notional / (t.lev || 1);
+      let pnl = 0, status = 'Incomplete';
+      if (complete) {
+        valid++;
+        if (scenario === 'opt') { pnl = riskAmt * rr; status = 'WIN'; }
+        else if (scenario === 'pess') { pnl = -riskAmt; status = 'LOSS'; }
+        else { pnl = (g.winRate / 100) * riskAmt * rr - (1 - g.winRate / 100) * riskAmt; status = 'EV'; }
+        sumRisk += riskAmt; sumReward += riskAmt * rr;
+        sumMargin += margin; peakMargin = Math.max(peakMargin, margin);
+      }
+      bal += pnl;
+      out.push({ ...t, riskPct, rr, riskAmt, size, notional, margin, pnl, status, bal, complete });
+    }
+    const worstDdPct = (1 - out.reduce((a, x) => x.complete ? a * (1 - x.riskPct / 100) : a, 1)) * 100;
+    return {
+      rows: out, valid, capital: g.capital, finalBal: bal,
+      profit: bal - g.capital, retPct: (bal - g.capital) / g.capital * 100,
+      rrOverall: sumRisk > 0 ? sumReward / sumRisk : 0,
+      sumMargin, peakMargin, worstDdPct, maxDdPct: g.maxDdPct, winRate: g.winRate
+    };
+  }
+
+  // ---------- chart ----------
+  const W = 520, H = 260, PADL = 10, PADR = 10, PADT = 12, PADB = 22;
+  function drawChart(r) {
+    const xs = n => PADL + (W - PADL - PADR) * (n / Math.max(1, r.rows.length));
+    const series = [r.capital, ...r.rows.map(x => x.bal)];
+    const lo = Math.min(...series, r.capital), hi = Math.max(...series, r.capital);
+    const span = (hi - lo) || 1;
+    const yOf = v => PADT + (H - PADT - PADB) * (1 - (v - lo + span * 0.08) / (span * 1.16));
+    const line = series.map((v, i) => (i ? 'L' : 'M') + xs(i).toFixed(1) + ',' + yOf(v).toFixed(1)).join(' ');
+    $('#cmxLine').setAttribute('d', line);
+    $('#cmxArea').setAttribute('d', line + ` L${xs(series.length - 1).toFixed(1)},${H - PADB} L${PADL},${H - PADB} Z`);
+    $('#cmxFlat').setAttribute('d', `M${PADL},${yOf(r.capital).toFixed(1)} L${xs(series.length - 1).toFixed(1)},${yOf(r.capital).toFixed(1)}`);
+    $('#cmxDot').setAttribute('cx', xs(series.length - 1).toFixed(1));
+    $('#cmxDot').setAttribute('cy', yOf(series[series.length - 1]).toFixed(1));
+    $('#cmxGrid').innerHTML = [0, .25, .5, .75, 1].map(f =>
+      `<line x1="${PADL}" y1="${(PADT + (H - PADT - PADB) * f).toFixed(1)}" x2="${W - PADR}" y2="${(PADT + (H - PADT - PADB) * f).toFixed(1)}"/>`).join('');
+  }
+
+  // ---------- render ----------
+  function render() {
+    const r = compute();
+    const g = globals();
+    $('#cmxKpiCapital').textContent = fmtUSD(g.capital);
+    $('#cmxKpiRisk').textContent = g.riskPct.toFixed(2).replace(/\.00$/, '') + '%';
+    $('#cmxKpiDd').innerHTML = `${r.worstDdPct.toFixed(1)}% <small style="font-size:11px;color:var(--ink-dim);font-weight:400">worst case</small>`;
+    $('#cmxKpiRR').textContent = r.rrOverall > 0 ? '1 : ' + r.rrOverall.toFixed(2) : '1 : —';
+    $('#cmxKpiReturn').textContent = r.valid ? fmtPct(r.retPct) : '—';
+    $('#cmxKpiProfit').textContent = r.valid ? fmtUSD(r.profit) : '—';
+    $('#cmxKpiFinal').textContent = r.valid ? fmtUSD(r.finalBal) : '—';
+
+    // capital allocation: margin in play vs sideline reserve
+    const deployed = Math.min(r.sumMargin, g.capital);
+    const sideline = Math.max(g.capital - r.sumMargin, 0);
+    $('#cmxDeployBar').style.width = Math.min(100, (r.sumMargin / g.capital) * 100 || 0) + '%';
+    $('#cmxDeployed').textContent = `${fmtUSD(r.sumMargin)} (${(r.sumMargin / g.capital * 100).toFixed(1)}%${r.sumMargin > g.capital ? ' · funded by compounding' : ''})`;
+    $('#cmxSideline').textContent = `${fmtUSD(sideline)} (${(sideline / g.capital * 100).toFixed(1)}%)`;
+
+    // the drawdown circuit breaker
+    const ddOk = r.worstDdPct <= r.maxDdPct;
+    $('#cmxDdWarn').style.display = (!r.valid || ddOk) ? 'none' : 'block';
+    $('#cmxDdOk').style.display = r.valid ? 'block' : 'none';
+    if (r.valid) {
+      if (ddOk) $('#cmxDdOkText').innerHTML = `<b>Within your drawdown limit.</b> Worst case (every stop hit): <b>−${r.worstDdPct.toFixed(1)}%</b> of capital — inside your ${r.maxDdPct}% max drawdown limit.`;
+      else $('#cmxDdWarnText').innerHTML = `<b>Plan risk is too high.</b> If every stop is hit the sequence loses <b>−${r.worstDdPct.toFixed(1)}%</b> — above your ${r.maxDdPct}% max drawdown limit. Lower the risk per trade, shorten the sequence, or widen your limit.`;
+    }
+
+    // per-row outputs
+    r.rows.forEach((row, i) => {
+      const tr = $(`#cmxRows tr[data-i="${i}"]`); if (!tr) return;
+      const reward = tr.querySelector('.cmx-reward'), pl = tr.querySelector('.cmx-pl'), st = tr.querySelector('.cmx-status');
+      reward.textContent = row.complete ? (row.riskPct * row.rr).toFixed(2) + '%' : '—';
+      pl.textContent = row.complete ? fmtUSD(row.pnl) : '—';
+      pl.style.color = !row.complete ? 'var(--ink-dim)' : row.pnl >= 0 ? 'var(--green-deep)' : 'var(--red)';
+      st.textContent = row.complete ? row.status : (Number.isFinite(row.entry) && Number.isFinite(row.target) && Number.isFinite(row.stop) ? '⚠︎ check levels' : 'Incomplete');
+      st.className = 'badge cmx-status ' + (row.status === 'WIN' ? 'badge-green' : row.status === 'LOSS' ? 'badge-red' : row.status === 'EV' ? 'badge-gold' : 'badge-gray');
+    });
+
+    drawChart(r);
+  }
+
+  // ---------- events ----------
+  $('#cmxRows').addEventListener('input', e => {
+    const tr = e.target.closest('tr'); if (!tr) return;
+    readRow(tr); render();
+  });
+  $('#cmxRows').addEventListener('change', e => {
+    const tr = e.target.closest('tr'); if (!tr) return;
+    readRow(tr); render();
+  });
+  $('#cmxRows').addEventListener('click', e => {
+    const del = e.target.closest('.cmx-del'); if (!del) return;
+    const i = +del.closest('tr').dataset.i;
+    trades.splice(i, 1); renderRows(); render();
+  });
+  ['#cmxCapital', '#cmxRisk', '#cmxMaxDd', '#cmxWin', '#cmxMarket'].forEach(id =>
+    $(id).addEventListener('input', render));
+  $('#cmxMarket').addEventListener('change', render);
+
+  $('#cmxScenarios').addEventListener('click', e => {
+    const b = e.target.closest('[data-sc]'); if (!b) return;
+    $$('#cmxScenarios .tab-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    scenario = b.dataset.sc;
+    render();
+  });
+
+  $('#cmxAdd').addEventListener('click', () => {
+    if (trades.length >= MAX_TRADES) return;
+    const last = trades[trades.length - 1];
+    // continue the ladder sensibly: same side, slightly wider leverage step
+    trades.push(last ? { side: last.side, lev: Math.min(10, (last.lev || 2) + 1), entry: '', target: '', stop: '', riskPct: '' } : blankTrade(0));
+    renderRows(); render();
+  });
+
+  function loadPlan(p) {
+    if (!p || !Array.isArray(p.trades)) return false;
+    $('#cmxCapital').value = p.capital || 10000;
+    $('#cmxRisk').value = p.riskPct || 1.75;
+    $('#cmxMaxDd').value = p.maxDdPct || 12;
+    $('#cmxWin').value = p.winRate || 60;
+    if (p.assetId && MARKETS[p.assetId]) $('#cmxMarket').value = p.assetId;
+    const safe = v => { const n = parseFloat(v); return Number.isFinite(n) && n > 0 ? n : ''; };
+    trades = p.trades.slice(0, MAX_TRADES).map(t => ({
+      side: t.side === 'short' ? 'short' : 'long',
+      lev: Math.min(50, Math.max(1, +t.lev || 1)),
+      entry: safe(t.entry), target: safe(t.target), stop: safe(t.stop),
+      riskPct: safe(t.riskPct)
+    }));
+    scenario = ['opt', 'base', 'pess'].includes(p.scenario) ? p.scenario : 'opt';
+    $$('#cmxScenarios .tab-btn').forEach(x => x.classList.toggle('active', x.dataset.sc === scenario));
+    renderRows(); render();
+    return true;
+  }
+
+  function collectPlan() {
+    const g = globals();
+    return {
+      v: 1, name: '', engine: 'CMF', capital: g.capital, riskPct: g.riskPct, maxDdPct: g.maxDdPct,
+      winRate: g.winRate, assetId: g.assetId, scenario,
+      trades: trades.map(t => ({ side: t.side, lev: t.lev, entry: t.entry, target: t.target, stop: t.stop, riskPct: t.riskPct })),
+      savedAt: new Date().toISOString()
+    };
+  }
+
+  $('#cmxReset').addEventListener('click', () => {
+    if (!confirm('Reset the planner to an empty sequence?')) return;
+    loadPlan({ capital: 10000, riskPct: 1.75, maxDdPct: 12, winRate: 60, assetId: 'cg-bitcoin', scenario: 'opt', trades: [blankTrade(0)] });
+  });
+  $('#cmxExample').addEventListener('click', () => loadPlan(EXAMPLE));
+
+  // ---------- save / load (localStorage) ----------
+  const STORE = 'bb_cmf_plans';
+  const readStore = () => { try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) { return {}; } };
+
+  $('#cmxSave').addEventListener('click', () => {
+    const name = (prompt('Save this plan as…', 'My compounding ladder') || '').trim().slice(0, 60);
+    if (!name) return;
+    const store = readStore();
+    const plan = collectPlan(); plan.name = name;
+    store[name] = plan;
+    try { localStorage.setItem(STORE, JSON.stringify(store)); BB.toast(`Plan “${name}” saved in this browser.`, 'success'); }
+    catch (e) { BB.toast('Could not save — browser storage is unavailable.', 'error'); }
+  });
+
+  $('#cmxLoad').addEventListener('click', () => {
+    const store = readStore();
+    const names = Object.keys(store);
+    const body = names.length
+      ? `<div style="display:flex;flex-direction:column;gap:10px">${names.map((n, i) => `
+          <div class="card" style="padding:12px 16px;display:flex;align-items:center;gap:12px">
+            <div style="flex:1"><b class="font-head">${BB.esc(n)}</b>
+              <div class="muted small">${(store[n].trades || []).length} trades · ${store[n].savedAt ? new Date(store[n].savedAt).toLocaleDateString() : ''}</div></div>
+            <button class="btn btn-primary btn-sm cmx-load-one" data-name-index="${i}"><i class="fas fa-folder-open"></i> Load</button>
+            <button class="btn btn-outline btn-sm cmx-del-plan" data-name-index="${i}"><i class="fas fa-trash"></i></button>
+          </div>`).join('')}</div>`
+        : '<p class="muted">No saved plans in this browser yet. Build a sequence and press <b>Save Plan</b>.</p>';
+    const bd = BB.modal('Load a saved CMF plan', body);
+    $$('.cmx-load-one', bd).forEach(b => b.addEventListener('click', () => {
+      const name = names[+b.dataset.nameIndex];
+      if (loadPlan(store[name])) { bd.remove(); BB.toast(`Plan “${name}” loaded.`, 'success'); }
+    }));
+    $$('.cmx-del-plan', bd).forEach(b => b.addEventListener('click', () => {
+      const name = names[+b.dataset.nameIndex];
+      if (!confirm(`Delete the plan “${name}”?`)) return;
+      delete store[name]; localStorage.setItem(STORE, JSON.stringify(store)); bd.remove();
+    }));
+  });
+
+  // ---------- export / import (JSON) ----------
+  $('#cmxExport').addEventListener('click', () => {
+    const plan = collectPlan();
+    plan.name = plan.name || 'cmf-plan';
+    const blob = new Blob([JSON.stringify(plan, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `cmf-plan-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+  $('#cmxImport').addEventListener('click', () => $('#cmxImportFile').click());
+  $('#cmxImportFile').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const p = JSON.parse(rd.result);
+        if (loadPlan(p)) BB.toast('Plan imported.', 'success');
+        else BB.toast('That file is not a CMF plan.', 'error');
+      } catch (err) { BB.toast('Could not read that file.', 'error'); }
+      e.target.value = '';
+    };
+    rd.readAsText(f);
+  });
+
+  // ---------- one-click handoff to the trading terminal ----------
+  $('#cmxSend').addEventListener('click', () => {
+    const r = compute();
+    if (!r.valid) return BB.toast('Complete at least one trade (entry, target and stop) first.', 'error');
+    const plan = collectPlan();
+    try { localStorage.setItem('bb_cmf_plan', JSON.stringify(plan)); } catch (e) { /* still hand off */ }
+    BB.toast('Plan saved — opening the terminal with Trade #1 prefilled…', 'success');
+    setTimeout(() => { location.href = '/trade?cmf=1&asset=' + encodeURIComponent(plan.assetId || 'cg-bitcoin'); }, 350);
+  });
+
+  // ---------- boot: example ladder so the engine is alive on first look ----------
+  loadPlan(EXAMPLE);
 })();
 </script>
 </body>
