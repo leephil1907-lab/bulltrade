@@ -71,3 +71,64 @@ The Mini App currently provides the account dashboard, market browsing, demo/liv
 book viewing, quick market orders, price alerts, compounding projections and
 links into the existing Academy and community pages. The compounding calculator
 is a planning tool; it does not promise or execute compounding returns.
+
+## Main-site Telegram shell (adapter)
+
+The bot's compact app is `/telegram`, but the full marketing/trading site is also
+Telegram-aware. `public/assets/js/telegram-adapter.js` is injected into every
+HTML response by the server (same transform as `premium.css`) and exits
+immediately on the ordinary website — outside Telegram it changes nothing.
+Inside Telegram it provides:
+
+- **Detection** — Telegram launch parameters in the URL (`tgWebAppData`,
+  `tgWebAppStartParam`, …), the `Telegram` user agent, and a `sessionStorage`
+  flag so the shell survives in-app navigations. The official
+  `telegram-web-app.js` SDK is loaded only for Telegram sessions.
+- **Chrome control** — `ready()`, `expand()`, `disableVerticalSwipes()`, and the
+  **BackButton** (hidden on `/`, `history.back()` / `close()` elsewhere).
+- **Brand theme** — the site identity (cream `#f8f1e0`, espresso `#3f140c`,
+  bull green `#1ba94b`, gold `#d3a877`) is applied to `setHeaderColor` /
+  `setBackgroundColor` and the `--tg-*` CSS variables. The palette is
+  deliberately **brand-locked** and does not follow Telegram's dark themes —
+  the same treatment as the `/telegram` app.
+- **Safe areas** — `safeAreaInset` + `contentSafeAreaInset` (Bot API 8.0) are
+  mapped to `--tg-safe-t/r/b/l` for the sticky ticker, bottom nav and the CMF
+  projection bar.
+- **Bottom navigation** — 5 tabs (Home / Markets / Trade / CMF / Account) with
+  active state, injected only inside Telegram (`telegram.css`).
+- **Deep links** — `https://t.me/BBullhornBot/app?startapp=<key>` (or
+  `?tgWebAppStartParam=<key>`) routes to a fixed whitelist of site paths:
+  `markets → /markets`, `trade/terminal → /trade`, `cmf → /cmf-engine`,
+  `bots → /trading-bots`, `dashboard/account/portfolio → /dashboard`,
+  `store → /store`, `signup → /signup`, `community → /community`,
+  `mentorship → /mentorship`, `academy/learn → /academy`,
+  `sessions → /sessions`, `funding → /funding`. Unknown keys are ignored —
+  `start_param` is untrusted input and can never steer to arbitrary URLs.
+  The router also runs on `/telegram`, so a deep link lands on the full page
+  while the menu button (no `startapp`) still opens the compact app.
+
+Telegram-only polish lives in `public/assets/css/telegram.css` (never fetched on
+the open web): hidden site header/chat launcher/install banner, sticky ticker,
+compact paddings, the dashboard quick-actions row (Trade / CMF / Bots / Learn)
+and the CMF engine's two-panel layout with a sticky projection summary above the
+bottom nav.
+
+## CMF engine refinements (main site)
+
+The interactive engine on `/cmf-engine` supports, per the planning spec:
+
+- **Per-trade result override** — `Auto / Win / Loss` per trade for scenario
+  planning (`forceResult` in the exported plan JSON).
+- **Drawdown path tracking** — `dd = (peak − equity) ÷ peak` on the projected
+  equity curve, reported as **Max drawdown reached** next to the limit.
+- **Hard stop** — when the path drawdown breaches the Max Drawdown limit the
+  sequence stops at that trade; later trades are marked *not taken* and excluded
+  from every total.
+- **Full per-trade outputs** — `riskAmount`, `positionSize`, `notionalValue`,
+  `potentialProfit`, `rrRatio`, `capitalBefore`, `capitalAfter`, `result`,
+  `outcome` (Export JSON mirrors the plan data model and is the future payload
+  for account-level plan storage).
+
+Account-level plan persistence (server-side `user.cmfPlans`, Dashboard plan
+cards with live P&L vs projection, pause/adjust/close lifecycle) is the next
+roadmap phase; the export payload above is designed to be its request body.

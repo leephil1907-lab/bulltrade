@@ -92,6 +92,19 @@ function premiumVersion() {
 }
 premiumVersion();
 
+// Telegram Mini App adapter — injected into every page like premium.css so all
+// current and future pages get the mini app shell (bottom nav, deep links,
+// BackButton) without per-page edits. It exits immediately on the ordinary
+// website, so it is inert outside Telegram.
+const TG_ADAPTER_PATH = path.join(__dirname, 'public', 'assets', 'js', 'telegram-adapter.js');
+let TG_ADAPTER_V;
+function tgAdapterVersion() {
+  try { TG_ADAPTER_V = String(Math.round(fs.statSync(TG_ADAPTER_PATH).mtimeMs)); }
+  catch (e) { TG_ADAPTER_V = '1'; }
+  return TG_ADAPTER_V;
+}
+tgAdapterVersion();
+
 // ---------------- static asset cache + conditional requests ----------------
 // The site ships ~21 MB across ~257 files and used to re-read every requested
 // byte from disk and re-run the HTML string transform on each hit — the 2.4 MB
@@ -143,6 +156,9 @@ function transformBody(buf, ext) {
     // looked like it had never shipped.)
     if (!html.includes('premium.css')) {
       html = html.replace('</head>', `  <link rel="stylesheet" href="/assets/css/premium.css?v=${PREMIUM_V}">\n</head>`);
+    }
+    if (!html.includes('telegram-adapter.js')) {
+      html = html.replace('</head>', `  <script src="/assets/js/telegram-adapter.js?v=${TG_ADAPTER_V}"></script>\n</head>`);
     }
     return Buffer.from(html);
   }
