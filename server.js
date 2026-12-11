@@ -982,6 +982,16 @@ api['POST /api/funding/deposit'] = async (req, res, body, cookies) => {
     proof: proof || null
   });
   telegram.notifyAdmin(`💰 <b>Deposit awaiting review</b>\n$${Number(amount).toFixed(2)} ${telegram.esc(asset)} from ${telegram.esc(user.email)}\nTXID <code>${telegram.esc(txid)}</code>`);
+  // The admin console must always know exactly WHO sent the funds — the record
+  // carries userId + email + TXID + the proof file, and the owner gets the alert
+  // on both channels so a deposit can never be credited to the wrong person.
+  notifyOwner('💰 New deposit submitted — ' + asset + ' $' + Number(amount).toFixed(2),
+    `<p style="font-family:Arial,sans-serif;font-size:14px;line-height:1.7">
+     <b>${String(user.name || user.email).replace(/[<>]/g, '')}</b> (${String(user.email).replace(/[<>]/g, '')}) submitted a deposit for verification.<br>
+     Amount: <b>$${Number(amount).toFixed(2)}</b> in <b>${asset}</b><br>
+     TXID: <code>${String(txid).replace(/[<>]/g, '')}</code><br>
+     Proof file: <b>${String(proof ? proof.name : '—').replace(/[<>]/g, '')}</b> (${Math.round((proof ? proof.size : 0) / 1024)} KB)<br><br>
+     Review it in the <a href="${((D.db().settings || {}).siteUrl) || 'https://blockchainbullhorn.onrender.com'}/admin">admin console → Transactions</a> and credit the live wallet of the SAME user.</p>`);
   mailer.sendMail({ to: user.email, subject: '🪙 Deposit submitted — under review — Blockchain Bullhorn',
     html: mailer.templates.depositReceived(user, Number(amount).toFixed(2), asset) }).catch(() => {});
   ok(res, { message: 'Deposit submitted with your transaction proof. Our admin team will verify it and credit your live wallet — you will be notified.' });
@@ -1061,6 +1071,12 @@ api['POST /api/funding/withdraw'] = async (req, res, body, cookies) => {
   });
   D.save();
   telegram.notifyAdmin(`📤 <b>Withdrawal requested</b>\n$${Number(amount).toFixed(2)} ${telegram.esc(asset)} for ${telegram.esc(user.email)}\nTo <code>${telegram.esc(address)}</code>`);
+  notifyOwner('📤 Withdrawal requested — ' + asset + ' $' + Number(amount).toFixed(2),
+    `<p style="font-family:Arial,sans-serif;font-size:14px;line-height:1.7">
+     <b>${String(user.name || user.email).replace(/[<>]/g, '')}</b> (${String(user.email).replace(/[<>]/g, '')}) requested a withdrawal.<br>
+     Amount: <b>$${Number(amount).toFixed(2)}</b> in <b>${asset}</b><br>
+     Destination: <code>${String(address).replace(/[<>]/g, '')}</code><br><br>
+     Process it from the <a href="${((D.db().settings || {}).siteUrl) || 'https://blockchainbullhorn.onrender.com'}/admin">admin console → Transactions</a>.</p>`);
   mailer.sendMail({ to: user.email, subject: '📤 Withdrawal request received — Blockchain Bullhorn',
     html: mailer.templates.withdrawRequested(user, Number(amount).toFixed(2), asset) }).catch(() => {});
   ok(res, { message: 'Withdrawal request submitted. Funds are on hold and will be sent after review.' });

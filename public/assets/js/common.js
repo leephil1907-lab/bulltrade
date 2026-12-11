@@ -123,6 +123,25 @@ window.BB = {
     renderHeader(); renderFooter(); renderAnnouncement();
     BB.applyLang(); BB.applyUsd(); PWA.refreshBannerText();
   },
+  // Blockchain explorer link for a transaction hash — deposits/withdrawals must
+  // be verifiable on-chain with one click, from the funding page and the console.
+  explorerTx(asset, txid) {
+    if (!txid) return '';
+    const a = String(asset || '').toUpperCase();
+    const t = encodeURIComponent(String(txid).trim());
+    const base =
+      a === 'BTC' ? 'https://www.blockchain.com/btc/tx/' :
+      a === 'ETH' || a.includes('ERC') || a === 'USDT-ERC20' ? 'https://etherscan.io/tx/' :
+      a === 'TRX' || a === 'USDT' ? 'https://tronscan.org/#/transaction/' :
+      a === 'SOL' ? 'https://solscan.io/tx/' :
+      a === 'BNB' ? 'https://bscscan.com/tx/' :
+      a === 'XRP' ? 'https://xrpscan.com/tx/' :
+      a === 'LTC' ? 'https://blockchair.com/litecoin/transaction/' :
+      a === 'DOGE' ? 'https://dogechain.info/tx/' :
+      a === 'ZEC' ? 'https://blockchair.com/zcash/transaction/' :
+      'https://blockchair.com/search?q=';
+    return base + t;
+  },
   setCur(c, explicit = true) {
     BB.cur = c; localStorage.setItem('bbCur', c);
     if (explicit) localStorage.setItem('bbCurSet', '1'); // manual choice always wins from now on
@@ -1058,10 +1077,10 @@ function renderFooter() {
         <div class="footer-social-label" data-i18n="ftr.followUs">Follow us</div>
         <div class="socials">
           <a href="https://www.facebook.com/profile.php?id=61595631804363&amp;mibextid=ZbWKwL" target="_blank" rel="noopener" class="soc-fb" title="Blockchain Bullhorn on Facebook" aria-label="Follow Blockchain Bullhorn on Facebook"><i class="fab fa-facebook-f"></i></a>
-          <a href="https://www.tiktok.com/@blockchainbullhorn" target="_blank" rel="noopener" title="TikTok (Official)"><i class="fab fa-tiktok"></i></a>
-          <a href="https://www.instagram.com/blockchainbullhorn" target="_blank" rel="noopener" title="Instagram"><i class="fab fa-instagram"></i></a>
-          <a href="https://x.com/Blockchainbhorn" target="_blank" rel="noopener" title="X / Twitter"><i class="fab fa-x-twitter"></i></a>
-          <a href="https://www.youtube.com/@blockchainbullhorn" target="_blank" rel="noopener" title="YouTube"><i class="fab fa-youtube"></i></a>
+          <a href="https://www.tiktok.com/@blockchainbullhorn" target="_blank" rel="noopener" class="soc-tt" title="TikTok (Official)" aria-label="Follow Blockchain Bullhorn on TikTok"><i class="fab fa-tiktok"></i></a>
+          <a href="https://www.instagram.com/blockchainbullhorn" target="_blank" rel="noopener" class="soc-ig" title="Instagram" aria-label="Follow Blockchain Bullhorn on Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="https://x.com/Blockchainbhorn" target="_blank" rel="noopener" class="soc-x" title="X / Twitter" aria-label="Follow Blockchain Bullhorn on X"><i class="fab fa-x-twitter"></i></a>
+          <a href="https://www.youtube.com/@blockchainbullhorn" target="_blank" rel="noopener" class="soc-yt" title="YouTube" aria-label="Follow Blockchain Bullhorn on YouTube"><i class="fab fa-youtube"></i></a>
         </div>
         <div class="footer-fraud"><i class="fas fa-triangle-exclamation"></i> <b>${BB.t('ftr.fraudAlert')}:</b> ${BB.t('ftr.fraudText')} <a href="/avoid-scams" style="color:#ffd7de;text-decoration:underline">${BB.t('ftr.fraudLink')}</a>.</div>
         ${authBlock}
@@ -1217,10 +1236,18 @@ function initFooterMotion() {
 
 function initReveal() {
   const io = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } }); 
   }, { threshold: 0.08, rootMargin: '0px 0px -5% 0px' });
 
   const targets = $$('.reveal, .stagger');
+  // Motion everywhere: every content card and section header animates up as it
+  // enters the viewport, lightly staggered — no dead, static-looking sections.
+  $$('.card, .section-head').forEach((el, i) => {
+    if (el.classList.contains('reveal') || el.classList.contains('stagger')) return;
+    el.classList.add('reveal');
+    el.style.transitionDelay = (i % 4) * 70 + 'ms';
+    targets.push(el);
+  });
   targets.forEach(el => io.observe(el));
 
   // FAIL-SAFE: nothing may ever stay invisible. Content that is already on screen

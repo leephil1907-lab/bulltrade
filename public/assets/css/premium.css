@@ -1095,3 +1095,28 @@ html:not(.js) #site-footer .footer-grid > * { opacity: 1; transform: none; }
 @media (max-width: 420px) {
   #dashShell .dash-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- 19. compact footer ---------- */
+/* The footer used to run past two screens on a phone. Same content, dense
+   rhythm: it now fits the bottom of the page in one screenful. */
+.site-footer .footer-grid { gap: 20px 28px; padding: 32px 0 18px; }
+.site-footer .footer-brand img { width: 52px; height: 52px; border-radius: 11px; margin-bottom: 10px; }
+.site-footer .footer-brand p { font-size: 12.5px; line-height: 1.55; max-width: 300px; }
+.site-footer .footer-social-label { display: none; }   /* the brand icons speak for themselves */
+.site-footer .socials { margin-top: 10px; }
+.site-footer .socials a { width: 35px; height: 35px; font-size: 14px; }
+.site-footer h5 { margin-bottom: 9px; font-size: 11.5px; letter-spacing: 1.5px; }
+.site-footer .footer-links a { padding: 2.5px 0; font-size: 12.5px; }
+.site-footer .footer-fraud { margin-top: 12px; padding: 8px 12px; font-size: 11px; line-height: 1.5; }
+.site-footer .footer-auth { margin-top: 11px; }
+.site-footer .footer-auth a, .site-footer .footer-auth button {
+  min-height: 33px; padding: 5px 13px; font-size: 12.5px;
+}
+.site-footer .footer-links.footer-tools { flex-direction: row; gap: 16px; margin-top: 9px; }
+.site-footer .footer-bottom { padding: 12px 0 14px; font-size: 11px; }
+@media (max-width: 720px) {
+  .site-footer .footer-grid { grid-template-columns: 1fr 1fr; gap: 16px 20px; padding: 24px 0 12px; }
+  .site-footer .footer-brand { grid-column: 1 / -1; }
+  .site-footer .footer-brand p { max-width: none; }
+  .site-footer .footer-grid > div:last-child { grid-column: 1 / -1; }
+}
