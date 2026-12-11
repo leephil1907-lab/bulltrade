@@ -66,8 +66,12 @@ pasted in the admin console, and no third-party request is made before that.
 2. Add every origin you serve (e.g. `https://yourdomain.com`, and the same URL
    without `www`) as an **authorised JavaScript origin**.
 3. Paste the **Client ID** into *Admin → Settings → Sign in with Google*.
-   Only the Client ID is used — this flow never needs a client secret.
    The button appears on /login and /signup, only for signed-out visitors.
+
+   Google also shows a **Client secret** on that same credential. This site does
+   not use it and has no field for it: the browser hands us a signed ID token,
+   which the server verifies against Google's public keys, so a secret would add
+   risk without adding security.
 
 **Funding is crypto-only, on purpose**
 
