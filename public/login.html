@@ -113,10 +113,11 @@
         btn.disabled = true; btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Logging in…';
         const r = await BB.api('/api/auth/login', {
           method: 'POST',
-          body: { email: $('#email').value, password: $('#password').value }
+          body: { email: $('#email').value.trim(), password: $('#password').value, remember: $('#remember').checked }
         });
         if (r.totpRequired) {
           window._totpChallenge = r.challenge;
+          window._totpRemember = $('#remember').checked;
           $('#totpEmail').textContent = r.email || '';
           $('#loginForm').style.display = 'none';
           $('#totpStep').style.display = 'block';
@@ -141,7 +142,7 @@
         b.disabled = true; b.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Verifying…';
         const r = await BB.api('/api/auth/login-2fa', {
           method: 'POST',
-          body: { challenge: window._totpChallenge, code: $('#totpCode').value.trim() }
+          body: { challenge: window._totpChallenge, code: $('#totpCode').value.trim(), remember: window._totpRemember }
         });
         if (r.ok) {
           BB.toast('Welcome back! ', 'success');

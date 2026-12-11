@@ -1,0 +1,121 @@
+/* ===========================================================================
+   Telegram Mini App shell styles — loaded only inside Telegram by
+   telegram-adapter.js (never fetched on the ordinary website).
+   The palette is fixed to the Blockchain Bullhorn identity — cream / espresso
+   / bull green / gold — the same treatment as the /telegram mini app.
+   =========================================================================== */
+
+:root {
+  --tg-safe-t: 0px;
+  --tg-safe-b: 0px;
+  --tg-safe-l: 0px;
+  --tg-safe-r: 0px;
+}
+
+/* room for the fixed bottom navigation */
+html.telegram-mini-app body {
+  padding-bottom: calc(78px + max(var(--tg-safe-b), env(safe-area-inset-bottom, 0px)));
+}
+
+/* one chrome only: the Telegram title bar replaces the site header */
+html.telegram-mini-app .site-header,
+html.telegram-mini-app #site-header { display: none !important; }
+html.telegram-mini-app .chat-launcher { display: none !important; }
+html.telegram-mini-app #bbInstallBanner { display: none !important; }
+
+/* the live ticker keeps its place as a sticky strip under the safe area */
+html.telegram-mini-app .ticker-bar {
+  position: sticky;
+  top: var(--tg-safe-t, 0px);
+  z-index: 40;
+}
+
+/* slight compaction so more content fits the mini app viewport */
+html.telegram-mini-app .page-hero { padding-top: 22px; padding-bottom: 18px; }
+html.telegram-mini-app .section { margin-top: 18px; }
+
+/* =============================== bottom nav =============================== */
+.bb-tg-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  padding: 8px 12px calc(8px + max(var(--tg-safe-b), env(safe-area-inset-bottom, 0px)));
+  background: rgba(255, 255, 255, .94);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+  border-top: 1px solid rgba(63, 20, 12, .12);
+  box-shadow: 0 -8px 28px rgba(63, 20, 12, .07);
+}
+.bb-tg-nav-inner {
+  width: min(760px, 100%);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+.bb-tg-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 2px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: #6e5a4c;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.bb-tg-nav-item i { font-size: 17px; line-height: 1; }
+.bb-tg-nav-item.active {
+  background: rgba(27, 169, 75, .1);
+  color: #0f8a3c;
+}
+
+/* ============================ CMF engine compaction ======================= */
+@media (max-width: 720px) {
+  html.telegram-mini-app .cmx-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  html.telegram-mini-app #cmxPlanner { padding: 16px !important; }
+  html.telegram-mini-app .cmx-kpis { gap: 8px; }
+  html.telegram-mini-app .cmx-kpi { padding: 10px 11px; }
+  html.telegram-mini-app .cmx-kpi b { font-size: 16px; }
+}
+
+/* the sticky projection summary sits right above the bottom nav */
+html.telegram-mini-app .cmx-footbar {
+  bottom: calc(72px + max(var(--tg-safe-b), env(safe-area-inset-bottom, 0px)));
+}
+
+/* ============================== dashboard ================================= */
+.dash-quick-actions { display: none; }
+html.telegram-mini-app .dash-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 14px 0 4px;
+}
+html.telegram-mini-app .dash-quick-actions a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border: 1px solid rgba(63, 20, 12, .12);
+  border-radius: 14px;
+  background: #fff;
+  color: #3f140c;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+html.telegram-mini-app .dash-quick-actions a i { color: #1ba94b; font-size: 17px; }
+html.telegram-mini-app .dash-quick-actions a:active { transform: scale(.97); }
+html.telegram-mini-app .dash-hero { padding: 16px; }
+html.telegram-mini-app .dh-actions .btn { padding: 9px 12px; font-size: 12px; }

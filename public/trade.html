@@ -34,7 +34,7 @@
     .big-price { font-family: var(--font-head); font-size: 26px; font-weight: 700; }
     .tf-btn { font-family: var(--font-head); font-size: 12px; font-weight: 700; background: none; border: 1px solid var(--line); color: var(--ink-soft); border-radius: 7px; padding: 5px 11px; cursor: pointer; }
     .tf-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
-    .chart-box { height: 420px; position: relative; }
+    .chart-box { height: 520px; position: relative; }
     .mode-switch { display: flex; background: var(--bg-soft); border-radius: 12px; padding: 4px; border: 1px solid var(--line); }
     .mode-switch button { flex: 1; border: none; background: none; color: var(--ink-soft); font-family: var(--font-head); font-weight: 700; font-size: 13px; padding: 9px 12px; border-radius: 9px; cursor: pointer; transition: all .2s; }
     .mode-switch button.active-demo { background: linear-gradient(135deg,#0053e2,#2E91FC); color: #fff; }
@@ -191,19 +191,6 @@
 </div>
 <div class="chart-box"><canvas id="chartCv"></canvas></div>
 </div>
-<!-- Official TradingView chart -->
-<div class="chart-panel" style="padding:0;margin-top:16px">
-<div style="padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px">
-<img alt="TradingView" src="/assets/img/icons/partner-tradingview.png" style="width:22px;height:22px;border-radius:5px"/>
-<b class="font-head" data-i18n-html="trd.h7" style="font-size:14px">Official TradingView Chart — <span id="tvSymLabel" style="color:var(--gold)"></span></b>
-<span class="badge badge-blue" data-i18n="trd.s8" style="margin-left:auto">Advanced</span>
-</div>
-<div id="tvWidget" style="height:440px;position:relative;background:#131722">
-<div data-i18n-html="trd.h9" id="tvFallback" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa4b2;font-family:var(--font-head);font-size:13px;text-align:center;padding:20px;z-index:2">
-                Connecting to TradingView…<br/><small style="color:#6f5f4e">Requires internet — the built-in chart above always works offline.</small>
-</div>
-</div>
-</div>
 </div>
 <!-- order book + time & sales -->
 <div class="card" id="orderBookCard" style="padding:14px 16px">
@@ -311,8 +298,8 @@
 <script src="/assets/js/tour.js?v=6"></script>
 <script src="/assets/js/chart.js?v=7"></script>
 <script>
-    // Public preview: guests see the full live terminal — asset list, candles,
-    // order book, TradingView — with the order ticket locked behind a signup
+    // Public preview: guests see the full live terminal — asset list, the live
+    // candle chart, order book — with the order ticket locked behind a signup
     // card. No forced redirect; trading still requires an account.
     function showGuestBanner() {
       const host = document.querySelector('.trade-layout');
@@ -371,95 +358,10 @@
         if (r.ok) { BB.toast(r.message, 'success'); refreshAll(); }
       });
 
-      // ---------- TradingView widget ----------
-      const TV_MAP = {
-        BTC: 'BINANCE:BTCUSDT', ETH: 'BINANCE:ETHUSDT', BNB: 'BINANCE:BNBUSDT', SOL: 'BINANCE:SOLUSDT',
-        XRP: 'BINANCE:XRPUSDT', ADA: 'BINANCE:ADAUSDT', DOGE: 'BINANCE:DOGEUSDT', AVAX: 'BINANCE:AVAXUSDT',
-        DOT: 'BINANCE:DOTUSDT', LINK: 'BINANCE:LINKUSDT', LTC: 'BINANCE:LTCUSDT', TRX: 'BINANCE:TRXUSDT',
-        POL: 'BINANCE:POLUSDT', UNI: 'BINANCE:UNIUSDT', SHIB: 'BINANCE:SHIBUSDT', BCH: 'BINANCE:BCHUSDT',
-        NEAR: 'BINANCE:NEARUSDT', APT: 'BINANCE:APTUSDT', ARB: 'BINANCE:ARBUSDT', OP: 'BINANCE:OPUSDT',
-        SUI: 'BINANCE:SUIUSDT', PAXG: 'BINANCE:PAXGUSDT', XAUT: 'TVC:GOLD',
-        USDC: 'BINANCE:USDCUSDT', DAI: 'BINANCE:DAIUSDT', WBTC: 'BINANCE:WBTCUSDT', TON: 'BINANCE:TONUSDT',
-        ICP: 'BINANCE:ICPUSDT', HBAR: 'BINANCE:HBARUSDT', XLM: 'BINANCE:XLMUSDT', XMR: 'BINANCE:XMRUSDT',
-        ETC: 'BINANCE:ETCUSDT', FIL: 'BINANCE:FILUSDT', ATOM: 'BINANCE:ATOMUSDT', CRO: 'BINANCE:CROUSDT',
-        IMX: 'BINANCE:IMXUSDT', AAVE: 'BINANCE:AAVEUSDT', LDO: 'BINANCE:LDOUSDT', SAND: 'BINANCE:SANDUSDT',
-        MANA: 'BINANCE:MANAUSDT', AXS: 'BINANCE:AXSUSDT', ALGO: 'BINANCE:ALGOUSDT', XTZ: 'BINANCE:XTZUSDT',
-        FLOW: 'BINANCE:FLOWUSDT', GRT: 'BINANCE:GRTUSDT', ENS: 'BINANCE:ENSUSDT', INJ: 'BINANCE:INJUSDT',
-        FET: 'BINANCE:FETUSDT', SEI: 'BINANCE:SEIUSDT', TIA: 'BINANCE:TIAUSDT', KAS: 'GATEIO:KASUSDT',
-        STX: 'BINANCE:STXUSDT', WLD: 'BINANCE:WLDUSDT', PEPE: 'BINANCE:PEPEUSDT', BONK: 'BINANCE:BONKUSDT',
-        WIF: 'BINANCE:WIFUSDT', FLOKI: 'BINANCE:FLOKIUSDT', JASMY: 'BINANCE:JASMYUSDT', ZK: 'BINANCE:ZKUSDT',
-        STRK: 'BINANCE:STRKUSDT', ONDO: 'BINANCE:ONDOUSDT', RUNE: 'BINANCE:RUNEUSDT', RENDER: 'BINANCE:RENDERUSDT',
-        LEO: 'BITFINEX:LEOUSD', HYPE: 'BYBIT:HYPEUSDT',
-        AAPL: 'NASDAQ:AAPL', MSFT: 'NASDAQ:MSFT', GOOGL: 'NASDAQ:GOOGL', AMZN: 'NASDAQ:AMZN', NVDA: 'NASDAQ:NVDA',
-        TSLA: 'NASDAQ:TSLA', META: 'NASDAQ:META', NFLX: 'NASDAQ:NFLX', AMD: 'NASDAQ:AMD', INTC: 'NASDAQ:INTC',
-        ORCL: 'NYSE:ORCL', CRM: 'NYSE:CRM', JPM: 'NYSE:JPM', V: 'NYSE:V', MA: 'NYSE:MA', KO: 'NYSE:KO',
-        PEP: 'NYSE:PEP', DIS: 'NYSE:DIS', NKE: 'NYSE:NKE', BA: 'NYSE:BA', XOM: 'NYSE:XOM', CVX: 'NYSE:CVX',
-        JNJ: 'NYSE:JNJ', PG: 'NYSE:PG', WMT: 'NYSE:WMT', COST: 'NASDAQ:COST',
-        ADBE: 'NASDAQ:ADBE', AVGO: 'NASDAQ:AVGO', TXN: 'NASDAQ:TXN', QCOM: 'NASDAQ:QCOM', MU: 'NASDAQ:MU',
-        AMAT: 'NASDAQ:AMAT', LRCX: 'NASDAQ:LRCX', PYPL: 'NASDAQ:PYPL', UBER: 'NYSE:UBER', ABNB: 'NASDAQ:ABNB',
-        SBUX: 'NASDAQ:SBUX', MCD: 'NYSE:MCD', TGT: 'NYSE:TGT', HD: 'NYSE:HD', LOW: 'NYSE:LOW', F: 'NYSE:F',
-        GM: 'NYSE:GM', T: 'NYSE:T', VZ: 'NYSE:VZ', PFE: 'NYSE:PFE', MRK: 'NYSE:MRK', LLY: 'NYSE:LLY',
-        UNH: 'NYSE:UNH', TMO: 'NYSE:TMO', ABBV: 'NYSE:ABBV', BAC: 'NYSE:BAC', GS: 'NYSE:GS', MS: 'NYSE:MS',
-        BLK: 'NYSE:BLK', CAT: 'NYSE:CAT', DE: 'NYSE:DE', GE: 'NYSE:GE', HON: 'NASDAQ:HON', LMT: 'NYSE:LMT',
-        RTX: 'NYSE:RTX', IBM: 'NYSE:IBM', CSCO: 'NASDAQ:CSCO', CMCSA: 'NASDAQ:CMCSA', TMUS: 'NASDAQ:TMUS',
-        DELL: 'NYSE:DELL', PLTR: 'NASDAQ:PLTR', COIN: 'NASDAQ:COIN', BABA: 'NYSE:BABA', HOOD: 'NASDAQ:HOOD',
-        XAU: 'TVC:GOLD', XAG: 'TVC:SILVER', XPT: 'TVC:PLATINUM', XPD: 'TVC:PALLADIUM', HG: 'COMEX:HG1!',
-        WTI: 'TVC:USOIL', BRENT: 'TVC:UKOIL', NG: 'NYMEX:NG1!',
-        WHEAT: 'CBOT:ZW1!', CORN: 'CBOT:ZC1!', SOY: 'CBOT:ZS1!', COFFEE: 'ICEUS:KC1!',
-        SPX: 'SP:SPX', NDX: 'NASDAQ:NDX', DJI: 'DJ:DJI', RUT: 'TVC:RUT',
-        FTSE: 'TVC:UKX', DAX: 'XETR:DAX', CAC: 'EURONEXT:PX1', NIKKEI: 'TVC:NI225', HSI: 'TVC:HSI',
-        NIFTY: 'NSE:NIFTY', ASX: 'ASX:XJO', VIX: 'TVC:VIX'
-      };
-      function tvSymOf(a) {
-        if (TV_MAP[a.symbol]) return TV_MAP[a.symbol];
-        if (a.category === 'crypto') return 'BINANCE:' + a.symbol + 'USDT';
-        if (a.category === 'stocks') return 'NASDAQ:' + a.symbol;
-        if (a.category === 'forex') return 'FX:' + a.symbol.replace('/', '');
-        if (a.category === 'indices') return 'TVC:' + a.symbol;
-        return 'BINANCE:BTCUSDT';
-      }
-      let tvCurrent = null;
-      function loadTV(a) {
-        tvCurrent = a;
-        const sym = tvSymOf(a);
-        $('#tvSymLabel').textContent = sym.split(':')[1] + ' · ' + a.symbol;
-        const box = $('#tvWidget');
-        box.innerHTML = '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa4b2;font-family:var(--font-head);font-size:13px;text-align:center;padding:20px;z-index:2" id="tvFallback">Connecting to TradingView…</div>';
-        const cfg = JSON.stringify({
-          "autosize": true, "symbol": sym, "interval": "240", "timezone": "Etc/UTC",
-          "theme": "dark", "style": "1", "locale": "en", "backgroundColor": "rgba(19,23,34,1)",
-          "gridColor": "rgba(211,168,119,0.06)", "hide_side_toolbar": false,
-          "allow_symbol_change": false, "save_image": false,
-          "studies": ["STD;EMA", "STD;RSI"],
-          "support_host": "https://www.tradingview.com"
-        });
-        const script = document.createElement('script');
-        script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
-        script.async = true;
-        script.innerHTML = cfg;
-        const fail = () => {
-          const f = $('#tvFallback');
-          if (f) f.innerHTML = 'TradingView could not load (offline or blocked).<br><small style="color:#6f5f4e">Use the built-in chart above — same live data.</small><br><button class="btn btn-outline btn-sm mt-1" id="tvRetry" style="margin:10px auto 0"><i class="fas fa-rotate"></i> Retry TradingView</button>';
-          const rb = $('#tvRetry');
-          if (rb) rb.addEventListener('click', () => loadTV(tvCurrent));
-        };
-        script.onerror = fail;
-        const holder = document.createElement('div');
-        holder.className = 'tradingview-widget-container';
-        holder.style.height = '100%';
-        const inner = document.createElement('div');
-        inner.className = 'tradingview-widget-container__widget';
-        inner.style.height = '100%';
-        holder.appendChild(inner);
-        holder.appendChild(script);
-        box.appendChild(holder);
-        setTimeout(() => { if (!holder.querySelector('iframe')) fail(); else { const f = $('#tvFallback'); if (f) f.remove(); } }, 6000);
-      }
-
       // ---------- CoinGecko-style live feed ----------
       function renderFeed() {
         const box = $('#feedList'); if (!box || !assets.length) return;
-        const feed = assets.filter(a => a.price != null).sort((a, b) => (b.marketCap || 0) - (a.marketCap || 0)).slice(0, 14);
+        const feed = assets.filter(a => a.price != null).sort((a, b) => (b.marketCap || 0) - (a.marketCap || 0)).slice(0, 20);
         box.innerHTML = feed.map(a => `
           <div class="mini-quote" data-asset="${a.id}" style="cursor:pointer;padding:8px 2px">
             ${BB.assetIcon(a, 24)}
@@ -490,7 +392,6 @@
         if (!keepTf) tf = tf;
         renderAssetList();
         renderHead();
-        loadTV(asset);
         renderFeed();
         OrderBook.set(asset);
         await loadChart();

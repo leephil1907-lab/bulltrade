@@ -92,6 +92,19 @@ function premiumVersion() {
 }
 premiumVersion();
 
+// Telegram Mini App adapter — injected into every page like premium.css so all
+// current and future pages get the mini app shell (bottom nav, deep links,
+// BackButton) without per-page edits. It exits immediately on the ordinary
+// website, so it is inert outside Telegram.
+const TG_ADAPTER_PATH = path.join(__dirname, 'public', 'assets', 'js', 'telegram-adapter.js');
+let TG_ADAPTER_V;
+function tgAdapterVersion() {
+  try { TG_ADAPTER_V = String(Math.round(fs.statSync(TG_ADAPTER_PATH).mtimeMs)); }
+  catch (e) { TG_ADAPTER_V = '1'; }
+  return TG_ADAPTER_V;
+}
+tgAdapterVersion();
+
 // ---------------- static asset cache + conditional requests ----------------
 // The site ships ~21 MB across ~257 files and used to re-read every requested
 // byte from disk and re-run the HTML string transform on each hit — the 2.4 MB
@@ -143,6 +156,9 @@ function transformBody(buf, ext) {
     // looked like it had never shipped.)
     if (!html.includes('premium.css')) {
       html = html.replace('</head>', `  <link rel="stylesheet" href="/assets/css/premium.css?v=${PREMIUM_V}">\n</head>`);
+    }
+    if (!html.includes('telegram-adapter.js')) {
+      html = html.replace('</head>', `  <script src="/assets/js/telegram-adapter.js?v=${TG_ADAPTER_V}"></script>\n</head>`);
     }
     return Buffer.from(html);
   }
@@ -449,11 +465,11 @@ api['POST /api/auth/login'] = async (req, res, body, cookies) => {
     return ok(res, { totpRequired: true, challenge, email: em });
   }
   Auth.okRate(key);
-  completeLogin(req, res, user);
+  completeLogin(req, res, user, body.remember);
 };
 
 /** shared login completion: session cookie + login history + new-device email */
-function completeLogin(req, res, user) {
+function completeLogin(req, res, user, remember) {
   user.lastLogin = Date.now();
   try {
     const ua = String(req.headers['user-agent'] || 'Unknown device').slice(0, 200);
@@ -469,8 +485,12 @@ function completeLogin(req, res, user) {
   } catch (e) { /* history must never block login */ }
   D.save();
   const t = Auth.createSession(user.id);
+  // "Remember me" is real: checked → 30-day persistent session, unchecked →
+  // a browser-session cookie that dies with the browser. Callers that do not
+  // send the flag (API clients, the Telegram app) keep the 7-day default.
+  const rememberAge = remember === true ? 30 * 24 * 3600 : remember === false ? undefined : 7 * 24 * 3600;
   ok(res, { user: Auth.publicUser(user), token: t },
-    { 'Set-Cookie': U.cookieStr(Auth.SESSION_COOKIE, t, { maxAge: 7 * 24 * 3600 }) });
+    { 'Set-Cookie': U.cookieStr(Auth.SESSION_COOKIE, t, { maxAge: rememberAge }) });
 }
 
 api['POST /api/auth/login-2fa'] = async (req, res, body, cookies) => {
@@ -481,7 +501,7 @@ api['POST /api/auth/login-2fa'] = async (req, res, body, cookies) => {
   if (!user.totpEnabled || !totp.verify(user.totpSecret, String(body.code || ''))) {
     return fail(res, 401, 'Invalid authenticator code. Try the next code.');
   }
-  completeLogin(req, res, user);
+  completeLogin(req, res, user, body.remember);
 };
 
 api['POST /api/auth/logout'] = async (req, res, body, cookies) => {
