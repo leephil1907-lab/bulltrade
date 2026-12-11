@@ -107,9 +107,9 @@ def styles(g: Geometry):
                    textColor=INK_SOFT),
         # keepWithNext stops a subheading being stranded at the foot of a page
         "h3": st("h3", fontName=FONT_SEMI, fontSize=13.4 * s, leading=18 * s,
-                 keepWithNext=1),
+                 keepWithNext=1, spaceAfter=4),
         "h4": st("h4", fontName=FONT_SEMI, fontSize=9.2 * s, leading=13 * s,
-                 textColor=GOLD_DEEP, keepWithNext=1),
+                 textColor=GOLD_DEEP, keepWithNext=1, spaceAfter=3),
         "quote": st("quote", fontName=FONT_SERIF_IT, fontSize=14.4 * s, leading=21 * s,
                     textColor=INK),
         "cell": st("cell", fontName=FONT, fontSize=9.2 * s, leading=13 * s),

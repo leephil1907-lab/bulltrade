@@ -117,17 +117,17 @@ def front_matter(g, st, book):
           p(EDITION, st, "small"),
           spacer(10)]
 
-    s += [p("What this book is", st, "h4"), spacer(3),
+    s += [p("What this book is", st, "h4"),
           p("Nine sections, one skill each. Every section ends with a drill you can do in "
             "ten minutes on a live chart, and a short list of what to look at before you "
             "put money at risk. It is written to be opened while a chart is open — short "
             "paragraphs, worked numbers, nothing to memorise.", st)]
-    s += [spacer(8), p("What this book is not", st, "h4"), spacer(3),
+    s += [spacer(8), p("What this book is not", st, "h4"),
           p("Not advice, not a signal service, and not a promise of profit. Nothing here "
             "tells you what to buy or when to sell. Trading involves a real risk of losing "
             "money, and the examples in these pages are worked illustrations rather than "
             "forecasts of any market.", st)]
-    s += [spacer(8), p("A note on the numbers", st, "h4"), spacer(3),
+    s += [spacer(8), p("A note on the numbers", st, "h4"),
           p("Where a figure appears — a fee, a margin requirement, a liquidation distance — "
             "the arithmetic is shown so you can check it against your own account. Nothing "
             "is rounded to look better than it is.", st)]
@@ -165,7 +165,7 @@ def front_matter(g, st, book):
         ("7", "drills to work through"),
         ("1", "reference card to keep close"),
     ], st, width=g.measure)]
-    s += [spacer(14), p("Three passes, not one", st, "h4"), spacer(5)]
+    s += [spacer(14), p("Three passes, not one", st, "h4")]
     s += [Bullets([
         "<b>First pass — read it through.</b> No chart, no note-taking. You are learning the "
         "vocabulary, not the trade.",
@@ -174,7 +174,7 @@ def front_matter(g, st, book):
         "<b>Third pass — keep the card.</b> The reference card at the back is the only page "
         "you need beside the screen after the first week.",
     ], st)]
-    s += [spacer(18), p("How to read a page", st, "h4"), spacer(8)]
+    s += [spacer(18), p("How to read a page", st, "h4")]
     s += [Bullets([
         "<b>A gold-spined card</b> is a rule worth remembering — the kind of thing to "
         "re-read the moment you are about to break it.",
@@ -195,7 +195,7 @@ def section_one(g, st, book):
     opener.toc_key = "01"
     s += [opener, spacer(16)]
 
-    s += [p("The four prices", st, "h3"), spacer(4)]
+    s += [p("The four prices", st, "h3")]
     s += [p("<b>Open</b> is where price sat when the period began. <b>High</b> is the furthest "
             "it travelled up, <b>Low</b> the furthest down, and <b>Close</b> is where it "
             "finished. Those four numbers are collected for every period — a minute, an hour, "
@@ -207,7 +207,7 @@ def section_one(g, st, book):
     s += [spacer(10), KeepTogether([D.CandleAnatomy(st, width=g.measure), spacer(5),
           p("Fig 1.1 — The same four prices, two moods. The wick records what price tried; "
             "the body records what it kept.", st, "caption")])]
-    s += [spacer(12), p("Why the close carries the most weight", st, "h3"), spacer(4)]
+    s += [spacer(12), p("Why the close carries the most weight", st, "h3")]
     s += [p("A high is a price somebody paid once. A close is the price the market agreed to "
             "carry into the next period. That is why a chart that pokes above a level and "
             "closes back underneath it is treated so differently from one that closes above "
@@ -223,7 +223,7 @@ def section_one(g, st, book):
 
 def section_one_b(g, st, book):
     s = [SetSection("Section 01 · Reading a candle")]
-    s += [p("What the body is saying", st, "h3"), spacer(4)]
+    s += [p("What the body is saying", st, "h3")]
     s += [p("You do not need forty named patterns. Three readings of body and wick cover "
             "almost everything a single candle can tell you.", st)]
     s += [spacer(10), KeepTogether([D.CandlePatterns(st, width=g.measure), spacer(5),
@@ -244,7 +244,7 @@ def section_one_b(g, st, book):
           "sentences only mean something in a paragraph. That paragraph is structure — "
           "and it is the next section.", st, "callout_body"),
     ], st)]
-    s += [spacer(14), p("Reading in context", st, "h3"), spacer(4)]
+    s += [spacer(14), p("Reading in context", st, "h3")]
     s += [p("The same candle means opposite things in two places. A long green body that "
             "closes above a level that has rejected price three times is a different event "
             "from an identical candle in the middle of nowhere. Before you act on a candle, "
@@ -252,10 +252,9 @@ def section_one_b(g, st, book):
             st)]
     s += [spacer(10), PullQuote("The wick is the market's argument. The close is its "
                                 "verdict.", st, width=g.measure)]
-    s += [spacer(16), p("What a candle cannot tell you", st, "h3"), spacer(4)]
-    s += [p("Four things are outside the shape, and all four change what the shape means:",
-            st)]
-    s += [spacer(8), Bullets([
+    s += [spacer(16), p("What a candle cannot tell you", st, "h3")]
+    s += [KeepTogether([p("Four things are outside the shape, and all four change what the "
+                          "shape means:", st), spacer(8), Bullets([
         "<b>Volume.</b> A large body on thin volume is one participant moving the price, not "
         "a market agreeing with it.",
         "<b>Timeframe.</b> The same pattern is noise on a one-minute chart and structure on a "
@@ -264,14 +263,14 @@ def section_one_b(g, st, book):
         "You do, which is why you look before you act.",
         "<b>What caused it.</b> News, an exchange outage, a liquidation cascade. The candle "
         "records the result; the cause decides whether it repeats.",
-    ], st)]
+    ], st)])]
     s += [spacer(20)]
     return s
 
 
 def section_one_c(g, st, book):
     s = [SetSection("Section 01 · Reading a candle")]
-    s += [p("Do this now", st, "h3"), spacer(3),
+    s += [p("Do this now", st, "h3"),
           p("Ten minutes, any chart, no position open. The point is to build the habit of "
             "reading before you act, not to find a trade.", st, "small"), spacer(10)]
     s += [CheckList([
@@ -285,7 +284,7 @@ def section_one_c(g, st, book):
         "previous high, the exercise was not finished.",
     ], st)]
     s += [spacer(14), HairLine(), spacer(10)]
-    s += [p("Before you size a trade", st, "h4"), spacer(4)]
+    s += [p("Before you size a trade", st, "h4")]
     s += [p("Five questions, in this order. If any answer is \"I don't know\", the trade "
             "is not ready — nothing about it improves by being taken sooner.", st)]
     s += [spacer(8)]
@@ -314,7 +313,7 @@ def section_two(g, st, book):
     opener.toc_key = "02"
     s += [opener, spacer(14)]
 
-    s += [p("Four words do all the work", st, "h3"), spacer(4)]
+    s += [p("Four words do all the work", st, "h3")]
     s += [p("A swing high is a peak with lower highs either side of it; a swing low is a "
             "trough with higher lows either side. Compare each new swing with the one before "
             "it and you get one of four states. That is the entire method.", st)]
@@ -338,7 +337,7 @@ def section_two(g, st, book):
 
 def section_two_b(g, st, book):
     s = [SetSection("Section 02 · Structure in four lines")]
-    s += [p("Drawing the two lines that matter", st, "h3"), spacer(4)]
+    s += [p("Drawing the two lines that matter", st, "h3")]
     s += [p("Support is a price where buyers have previously stepped in hard enough to stop "
             "a fall. Resistance is the mirror: a price where sellers have stopped a rise. "
             "Both are just records of orders that were resting there before — which is why "
@@ -352,7 +351,7 @@ def section_two_b(g, st, book):
     s += [spacer(14), KeepTogether([D.StructureMap(st, width=g.measure), spacer(5),
           p("Fig 2.1 — A rising sequence, a break of resistance, and the retest that "
             "confirms it.", st, "caption")])]
-    s += [spacer(18), p("Two touches draw a line. The third is the test.", st, "h3"), spacer(4)]
+    s += [spacer(18), p("Two touches draw a line. The third is the test.", st, "h3")]
     s += [p("Any two points can be joined by a line, which is why a line drawn from one touch "
             "is a guess. Wait for a second touch before you treat a level as real, and treat "
             "the third as the moment the level is being tested rather than discovered. A "
@@ -369,7 +368,7 @@ def section_two_b(g, st, book):
 
 def section_two_c(g, st, book):
     s = [SetSection("Section 02 · Structure in four lines")]
-    s += [p("Break, or fakeout?", st, "h3"), spacer(4)]
+    s += [p("Break, or fakeout?", st, "h3")]
     s += [p("A break is a <b>close</b> beyond the level, followed by a period that does not "
             "immediately reclaim it. A fakeout is a wick through the level and a close back "
             "on the original side — often in the same candle.", st)]
@@ -392,7 +391,7 @@ def section_two_c(g, st, book):
     s += [spacer(12), PullQuote("Trade the level, not the story about the level.", st,
                                 width=g.measure)]
     s += [spacer(14), HairLine(), spacer(10)]
-    s += [p("Do this now", st, "h3"), spacer(3)]
+    s += [p("Do this now", st, "h3")]
     s += [CheckList([
         "On a daily chart, mark the last three swing highs and three swing lows. Number them "
         "in the order they happened.",
