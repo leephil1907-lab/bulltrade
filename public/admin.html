@@ -17,7 +17,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/assets/css/fonts.css?v=2">
   <link rel="stylesheet" href="/assets/css/fontawesome.css?v=2">
-  <link rel="stylesheet" href="/assets/css/main.css?v=36">
+  <link rel="stylesheet" href="/assets/css/main.css?v=38">
   <link rel="stylesheet" href="/assets/css/admin.css?v=15">
   <script>document.documentElement.classList.add('js')</script>
   <meta name="robots" content="noindex, nofollow"/>
@@ -1394,17 +1394,6 @@ if (target) switchView(target);
           <div class="field"><label>Google OAuth Client ID</label><input class="input" id="setGoogleClient" value="${BB.esc((s.google || {}).clientId || '')}" placeholder="123456789-abc123.apps.googleusercontent.com" autocomplete="off" spellcheck="false"></div>
           <p class="muted small">Google Cloud Console → APIs &amp; Services → Credentials → OAuth client ID → <b>Web application</b>. Add <code>${BB.esc(location.origin)}</code> as an authorised JavaScript origin (and the same for any other domain you serve, e.g. the bare domain).</p>
         </div>
-        <div class="admin-card"><h3><i class="fas fa-credit-card" style="color:var(--gold)"></i> Card &amp; Bank Payments (MoonPay)</h3>
-          <p class="muted small mb-2">Hosted checkout only — card details are entered on MoonPay’s secure page and never reach this server. Visitors get cards, Apple Pay, Google Pay and bank transfer, worldwide. Leave the keys blank or the toggle off and nothing about card payments appears on the site.</p>
-          <div class="checkline mb-1"><input type="checkbox" id="setMpOn" ${((s.payments || {}).moonpay || {}).enabled ? 'checked' : ''}> <span>Enable card / bank purchases</span></div>
-          <div class="checkline mb-2"><input type="checkbox" id="setMpAuto" ${((s.payments || {}).moonpay || {}).autoCredit !== false ? 'checked' : ''}> <span>Credit verified payments to the live balance automatically</span></div>
-          <div class="field"><label>Publishable API key</label><input class="input" id="setMpKey" value="${BB.esc(((s.payments || {}).moonpay || {}).apiKey || '')}" placeholder="pk_live_…" autocomplete="off" spellcheck="false"></div>
-          <div class="form-row">
-            <div class="field"><label>Secret key (signs checkout links)</label><input class="input" id="setMpSecret" type="password" autocomplete="new-password" value="${BB.esc(((s.payments || {}).moonpay || {}).secretKey || '')}" placeholder="sk_live_…"></div>
-            <div class="field"><label>Webhook key (verifies callbacks)</label><input class="input" id="setMpHook" type="password" autocomplete="new-password" value="${BB.esc(((s.payments || {}).moonpay || {}).webhookKey || '')}" placeholder="from the MoonPay dashboard"></div>
-          </div>
-          <p class="muted small">Webhook URL to paste in the MoonPay dashboard: <code>${BB.esc(location.origin)}/api/payments/webhook/moonpay</code>. Every payment is re-checked with MoonPay before it is credited, and each one is credited once. With auto-credit off, verified payments wait in <b>Transactions</b> for manual approval.</p>
-        </div>
         <div class="admin-card"><h3><i class="fas fa-shield-halved" style="color:var(--gold)"></i> Trading Risk Controls</h3>
           <p class="muted small mb-2">Server-authoritative controls. These are enforced by the trading API, not just the browser.</p>
           <div class="checkline mb-1"><input type="checkbox" id="setTradingOn" ${s.trading && s.trading.enabled !== false ? 'checked' : ''}> <span>Trading engine enabled</span></div>
@@ -1625,14 +1614,7 @@ if (target) switchView(target);
               maxLeverage: R('setMaxLev').value, maxOrderUsd: R('setMaxOrder').value },
             smtp: { host: R('setSmtpHost').value, port: R('setSmtpPort').value, user: R('setSmtpUser').value, pass: R('setSmtpPass').value, from: R('setSmtpFrom').value },
             email: { transport: R('setEmailTransport').value, sendgridKey: R('setSendgridKey').value, relayUrl: R('setRelayUrl').value, relaySecret: R('setRelaySecret').value },
-            google: { clientId: R('setGoogleClient').value },
-            payments: { moonpay: {
-              enabled: R('setMpOn').checked,
-              autoCredit: R('setMpAuto').checked,
-              apiKey: R('setMpKey').value,
-              secretKey: R('setMpSecret').value,
-              webhookKey: R('setMpHook').value
-            } }
+            google: { clientId: R('setGoogleClient').value }
           }
         };
         $$('.addr-in').forEach(i => body.settings.depositAddresses[i.dataset.coin] = i.value);

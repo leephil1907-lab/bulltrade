@@ -35,7 +35,7 @@ dependency (`web-push`); no framework, no build step, no database server.
 - JWT sessions, TOTP two-factor auth, login history, admin console (users, balances, KYC, transactions, chat, email outbox, settings)
 - Request throttling on the anonymously abusable endpoints (`lib/ratelimit.js`)
 - **Sign in with Google** — Google's official button, ID-token flow verified server-side (no client secret), linked to existing accounts by verified email
-- **Card & bank on-ramp** — buy crypto through a licensed provider's hosted checkout (cards, Apple Pay, Google Pay, bank transfer), either credited to the trading balance or delivered straight to the buyer's own wallet
+- **Crypto funding** — deposit coins bought anywhere (exchange, wallet or provider of your choice) to your own deposit address, and withdraw your balance to your own wallet at any time. No card or bank payments are taken
 - Smartsupp live chat + branded built-in fallback, responsive mobile ↔ desktop, scroll-reveal animations, page transitions and loading skeletons
 - Installable PWA with VAPID web push
 
@@ -69,20 +69,21 @@ pasted in the admin console, and no third-party request is made before that.
    Only the Client ID is used — this flow never needs a client secret.
    The button appears on /login and /signup, only for signed-out visitors.
 
-**Card / bank purchases (MoonPay)**
-1. Create a MoonPay account and copy the **publishable key**, **secret key** and
-   **webhook key** from their dashboard.
-2. Paste all three into *Admin → Settings → Card & Bank Payments*, set the
-   webhook URL to `https://yourdomain.com/api/payments/webhook/moonpay`, and
-   tick *Enable card / bank purchases*.
-3. Keep *Credit verified payments automatically* on for instant top-ups, or turn
-   it off to approve each verified payment by hand in **Transactions**.
+**Funding is crypto-only, on purpose**
 
-Buyers choose at checkout whether the coins fund their Bullhorn balance
-(platform KYC required, exactly like a manual deposit) or go straight to their
-own wallet (only the provider's KYC applies). Card details are entered on the
-provider's page and never reach this server; every payment is re-read from the
-provider before anything is credited, and each payment is credited once.
+Bullhorn never takes card or bank payments, so there is no merchant account to
+get verified, no card data to store and nothing to charge back. Coins come in
+two ways, both already live:
+
+- **Deposit** — the member buys crypto wherever they already hold funds (any
+  exchange, wallet or local provider), sends it to the address shown on
+  /funding, and submits the TXID plus a screenshot. An admin verifies and the
+  live wallet is credited.
+- **Withdraw** — the member sends their balance to their own wallet address, so
+  they hold the keys.
+
+Deposit addresses are configured in *Admin → Settings → Crypto Deposit Addresses*
+(or via the `DEPOSIT_ADDRESSES` env var), and the minimums live in *Limits*.
 
 ## Deploy it
 

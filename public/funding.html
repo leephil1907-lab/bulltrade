@@ -17,7 +17,7 @@
 <link href="/manifest.webmanifest" rel="manifest"/>
 <link href="/assets/css/fonts.css?v=2" rel="stylesheet"/>
 <link href="/assets/css/fontawesome.css?v=2" rel="stylesheet"/>
-<link href="/assets/css/main.css?v=36" rel="stylesheet"/>
+<link href="/assets/css/main.css?v=38" rel="stylesheet"/>
 <style>
     .fund-layout { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; align-items: start; }
     .method { display: flex; align-items: center; gap: 12px; border: 1.5px solid var(--line); border-radius: 12px; padding: 13px 15px; cursor: pointer; transition: border-color .15s, background .15s, transform .15s, box-shadow .15s; margin-bottom: 10px; background: var(--card); }
@@ -93,41 +93,15 @@
 <div id="paneDeposit">
 <div class="alert alert-error" id="depKycLock" style="display:none"><i class="fas fa-lock"></i><span data-i18n-html="fun.h25"> Deposits require <a href="/kyc">KYC verification</a> — verify once to unlock deposits, withdrawals, live trading and bots.</span></div>
 <div class="alert alert-info" data-i18n-html="fun.h3" style="display:block"><i class="fas fa-circle-info"></i> Deposits are verified manually by our admin team — your live wallet is credited once the transaction is confirmed on-chain. Minimum <b><span data-usd="50">$50</span></b> value.</div>
-<!-- ============ BUY WITH CARD OR BANK (hosted checkout) ============ -->
-<!-- Card details are entered on the provider's secure page and never reach
-     this server. Shown only when the on-ramp is configured in admin. -->
-<div class="buy-card" id="buyCard" style="display:none">
-<div class="buy-head">
-<h4 class="font-head" style="font-size:16px;margin:0"><i class="fas fa-credit-card" style="color:var(--gold)"></i> <span data-i18n="pay.buyTitle">Buy crypto with card or bank</span></h4>
-<p class="muted small" data-i18n="pay.buySub">Pay by card, Apple Pay, Google Pay or bank transfer — from anywhere. Choose whether the coins fund your Bullhorn balance or go straight to your own wallet.</p>
-</div>
-<div class="alert alert-error" id="buyAlert"></div>
-<div class="buy-modes" id="buyModes">
-<label class="buy-mode on" data-mode="balance">
-<input checked="" name="buyMode" type="radio" value="balance"/>
-<span><b data-i18n="pay.modeBalance">Fund my Bullhorn balance</b><small data-i18n="pay.modeBalanceSub">Tradable here and withdrawable as crypto. Identity verification required.</small></span>
-</label>
-<label class="buy-mode" data-mode="wallet">
-<input name="buyMode" type="radio" value="wallet"/>
-<span><b data-i18n="pay.modeWallet">Send coins to my own wallet</b><small data-i18n="pay.modeWalletSub">You keep the keys — the coins are delivered straight to your address.</small></span>
-</label>
-</div>
-<div class="alert alert-info" id="buyKycNote" style="display:none"><i class="fas fa-lock"></i><span data-i18n-html="pay.kycNote">Funding your trading balance needs <a href="/kyc">identity verification</a>. Buying coins for your own wallet does not.</span></div>
-<div class="form-row">
-<div class="field"><label data-i18n="pay.coin">Coin</label><select class="input" id="buyCoin"></select></div>
-<div class="field"><label data-i18n="pay.amount">You pay (USD)</label><input class="input num" id="buyAmount" min="20" placeholder="100" step="any" type="number"/></div>
-</div>
-<div class="field" id="buyWalletField" style="display:none">
-<label data-i18n="pay.dest">Destination wallet address</label>
-<input class="input" id="buyWallet" placeholder="Paste destination wallet address" data-i18n-ph="fun.wdAddrPh"/>
-<div class="hint"><i class="fas fa-shield-halved"></i><span data-i18n="pay.destHint">The coins are sent straight to this address — double-check it, crypto transfers cannot be reversed.</span></div>
-</div>
-<button class="btn btn-gold btn-block btn-lg" id="buyBtn"><i class="fas fa-lock"></i><span data-i18n="pay.continue">Continue to secure checkout</span></button>
-<div class="buy-foot">
-<div data-i18n="pay.methodsNote">Visa, Mastercard, Apple Pay, Google Pay and bank transfer — what is offered depends on your country and the amount.</div>
-<div class="mt-1" data-i18n="pay.powered">Checkout and identity checks are handled by MoonPay, a licensed payment provider. Card details are entered on their secure page and never reach our servers.</div>
-<div class="mt-1"><strong data-i18n="pay.poweredBy">Powered by MoonPay</strong></div>
-</div>
+<div class="dep-guide">
+<div class="dg-head"><i class="fas fa-clipboard-check"></i><b data-i18n="fund.depTitle">Deposit instructions</b></div>
+<p class="dg-lead" data-i18n="fund.depLead">Follow these three points so your transfer can be matched and credited without delay.</p>
+<ol class="dg-list">
+<li><span data-i18n="fund.dep1">Copy the deposit address exactly as shown in step 2 — it is unique to the coin and network you select.</span></li>
+<li><span data-i18n="fund.dep2">Send that same coin, on the network named beside it, from your own wallet or exchange.</span></li>
+<li><span data-i18n="fund.dep3">Enter the precise amount you send in the Amount field — an exact match lets our team verify and credit your balance quickly.</span></li>
+</ol>
+<p class="dg-note" data-i18n="fund.depNote">Where the coin, network and amount agree with what you entered, verification is quick and accurate.</p>
 </div>
 <h4 class="font-head mb-1" data-i18n="fun.s4" style="font-size:15px">1 · Choose your deposit coin</h4>
 <div id="methods"><div class="method" style="opacity:1"><span class="skeleton" style="width:34px;height:34px;border-radius:50%"></span><div style="flex:1"><span class="skeleton" style="width:55%;height:13px"></span><span class="skeleton" style="width:40%;height:11px;margin-top:6px"></span></div><span class="skeleton" style="width:20px;height:20px;border-radius:50%"></span></div><div class="method" style="opacity:1"><span class="skeleton" style="width:34px;height:34px;border-radius:50%"></span><div style="flex:1"><span class="skeleton" style="width:55%;height:13px"></span><span class="skeleton" style="width:40%;height:11px;margin-top:6px"></span></div><span class="skeleton" style="width:20px;height:20px;border-radius:50%"></span></div><div class="method" style="opacity:1"><span class="skeleton" style="width:34px;height:34px;border-radius:50%"></span><div style="flex:1"><span class="skeleton" style="width:55%;height:13px"></span><span class="skeleton" style="width:40%;height:11px;margin-top:6px"></span></div><span class="skeleton" style="width:20px;height:20px;border-radius:50%"></span></div></div>
@@ -201,7 +175,7 @@
 </div>
 </section>
 <footer class="site-footer" id="site-footer"></footer>
-<script src="/assets/js/i18n-pages.js?v=25"></script>
+<script src="/assets/js/i18n-pages.js?v=27"></script>
   <script src="/assets/js/countries.js?v=1"></script>
   <script src="/assets/js/common.js?v=43"></script>
 <script src="/assets/js/tour.js?v=6"></script>
@@ -300,7 +274,7 @@
         // kyc locks (deposits + withdrawals)
         const kycOk = r.kycStatus === 'approved';
         $('#depKycLock').style.display = kycOk ? 'none' : 'block';
-        $$('#paneDeposit > *:not(#depKycLock):not(#buyCard)').forEach(el => {
+        $$('#paneDeposit > *:not(#depKycLock)').forEach(el => {
           el.style.opacity = kycOk ? '' : '.45';
           el.style.pointerEvents = kycOk ? '' : 'none';
         });
@@ -413,54 +387,6 @@
         fr.readAsDataURL(file);
       }
 
-      // ---- buy with card or bank (hosted checkout) ----
-      // The provider page does the payment and its own KYC; our server only
-      // creates a signed checkout link and later credits a verified payment.
-      function initBuyCard() {
-        const mp = (BB.settings && BB.settings.payments && BB.settings.payments.moonpay) || {};
-        if (!mp.enabled) { $('#buyCard').style.display = 'none'; return; }
-        $('#buyCard').style.display = 'block';
-        const coins = (mp.coins && mp.coins.length) ? mp.coins : [{ asset: 'BTC', name: 'Bitcoin' }];
-        $('#buyCoin').innerHTML = coins.map(c => `<option value="${BB.esc(c.asset)}">${BB.esc(c.name)} (${BB.esc(c.asset)})</option>`).join('');
-        const setMode = m => {
-          $$('#buyModes .buy-mode').forEach(el => el.classList.toggle('on', el.dataset.mode === m));
-          $$('#buyModes input').forEach(i => { i.checked = i.value === m; });
-          $('#buyWalletField').style.display = m === 'wallet' ? 'block' : 'none';
-          const kycOk = (data && data.kycStatus === 'approved');
-          $('#buyKycNote').style.display = (m === 'balance' && !kycOk) ? 'block' : 'none';
-          $('#buyAlert').classList.remove('show');
-        };
-        $$('#buyModes .buy-mode').forEach(el => el.addEventListener('click', () => setMode(el.dataset.mode)));
-        setMode('balance');
-
-        $('#buyBtn').addEventListener('click', async () => {
-          const btn = $('#buyBtn');
-          const alertEl = $('#buyAlert');
-          alertEl.classList.remove('show');
-          const mode = ($$('#buyModes input').find(i => i.checked) || {}).value || 'balance';
-          const amount = Number($('#buyAmount').value);
-          if (!isFinite(amount) || amount < 20) {
-            alertEl.textContent = 'Enter at least $20 to continue.'; alertEl.classList.add('show');
-            $('#buyAmount').focus(); return;
-          }
-          btn.disabled = true;
-          btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> ' + BB.t('pay.opening');
-          const r = await BB.api('/api/payments/onramp', {
-            method: 'POST',
-            body: { amountUsd: amount, asset: $('#buyCoin').value, mode, walletAddress: $('#buyWallet').value.trim() }
-          });
-          if (r.ok && r.url) {
-            BB.toast('Opening secure checkout…', 'success');
-            location.href = r.url;
-            return;
-          }
-          alertEl.textContent = r.error || 'Could not start the checkout. Please try again.';
-          alertEl.classList.add('show');
-          btn.disabled = false;
-          btn.innerHTML = '<i class="fas fa-lock"></i> ' + BB.t('pay.continue');
-        });
-      }
-
       $('#depBtn').addEventListener('click', async () => {
         const btn = $('#depBtn'); btn.disabled = true;
         if (!proofData) { btn.disabled = false; return BB.toast('Please upload your payment screenshot or receipt', 'error'); }
@@ -494,11 +420,6 @@
       });
 
       await refresh();
-      initBuyCard();
-      // coming back from the provider's hosted page
-      if (new URLSearchParams(location.search).get('purchase') === 'done') {
-        BB.toast('Thanks! Your purchase is being confirmed — the balance updates automatically once the payment clears.', 'success');
-      }
       setInterval(refresh, 20000);
     });
   </script>

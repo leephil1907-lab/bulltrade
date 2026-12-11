@@ -141,14 +141,10 @@ function runSuite(script, env) {
   console.log('\n### persistence suite ###');
   if (await runSuite('persistence.js', {})) failed++;
 
-  // Google sign-in and the card on-ramp both boot their own servers and stand in
-  // for the third parties locally (a JWKS endpoint, a provider REST mock), so
-  // they run offline and never need real credentials.
+  // Google sign-in boots its own server and stands in for Google locally (a
+  // JWKS endpoint), so it runs offline and needs no real credentials.
   console.log('\n### google sign-in suite ###');
   if (await runSuite('google-auth.js', {})) failed++;
-
-  console.log('\n### payments suite ###');
-  if (await runSuite('payments.js', {})) failed++;
 
   // Postgres migration suite. Skipped entirely when DATABASE_URL is unset, so
   // a laptop or CI box without a database still gets a green `npm test`.

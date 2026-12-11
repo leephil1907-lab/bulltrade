@@ -45,7 +45,6 @@ const bots = require('./lib/bots');
 const HubSpot = require('./lib/hubspot');
 const RateLimit = require('./lib/ratelimit');
 const GoogleAuth = require('./lib/googleAuth');
-const Payments = require('./lib/payments');
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = '0.0.0.0';
@@ -1074,184 +1073,6 @@ api['POST /api/funding/deposit'] = async (req, res, body, cookies) => {
     html: mailer.templates.depositReceived(user, Number(amount).toFixed(2), asset) }).catch(() => {});
   ok(res, { message: 'Deposit submitted with your transaction proof. Our admin team will verify it and credit your live wallet — you will be notified.' });
 };
-
-// ---- card / bank on-ramp (hosted checkout) ----
-// Every field is optional and the whole feature is off until an API key is
-// pasted in Admin → Settings, so an unconfigured deployment shows nothing new.
-// Card data never reaches this server: the user completes payment on the
-// provider's hosted page and we only act on signed, re-verified webhooks.
-function paymentConfig() {
-  const p = (D.db().settings && D.db().settings.payments) || {};
-  const mp = p.moonpay || {};
-  const apiKey = String(mp.apiKey || '').trim();
-  const secretKey = String(mp.secretKey || '').trim();
-  return {
-    moonpay: {
-      enabled: !!mp.enabled && !!apiKey,
-      apiKey,
-      secretKey,
-      // the webhook has its own key in the provider dashboard; fall back to the
-      // secret key when only one was supplied
-      webhookKey: String(mp.webhookKey || '').trim() || secretKey,
-      autoCredit: mp.autoCredit !== false
-    }
-  };
-}
-
-// Start a purchase. Two modes, both through the same hosted page:
-//   mode 'balance' — coins land in our deposit wallet and the verified webhook
-//                    credits the live balance (platform KYC required, exactly
-//                    like a manual deposit; withdrawable as crypto afterwards)
-//   mode 'wallet'  — the user pastes their own address and the provider delivers
-//                    straight to it, so they hold the coins themselves. Only the
-//                    provider's KYC applies; we never take custody.
-api['POST /api/payments/onramp'] = async (req, res, body, cookies) => {
-  const user = requireUser(req, res, cookies); if (!user) return;
-  const cfg = paymentConfig().moonpay;
-  if (!cfg.enabled || !cfg.secretKey) return fail(res, 400, 'Card and bank purchases are not available right now.');
-  const s = D.db().settings;
-  const min = Math.max(20, Number(s.minDeposit) || 20);
-  const amount = Math.round(Number(body.amountUsd) * 100) / 100;
-  if (!isFinite(amount) || amount < min) return fail(res, 400, `Minimum card purchase is $${min}.`);
-  if (amount > 50000) return fail(res, 400, 'For purchases above $50,000 please contact support.');
-
-  const asset = String(body.asset || 'BTC').toUpperCase();
-  const coin = Payments.coin(asset);
-  if (!coin) return fail(res, 400, 'Choose a supported coin.');
-
-  const mode = body.mode === 'wallet' ? 'wallet' : 'balance';
-  let destination = '';
-  if (mode === 'wallet') {
-    destination = String(body.walletAddress || '').trim();
-    if (!Payments.looksLikeAddress(destination)) {
-      return fail(res, 400, 'Paste the destination wallet address you want the coins sent to.');
-    }
-  } else {
-    if (!requireKyc(res, user, 'buy crypto with a card or bank')) return;
-    destination = String((s.depositAddresses || {})[asset] || '').trim();
-    if (!destination) return fail(res, 400, `Buying ${asset} is not available right now — choose another coin or contact support.`);
-  }
-
-  // Our reference, echoed back by the provider so the webhook can never be
-  // matched to the wrong order (or to no order at all).
-  const ref = U.uid('mp_');
-  D.insert('transactions', {
-    id: U.uid('tx_'), userId: user.id, type: 'deposit', asset, amountUsd: amount,
-    txid: '', status: 'pending', createdAt: Date.now(), updatedAt: Date.now(),
-    note: mode === 'wallet' ? 'Card/bank purchase delivered to the buyer\'s own wallet' : 'Card/bank purchase — funding the Bullhorn balance',
-    provider: 'moonpay', providerRef: ref, mode,
-    destination: mode === 'wallet' ? destination : '',
-    proof: null
-  });
-  D.save();
-
-  const url = Payments.widgetUrl({
-    apiKey: cfg.apiKey,
-    secretKey: cfg.secretKey,
-    currencyCode: coin.code,
-    walletAddress: destination,
-    amountUsd: amount,
-    lockAmount: true,
-    externalTransactionId: ref,
-    externalCustomerId: user.id,
-    email: user.email,
-    redirectUrl: `${SITE_URL}/funding?purchase=done`
-  });
-  ok(res, { url, reference: ref });
-};
-
-// Provider → us. Unauthenticated by session, authenticated by the HMAC of the
-// exact bytes sent. Nothing is credited from the webhook body alone: the
-// transaction is re-read from the provider first, and credits are idempotent
-// on the provider's transaction id.
-api['POST /api/payments/webhook/moonpay'] = async (req, res, body, cookies, qs, rawBody) => {
-  const cfg = paymentConfig().moonpay;
-  if (!cfg.webhookKey) return fail(res, 503, 'Payments are not configured.');
-  const sig = String(req.headers['moonpay-signature-v2'] || req.headers['moonpay-signature'] || '');
-  if (!Payments.verifyWebhook(rawBody || '', sig, cfg.webhookKey)) {
-    try { console.warn('[payments] webhook rejected: bad signature'); } catch (e) {}
-    return fail(res, 401, 'Invalid signature.');
-  }
-
-  const evt = body || {};
-  const t = (evt.data && typeof evt.data === 'object') ? evt.data : evt;
-  const providerTxId = String(t.id || '').trim();
-  const externalId = String(t.externalTransactionId || '').trim();
-  if (!providerTxId) return fail(res, 400, 'Missing transaction id.');
-
-  // Already handled? Answer 200 so the provider stops retrying.
-  if (D.find('transactions', x => x.provider === 'moonpay' && x.referenceId === providerTxId && x.status === 'completed')) {
-    return ok(res, { received: true, duplicate: true });
-  }
-  const tx = D.find('transactions', x => x.provider === 'moonpay' && (x.providerRef === externalId || x.referenceId === providerTxId));
-  if (!tx) return ok(res, { received: true, ignored: true }); // unknown order: never invent a credit
-  if (tx.status === 'completed' || tx.claiming) return ok(res, { received: true, duplicate: true });
-
-  const providerStatus = String(t.status || '').toLowerCase();
-  if (providerStatus) tx.providerStatus = providerStatus;
-  if (providerStatus && providerStatus !== 'completed') { D.save(); return ok(res, { received: true, pending: true }); }
-
-  // Claim before the network round-trip: a second webhook arriving in the same
-  // tick must not run a second credit.
-  tx.claiming = true;
-  let fresh;
-  try {
-    fresh = await Payments.fetchTransaction(providerTxId, cfg.apiKey, cfg.secretKey);
-  } catch (e) {
-    tx.claiming = false; D.save();
-    try { console.warn('[payments] could not re-verify transaction:', e.message); } catch (e2) {}
-    // fail closed — the provider retries later, and nothing was credited
-    return fail(res, 502, 'Could not verify the payment yet.');
-  }
-  if (!Payments.isCompleted(fresh)) {
-    tx.claiming = false;
-    tx.providerStatus = String((fresh && fresh.status) || providerStatus || 'pending');
-    D.save();
-    return ok(res, { received: true, pending: true });
-  }
-
-  const paid = Number(fresh.baseCurrencyAmount);
-  tx.claiming = false;
-  if (!isFinite(paid) || paid <= 0) { D.save(); return fail(res, 400, 'Invalid payment amount.'); }
-  const amount = Math.round(Math.min(250000, paid) * 100) / 100;
-
-  tx.referenceId = providerTxId;
-  tx.txid = providerTxId;
-  tx.providerStatus = 'completed';
-  tx.updatedAt = Date.now();
-  tx.confirmedAt = Date.now();
-  tx.amountUsd = amount;
-
-  const user = D.find('users', u => u.id === tx.userId);
-  const wantsCredit = tx.mode === 'balance';
-  if (wantsCredit && cfg.autoCredit) {
-    D.creditWallet(tx.userId, 'live', amount);
-    tx.creditedAt = Date.now();
-    tx.status = 'completed';
-  } else if (wantsCredit) {
-    // auto-credit disabled: keep it pending so an admin approves it from the
-    // Transactions screen exactly like a manual deposit.
-    tx.status = 'pending';
-    tx.adminNote = 'Provider-confirmed payment — awaiting admin credit';
-  } else {
-    tx.status = 'completed'; // delivered straight to the buyer's own wallet
-  }
-  D.save();
-
-  if (user) {
-    telegram.notifyAdmin(
-      `💳 <b>Card/bank purchase confirmed</b>\n$${amount.toFixed(2)} · ${telegram.esc(tx.asset)} · ${telegram.esc(user.email)}\n` +
-      (tx.creditedAt ? 'Credited to live balance.' : wantsCredit ? 'Provider-confirmed — awaiting admin credit.' : 'Delivered to their own wallet.')
-    );
-    if (tx.creditedAt) {
-      mailer.sendMail({ to: user.email, subject: '💰 Payment received — your balance is funded — Blockchain Bullhorn',
-        html: mailer.templates.depositApproved(user, amount, tx.asset) }).catch(() => {});
-    }
-  }
-  return ok(res, { received: true });
-};
-
-
 api['POST /api/store/purchase'] = async (req, res, body, cookies) => {
   const user = requireUser(req, res, cookies); if (!user) return;
   const prod = PRODUCTS[String(body.productId || '')];
@@ -1801,15 +1622,7 @@ api['GET /api/settings/public'] = async (req, res) => {
     chatOnline: adminOnline,
     // Google's own button needs nothing but the (public) Client ID. It is only
     // sent when configured, so the button simply never appears otherwise.
-    googleClientId: String((s.google && s.google.clientId) || '').trim(),
-    // The on-ramp publishes only its publishable widget key. The secret key and
-    // the webhook key stay on the server, always.
-    payments: (() => {
-      const cfg = paymentConfig().moonpay;
-      return cfg.enabled
-        ? { moonpay: { enabled: true, apiKey: cfg.apiKey, coins: Payments.COINS.map(c => ({ asset: c.asset, name: c.name })) } }
-        : { moonpay: { enabled: false } };
-    })()
+    googleClientId: String((s.google && s.google.clientId) || '').trim()
   });
 };
 
@@ -2801,28 +2614,6 @@ api['POST /api/admin/settings'] = async (req, res, body, cookies) => {
       s.google.clientId = /^[A-Za-z0-9._-]+$/.test(cid) ? cid : '';
     }
   }
-  if (b.payments && typeof b.payments === 'object') {
-    s.payments = s.payments || {};
-    const cur = s.payments.moonpay || {};
-    const next = Object.assign({
-      enabled: false, apiKey: '', secretKey: '', webhookKey: '', autoCredit: true
-    }, cur);
-    const src = (b.payments.moonpay && typeof b.payments.moonpay === 'object') ? b.payments.moonpay : null;
-    if (src) {
-      // Keys are alphanumeric with - and _ only (pk_test_…, sk_live_…, base64 webhook keys).
-      for (const k of ['apiKey', 'secretKey', 'webhookKey']) {
-        if (typeof src[k] === 'string') {
-          const v = src[k].trim().slice(0, 120);
-          next[k] = /^[A-Za-z0-9._-]+$/.test(v) ? v : '';
-        }
-      }
-      if (typeof src.enabled === 'boolean') next.enabled = src.enabled;
-      if (typeof src.autoCredit === 'boolean') next.autoCredit = src.autoCredit;
-      // Never run the checkout without a key to open it or a secret to sign it.
-      if (!next.apiKey || !next.secretKey) next.enabled = false;
-    }
-    s.payments.moonpay = next;
-  }
   if (b.trading && typeof b.trading === 'object') {
     s.trading = s.trading || { enabled: true, liveEnabled: true, maxLeverage: 10, maxOrderUsd: 1000000 };
     if (typeof b.trading.enabled === 'boolean') s.trading.enabled = b.trading.enabled;
@@ -2979,9 +2770,8 @@ const server = http.createServer(async (req, res) => {
       const handler = api[key];
       if (!handler) return fail(res, 404, 'Unknown API endpoint');
       let body = {};
-      let rawBody = '';
       if (req.method === 'POST') {
-        try { const parsed = await U.readBodyRaw(req); rawBody = parsed.raw; body = parsed.json; }
+        try { body = await U.readBody(req); }
         catch (e) { return fail(res, 400, e.message === 'Payload too large' ? 'Upload too large (max 8MB)' : 'Invalid request body'); }
       } else if (req.method === 'GET') {
         body = Object.fromEntries(url.searchParams.entries());
@@ -2998,8 +2788,7 @@ const server = http.createServer(async (req, res) => {
         res.setHeader('X-RateLimit-Limit', String(throttled.limit));
         return fail(res, 429, 'Too many requests. Please wait a few minutes and try again.');
       }
-      // 6th argument is the raw request text — only signed webhooks need it.
-      return await handler(req, res, body, cookies, url.searchParams, rawBody);
+      return await handler(req, res, body, cookies, url.searchParams);
     }
 
     // ---- downloadable files (lead magnets) ----
