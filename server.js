@@ -595,7 +595,15 @@ api['POST /api/auth/forgot'] = async (req, res, body) => {
   // Never disclose reset tokens through the API in production. In development,
   // returning the URL keeps local testing possible when mail transport is absent.
   const payload = { sent: true, message: 'If an account exists for that email, a recovery link has been created.' };
-  if (!sent.sent && process.env.NODE_ENV !== 'production') payload.resetUrl = resetUrl;
+  if (!sent.sent && process.env.NODE_ENV !== 'production') {
+    payload.resetUrl = resetUrl;
+  } else if (!sent.sent) {
+    // The mail transport failed or is unconfigured: say so instead of leaving
+    // the user waiting for an email that will never arrive. (Signup already
+    // discloses whether an email is registered, so this reveals nothing new.)
+    payload.message = "We couldn't send the recovery email right now. Please try again in a few minutes, or contact support at blockchainbullhornfaqs@gmail.com.";
+    try { telegram.notifyAdmin(`⚠️ <b>Password reset email failed</b> for ${telegram.esc(user.email)} — transport did not deliver. User was told to contact support.`); } catch (e) {}
+  }
   ok(res, payload);
 };
 
@@ -609,6 +617,11 @@ api['POST /api/auth/reset'] = async (req, res, body) => {
   if (!user) return fail(res, 400, 'Account no longer exists.');
   user.passwordHash = U.hashPassword(password);
   rec.used = true;
+  // A reset usually follows a compromise: revoke every active session for this
+  // account (a hijacked login must die with the old password) and retire any
+  // other outstanding reset links.
+  D.remove('sessions', s => s.userId === user.id);
+  D.remove('resets', r => r.userId === user.id);
   D.save();
   mailer.sendMail({ to: user.email, subject: '🔐 Password changed — Blockchain Bullhorn',
     html: mailer.templates.passwordChanged(user) }).catch(() => {});

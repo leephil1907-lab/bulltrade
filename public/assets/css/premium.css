@@ -78,7 +78,7 @@ body {
 
 /* ---------- 5. hero ---------- */
 .hero-banner { position: relative; overflow: hidden; box-shadow: 0 20px 70px rgba(16, 24, 32, .16); }
-.hero-banner img { display: block; width: 100%; height: auto; }
+.hero-banner > img { display: block; width: 100%; height: auto; }
 .hero-banner:after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(110deg, transparent 0 45%, rgba(255, 255, 255, .13) 50%, transparent 55%);
@@ -87,9 +87,12 @@ body {
 @keyframes bbSweep { 0%, 62% { transform: translateX(-110%); } 82%, 100% { transform: translateX(110%); } }
 /* the banner is a baked-in graphic — on tall desktops cap it so the fold still
    shows real content, and on phones crop to the bull artwork instead of
-   shrinking the whole poster to an unreadable thumbnail */
+   shrinking the whole poster to an unreadable thumbnail. The cap lives on the
+   carousel frame (not on the slides): clamping each slide to 560px left a dead
+   band under it and cropped the artwork out of its own space. */
 @media (min-width: 1180px) {
-  .hero-banner img { max-height: 560px; object-fit: cover; object-position: center 42%; }
+  .hero-banner > img { max-height: 560px; object-fit: cover; object-position: center 42%; }
+  .hero-banner .hero-carousel { max-height: 560px; }
 }
 /* phones keep the whole poster (cropping a baked-in graphic cuts the headline);
    it simply reads as a short decorative band, which is what it already did */
@@ -1165,19 +1168,26 @@ html:not(.js) #site-footer .footer-grid > * { opacity: 1; transform: none; }
 
 /* ============================================================
    21. Hero carousel (auto-sliding, no controls)
+
+   The frame keeps the footprint of the classic single banner
+   (the 1717×916 poster, capped at 560px tall on desktop) so the
+   top of the site holds its original proportions. Slides must
+   fill this frame without breaking out of it: photographic
+   slides cover like the poster always did, graphic slides
+   contain on their own edge colour so any letterbox blends
+   seamlessly into the artwork.
    ============================================================ */
 .hero-banner .hero-carousel {
-  position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 72vh;
+  position: relative; width: 100%; aspect-ratio: 1717 / 916;
   overflow: hidden; background: #fbf7ec;
 }
 .hero-banner .hero-carousel .hc-slide {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; object-position: center;
+  position: absolute; inset: 0; width: 100%; height: 100%; max-height: none;
+  object-fit: cover; object-position: center 42%;
   transform: translateX(100%); transition: transform .75s cubic-bezier(.4, 0, .2, 1);
 }
 .hero-banner .hero-carousel .hc-slide:first-child { transform: translateX(0); }
-.hero-banner .hero-carousel .hc-slide.hc-contain { object-fit: contain; }
-.hero-banner .hero-carousel .hc-slide.hc-top { object-position: center 22%; }
+.hero-banner .hero-carousel .hc-slide.hc-contain { object-fit: contain; object-position: center; }
 @media (prefers-reduced-motion: reduce) {
   .hero-banner .hero-carousel .hc-slide { transition: none; }
 }

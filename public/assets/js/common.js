@@ -1230,35 +1230,17 @@ function renderFooter() {
 
 // ---------- live ticker ----------
 /**
- * Which assets ride the strip.
+ * Which coins ride the strip.
  *
- * It used to be "top 26 by market cap", and since only crypto carries a market
- * cap, the strip was crypto-only — 16% of the catalogue, and stocks, indices and
- * commodities never appeared even though they are all tradable here. This picks
- * a ranked slice of every category and interleaves them, so the strip is a
- * picture of the whole platform rather than of one tab.
+ * The scroll is a coin ticker: the top crypto by market cap, each labelled with
+ * its precise ticker symbol (BTC, ETH, SOL …). Stocks, indices and commodities
+ * live on the Markets page — mixed labels made the strip look busy and some of
+ * the non-coin codes read as noise next to real tickers.
  */
 function pickTickerAssets(assets) {
-  const live = assets.filter(a => a.price != null);
+  const live = assets.filter(a => a.category === 'crypto' && a.symbol && a.price != null);
   const cap = a => a.marketCap || 0;
-  const take = (cat, n) => live.filter(a => a.category === cat).sort((a, b) => cap(b) - cap(a)).slice(0, n);
-  // rwa splits into tokenised gold and actual commodities. Commodities get the
-  // slots — tokenised gold already looks like another crypto on the strip, and
-  // three kinds of gold in a 26-item ticker is just noise.
-  const rwa = live.filter(a => a.category === 'rwa');
-  const comm = rwa.filter(a => a.tag === 'Real World').sort((a, b) => cap(b) - cap(a));
-  const groups = [
-    take('crypto', 12),
-    take('stocks', 6),
-    take('indices', 4),
-    (comm.length ? comm : rwa).slice(0, 4)
-  ];
-  // round-robin so no two neighbours are usually from the same market
-  const out = [];
-  for (let i = 0; out.length < groups.reduce((s, g) => s + g.length, 0); i++) {
-    for (const g of groups) if (g[i]) out.push(g[i]);
-  }
-  return out;
+  return live.sort((a, b) => cap(b) - cap(a)).slice(0, 20);
 }
 
 let tickerAssets = [];
@@ -1284,14 +1266,8 @@ async function loadTicker() {
     void el.offsetWidth;
     el.classList.add('tick-flash');
   };
-  // live marker rides at the left edge of the bar (outside the moving track)
-  const bar = el.closest('.ticker-bar');
-  if (bar && !bar.querySelector('.tick-live')) {
-    const live = document.createElement('span');
-    live.className = 'tick-live';
-    live.innerHTML = '<i></i>LIVE';
-    bar.insertBefore(live, bar.firstChild);
-  }
+  // The strip scrolls coins on its own — no LIVE badge; the fading edges of the
+  // bar already frame the tape cleanly.
   if (!tickerAssets.length) {
     const r = await BB.api('/api/markets');
     if (r.assets) {
