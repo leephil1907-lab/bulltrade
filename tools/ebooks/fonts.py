@@ -23,6 +23,9 @@ FONTS = [
     ("Inter-Medium.ttf", "inter-var-latin.woff2", 500),
     ("Inter-SemiBold.ttf", "inter-var-latin.woff2", 600),
     ("Inter-Bold.ttf", "inter-var-latin.woff2", 700),
+    # display weights for the cover: the product line is set in heavy, tight type
+    ("Inter-ExtraBold.ttf", "inter-var-latin.woff2", 800),
+    ("Inter-Black.ttf", "inter-var-latin.woff2", 900),
     ("PTSerif-Regular.ttf", "ptserif-400-normal-latin.woff2", None),
     ("PTSerif-Italic.ttf", "ptserif-400-italic-latin.woff2", None),
 ]
@@ -79,6 +82,8 @@ def register():
         "Inter-Med": "Inter-Medium.ttf",
         "Inter-Semi": "Inter-SemiBold.ttf",
         "Inter-Bold": "Inter-Bold.ttf",
+        "Inter-XBold": "Inter-ExtraBold.ttf",
+        "Inter-Black": "Inter-Black.ttf",
         "PTSerif": "PTSerif-Regular.ttf",
         "PTSerif-It": "PTSerif-Italic.ttf",
     }

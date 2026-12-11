@@ -107,14 +107,15 @@ def front_matter(g, st, book):
     s += [spacer(14),
           p("THE CRYPTO CHEAT GUIDE", st, "micro"),
           spacer(2),
-          Paragraph("Solo edition 2026", st["opener_title"]),
+          Paragraph("The Crypto Cheat Guide 4.0", st["opener_title"]),
           spacer(6),
           p("A working reference for reading a chart, sizing a trade and staying out of "
             "the mistakes that cost beginners their first account.", st, "lede"),
           spacer(10), HairLine(), spacer(10)]
 
-    s += [p("Published by Blockchain Bullhorn", st, "small"),
-          p(EDITION, st, "small"),
+    s += [p("Written by Calvin Hill", st, "small"),
+          p("Published by Blockchain Bullhorn", st, "small"),
+          p(EDITION + " · Solo edition", st, "small"),
           spacer(10)]
 
     s += [p("What this book is", st, "h4"),
@@ -182,13 +183,61 @@ def front_matter(g, st, book):
         "<b>An open square</b> is a drill. Nothing in this guide counts as finished until "
         "you have done it on a live chart.",
     ], st)]
-    s += [PageBreak()]
+    s += [NextPageTemplate("dark"), PageBreak()]
+    return s
+
+
+def foreword(g, st, book):
+    """One dark page in Calvin's own voice, before the teaching starts."""
+    s = [SetSection("From Calvin"), spacer(10)]
+    s += [p("FROM CALVIN HILL", st, "micro_light"), spacer(6)]
+    s += [Paragraph("Why this guide exists", st["opener_title_light"]), spacer(8), Rule(),
+          spacer(10)]
+
+    s += [p("Most people do not lose money in crypto because they are stupid. They lose it "
+            "because nobody sat them down and explained, in plain language, what they were "
+            "actually looking at.", st, "lede_light"), spacer(12)]
+
+    s += [p("I built Blockchain Bullhorn to be that explanation. This guide is the written "
+            "version of how I teach: short sections, one idea at a time, nothing you have "
+            "to memorise, and a drill at the end of every section so the idea leaves the "
+            "page and lands in your hands.", st, "body_light")]
+    s += [spacer(10)]
+    s += [p("Three promises about what is inside.", st, "body_light")]
+    s += [spacer(8)]
+    s += [Bullets([
+        "<b>No signals.</b> I will never tell you what to buy. You will be able to read a "
+        "chart and decide for yourself, which is the only version of this that lasts.",
+        "<b>No magic indicators.</b> Candles, structure, levels, risk. The boring things "
+        "that still work because they describe what people actually did.",
+        "<b>No pretending it is easy.</b> This is a skill. Skills cost time, and the market "
+        "charges tuition whether you are ready or not.",
+    ], st, style="body_light")]
+    s += [spacer(12)]
+    s += [p("What I ask of you: read one section a day, do the drill on a chart you do not "
+            "already have a position in, and answer one question before every entry — "
+            "<i>where am I wrong?</i> If you cannot answer it, the trade is not ready.",
+            st, "body_light")]
+    s += [spacer(12)]
+    s += [p("I have been on the wrong side of a leveraged position more than once. Every "
+            "rule in this book exists because I broke it first. That is the only "
+            "qualification I have, and honestly, it is the one that matters.", st, "body_light")]
+    s += [spacer(18), HairLine()]
+    s += [spacer(8)]
+    s += [p("Calvin Hill", st, "quote_light")]
+    s += [p("Founder, Blockchain Bullhorn", st, "small_light"), spacer(6)]
+    s += [p("Blockchain Bullhorn · " + SUPPORT, st, "small_light")]
+    s += [spacer(118), HairLine(dash=None),
+          spacer(10),
+          Paragraph("BLOCKCHAIN BULLHORN", st["micro_light"]),
+          p("Grab the Bull by the Horns", st, "small_light")]
+    s += [NextPageTemplate("body"), PageBreak()]
     return s
 
 
 def section_one(g, st, book):
     s = [SetSection("Section 01 · Reading a candle")]
-    opener = SectionOpener("01", "Section one · 6 minute read",
+    opener = SectionOpener("01", "Basics · section 01 · 6 minute read",
                            "Reading a candle",
                            "A candle is four prices wearing one shape. Almost every mistake "
                            "in chart reading starts by forgetting that.", st, width=g.measure)
@@ -305,7 +354,7 @@ def section_one_c(g, st, book):
 
 def section_two(g, st, book):
     s = [SetSection("Section 02 · Structure in four lines")]
-    opener = SectionOpener("02", "Section two · 7 minute read",
+    opener = SectionOpener("02", "Market cycles · section 02 · 7 minute read",
                            "Structure in four lines",
                            "Structure is the skeleton of a chart: higher highs and higher "
                            "lows, or lower highs and lower lows. Everything else is flesh.",
@@ -445,6 +494,7 @@ def closing(g, st, book):
 def story(g, st, book):
     s = []
     s += front_matter(g, st, book)
+    s += foreword(g, st, book)
     s += section_one(g, st, book)
     s += section_one_b(g, st, book)
     s += section_one_c(g, st, book)
@@ -458,10 +508,11 @@ def story(g, st, book):
 JOBS = {
     "preview": {
         "slug": "cheat-guide-2026-preview",
-        "title": "The Crypto Cheat Guide — Solo edition 2026 (preview)",
+        "title": "The Crypto Cheat Guide 4.0 — Solo edition 2026 (preview)",
         "subject": "Reading a candle, structure, support and resistance — sections 1–2",
         "running_head": "The Crypto Cheat Guide",
         "footer": FOOTER,
-        "front_pages": 3,   # cover, inside cover, contents
+        "author": "Calvin Hill",
+        "front_pages": 4,   # cover, inside cover, contents, foreword
     }
 }

@@ -203,9 +203,10 @@ class CheckList(Flowable):
 class Bullets(Flowable):
     """Gold dots, hanging indent — for reference lists."""
 
-    def __init__(self, items, st, gap=7, dot=2.6, width=None):
+    def __init__(self, items, st, gap=7, dot=2.6, width=None, style="body"):
         super().__init__()
         self.items, self.st = items, st
+        self.style_key = style
         self.gap, self.dot = gap, dot
         self._width = width
 
@@ -215,7 +216,7 @@ class Bullets(Flowable):
         self._rows = []
         total = 0
         for it in self.items:
-            p = Paragraph(it, self.st["body"])
+            p = Paragraph(it, self.st[self.style_key])
             ph = p.wrap(text_w, ah)[1]
             self._rows.append((p, ph))
             total += ph + self.gap

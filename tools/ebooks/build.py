@@ -23,6 +23,7 @@ from tools.ebooks import brand as B
 from tools.ebooks import blocks
 from tools.ebooks.blocks import STATE
 from tools.ebooks import content as C
+from tools.ebooks import product as P
 from tools.ebooks.fonts import register as register_fonts
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -164,11 +165,23 @@ def draw_furniture(c, g, book):
         c.drawRightString(g.width - g.margin_side, footer_y - 0.6, str(num))
 
 
+def draw_dark(c, g, book):
+    """Dark spread used once, for the foreword: the cover's field inside the book."""
+    c.saveState()
+    c.linearGradient(0, g.height, 0, 0,
+                     (B.BROWN_800, B.BROWN_600, B.BROWN_800), (0, 0.5, 1), extend=True)
+    for i in range(10):
+        c.setFillColor(B.Color(0.13, 0.72, 0.36, alpha=0.018))
+        c.circle(g.width * 0.78, g.height * 0.72, (70 + i * 22) * mm / 2.8, stroke=0, fill=1)
+    c.restoreState()
+
+
 def draw_body(c, g, book):
     _page_bg(c, g)
 
 
-KINDS = {"cover": draw_cover, "plain": draw_plain, "body": draw_body}
+KINDS = {"cover": P.draw_cover, "plain": draw_plain, "body": draw_body,
+         "dark": draw_dark}
 
 
 class Book(BaseDocTemplate):

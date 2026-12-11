@@ -49,7 +49,7 @@ def main():
     pdf[0].render(scale=2.9).to_pil().convert("RGB").save(os.path.join(OUT, "cover.png"))
     print("  cover.png  %dx%d" % Image.open(os.path.join(OUT, "cover.png")).size)
 
-    sheet([0, 2, 3, 4], 780, "hero.png", 2)
+    sheet([0, 3, 4, 5], 780, "hero.png", 2)
     sheet(range(len(pages)), 520, "overview.png", 2)
 
     for size in ("a4", "letter"):

@@ -16,28 +16,35 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 
 # ---------------------------------------------------------------- palette ----
-# Names and values mirror public/assets/css/main.css
-INK = HexColor("#3f140c")          # --ink
-INK_SOFT = HexColor("#6e5a4c")     # --ink-soft
-INK_DIM = HexColor("#97836f")      # --ink-dim
-BG = HexColor("#f8f1e0")           # --bg
-BG_SOFT = HexColor("#f0e5cd")      # --bg-soft
-CARD = HexColor("#ffffff")         # --card
-GOLD = HexColor("#d3a877")         # --gold
-GOLD_DEEP = HexColor("#a97d4b")    # --gold-deep
-GOLD_LIGHT = HexColor("#e8c9a0")   # --gold-light
-GREEN = HexColor("#1ba94b")        # --green
-GREEN_DEEP = HexColor("#0f8a3c")   # --green-deep
-RED = HexColor("#e0324b")          # --red
-BROWN_800 = HexColor("#1d0f08")    # --brown-800 (cover field)
-BROWN_600 = HexColor("#3f140c")    # --brown-600
-LINE = Color(63 / 255, 20 / 255, 12 / 255, alpha=0.14)   # --line
-LINE_SOFT = Color(63 / 255, 20 / 255, 12 / 255, alpha=0.08)
+# Two families live in this repo and both are respected here:
+#   * the website  — cream page, deep-brown ink, gold hairlines (main.css)
+#   * the product  — dark green/charcoal cover, vivid green, amber, heavy display
+#     type, as used by "The Crypto Cheat Guide 4.0" and the staff byline
+# The interior below is the product family's paper: near-white page, charcoal ink,
+# green and amber accents. Cover colours live further down.
+INK = HexColor("#14120f")          # charcoal ink
+INK_SOFT = HexColor("#4d483f")
+INK_DIM = HexColor("#8d877b")
+BG = HexColor("#fffdf9")           # paper
+BG_SOFT = HexColor("#f2efe6")      # tinted panel
+CARD = HexColor("#fbf9f4")
+GOLD = HexColor("#e6a41c")         # --amber, the product's gold
+GOLD_DEEP = HexColor("#a9740c")
+GOLD_LIGHT = HexColor("#f6cf7c")
+GREEN = HexColor("#17a34a")        # --green, vivid
+GREEN_DEEP = HexColor("#0e7a37")
+RED = HexColor("#d92d3f")
+BROWN_800 = HexColor("#04100a")    # cover field
+BROWN_600 = HexColor("#0b2114")    # cover field, lighter
+LINE = Color(20 / 255, 18 / 255, 15 / 255, alpha=0.13)
+LINE_SOFT = Color(20 / 255, 18 / 255, 15 / 255, alpha=0.07)
 
 FONT = "Inter"
 FONT_MED = "Inter-Med"
 FONT_SEMI = "Inter-Semi"
 FONT_BOLD = "Inter-Bold"
+FONT_XBOLD = "Inter-XBold"
+FONT_BLACK = "Inter-Black"
 FONT_SERIF = "PTSerif"
 FONT_SERIF_IT = "PTSerif-It"
 
@@ -124,10 +131,24 @@ def styles(g: Geometry):
         "callout_body": st("callout_body", fontName=FONT, fontSize=9.7 * s, leading=15 * s),
         "caption": st("caption", fontName=FONT, fontSize=8.2 * s, leading=12 * s,
                       textColor=INK_DIM),
+        # ---- light-on-dark variants, used by the dark foreword page ----
+        "body_light": st("body_light", fontName=FONT, fontSize=10.4 * s, leading=16.8 * s,
+                         textColor=HexColor("#f3efe4")),
+        "small_light": st("small_light", fontName=FONT, fontSize=8.8 * s, leading=13 * s,
+                          textColor=HexColor("#b9c6ba")),
+        "lede_light": st("lede_light", fontName=FONT_SERIF_IT, fontSize=13 * s,
+                         leading=20 * s, textColor=HexColor("#e9e2cf")),
+        "micro_light": st("micro_light", fontName=FONT_SEMI, fontSize=7.4 * s, leading=10 * s,
+                          textColor=GOLD_LIGHT),
+        "quote_light": st("quote_light", fontName=FONT_SERIF_IT, fontSize=14.4 * s,
+                          leading=21 * s, textColor=HexColor("#f7f2e6")),
         "num_ghost": st("num_ghost", fontName=FONT_BOLD, fontSize=118 * s, leading=118 * s,
-                        textColor=tint(GOLD, 0.78)),
+                        textColor=tint(GOLD, 0.72)),
         "opener_title": st("opener_title", fontName=FONT_BOLD, fontSize=27 * s,
                            leading=31 * s),
+        "opener_title_light": st("opener_title_light", fontName=FONT_BOLD,
+                                 fontSize=27 * s, leading=31 * s,
+                                 textColor=HexColor("#fbf7ec")),
         "opener_kicker": st("opener_kicker", fontName=FONT_SEMI, fontSize=8 * s,
                             leading=11 * s, textColor=GOLD_DEEP),
     }
