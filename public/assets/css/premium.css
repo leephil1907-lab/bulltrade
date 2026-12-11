@@ -1137,14 +1137,14 @@ html:not(.js) #site-footer .footer-grid > * { opacity: 1; transform: none; }
 .term-nav a.active { color: var(--green-deep); border-bottom-color: var(--green-bright); }
 
 /* order-book B/S depth ratio bar */
-.ob-ratio { display: flex; height: 22px; border-radius: 999px; overflow: hidden; margin-top: 10px; font-size: 10.5px; font-weight: 800; background: var(--cream-soft); }
+.ob-ratio { display: flex; height: 22px; border-radius: 999px; overflow: hidden; margin-top: 10px; font-size: 10.5px; font-weight: 800; background: rgba(63, 20, 12, .05); }
 .ob-ratio > div { display: flex; align-items: center; transition: width .5s ease; }
 .ob-ratio .obr-b { background: rgba(27, 169, 75, .18); color: var(--green-deep); justify-content: flex-start; padding-left: 10px; }
-.ob-ratio .obr-s { background: rgba(224, 50, 75, .15); color: var(--red-deep); justify-content: flex-end; padding-right: 10px; }
+.ob-ratio .obr-s { background: rgba(224, 50, 75, .15); color: #b01e34; justify-content: flex-end; padding-right: 10px; }
 
 /* chart-head favorite star */
 #headStar {
-  border: 1px solid var(--line); background: var(--paper); border-radius: 10px;
+  border: 1px solid var(--line); background: #fffdf8; border-radius: 10px;
   width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
   color: var(--line); cursor: pointer; transition: all .18s ease;
 }

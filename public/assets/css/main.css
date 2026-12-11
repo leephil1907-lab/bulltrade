@@ -672,7 +672,7 @@ html.js .site-footer.in-view .footer-grid > *:nth-child(4) { transition-delay: .
 /* ============ Modal ============ */
 .modal-backdrop { position: fixed; inset: 0; background: rgba(63, 20, 12, 0.45); z-index: 8000; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(3px); }
 .modal-backdrop.open { display: flex; animation: fade .2s; }
-.modal { background: #fff; border: 1px solid var(--line-soft); border-radius: 14px; width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto; box-shadow: var(--shadow); animation: pop .22s ease; }
+.modal { background: #fff; border: 1px solid var(--line-soft); border-radius: 14px; width: 100%; max-width: 540px; max-height: 88vh; max-height: min(88vh, 88dvh); overflow-y: auto; box-shadow: var(--shadow); animation: pop .22s ease; }
 .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; background: #fff; z-index: 2; }
 .modal-head h3 { font-size: 18px; }
 .modal-close { background: none; border: none; color: var(--ink-dim); font-size: 21px; cursor: pointer; line-height: 1; }
@@ -700,6 +700,47 @@ html.js .site-footer.in-view .footer-grid > *:nth-child(4) { transition-delay: .
   #mktTabs, #assetCats { display: none !important; }
   .mkt-cat-pick { display: block; width: 100%; margin-bottom: 10px; }
 }
+
+/* ============ Styled select (replaces the dark OS dropdown sheet) ============ */
+.bb-sel-native { display: none !important; }
+.bb-sel { position: relative; }
+.bb-sel-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: #fffdf8; border: 1.5px solid var(--line); border-radius: 14px;
+  padding: 11px 14px; font-family: var(--font-head); font-size: 14px; font-weight: 600;
+  color: var(--ink); cursor: pointer; text-align: left;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.bb-sel-btn:hover { border-color: var(--gold); }
+.bb-sel.open .bb-sel-btn, .bb-sel-btn:focus-visible {
+  border-color: var(--green); box-shadow: 0 0 0 3px rgba(27, 169, 75, .14); outline: none;
+}
+.bb-sel-btn i { color: var(--gold-deep); font-size: 12px; transition: transform .18s ease; }
+.bb-sel.open .bb-sel-btn i { transform: rotate(180deg); }
+.bb-sel-list {
+  position: absolute; z-index: 70; left: 0; right: 0; top: calc(100% + 8px);
+  margin: 0; padding: 8px; list-style: none;
+  background: #fffdf8; border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: 0 18px 44px rgba(63, 20, 12, .18);
+  max-height: 300px; overflow-y: auto; overscroll-behavior: contain;
+}
+.bb-sel-list li {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 12px; border-radius: 11px; cursor: pointer;
+  font-family: var(--font-head); font-size: 14.5px; font-weight: 600; color: var(--ink);
+}
+.bb-sel-list li + li { border-top: 1px solid rgba(63, 20, 12, .07); }
+.bb-sel-list li:hover, .bb-sel-list li:focus-visible { background: rgba(63, 20, 12, .05); outline: none; }
+.bb-sel-list li i { color: transparent; font-size: 13px; }
+.bb-sel-list li[aria-selected="true"] { color: var(--green-deep); }
+.bb-sel-list li[aria-selected="true"] i { color: var(--green); }
+
+/* ============ Trustpilot star rows (official mark in brand green) ============ */
+.tp-stars { display: inline-flex; gap: 3px; vertical-align: middle; line-height: 0; }
+.tp-stars svg { display: block; }
+.tp-logo { flex-shrink: 0; }
+
+.alert { overflow-wrap: anywhere; }
 .tab-btn {
   font-family: var(--font-head); font-weight: 700; font-size: 13.5px; padding: 9px 19px;
   border-radius: 24px; background: #fff; color: var(--ink-soft);

@@ -17,7 +17,7 @@
 <link href="/manifest.webmanifest" rel="manifest"/>
 <link href="/assets/css/fonts.css?v=2" rel="stylesheet"/>
 <link href="/assets/css/fontawesome.css?v=2" rel="stylesheet"/>
-<link href="/assets/css/main.css?v=33" rel="stylesheet"/>
+<link href="/assets/css/main.css?v=34" rel="stylesheet"/>
 <style>
     .fund-layout { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; align-items: start; }
     .method { display: flex; align-items: center; gap: 12px; border: 1.5px solid var(--line); border-radius: 12px; padding: 13px 15px; cursor: pointer; transition: border-color .15s, background .15s, transform .15s, box-shadow .15s; margin-bottom: 10px; background: var(--card); }
@@ -33,6 +33,16 @@
       color: transparent; font-size: 11px; transition: all .15s;
     }
     .method.selected .m-check { border-color: var(--green); background: var(--green); color: #fff; }
+    /* balance cards: compact + always fit the viewport (3/2/1 columns) */
+    .fund-bals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .fund-bals .card { min-width: 0; overflow-wrap: anywhere; }
+    .fund-bals .bc-value { font-family: var(--font-head); font-size: clamp(19px, 5.2vw, 26px) !important; font-weight: 700; margin: 8px 0 3px; }
+    .fund-bals .bc-label { letter-spacing: 1.1px !important; }
+    @media (max-width: 980px) { .fund-bals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 620px) {
+      .fund-bals { grid-template-columns: 1fr; gap: 12px; }
+      .fund-bals .card { padding: 15px 16px; }
+    }
     .addr-box { display: flex; gap: 8px; align-items: center; background: var(--bg-soft); border: 1px dashed var(--line); border-radius: 10px; padding: 11px 13px; font-family: var(--font-head); font-size: 12.5px; word-break: break-all; cursor: pointer; }
     .addr-box button { background: #fff; border: 1px solid var(--line); color: var(--green-deep); cursor: pointer; font-size: 12px; border-radius: 8px; padding: 7px 12px; font-family: var(--font-head); font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
     .addr-box button:hover { border-color: var(--green); background: rgba(27,169,75,.08); }
@@ -67,7 +77,7 @@
 <h1 data-i18n="hdr.funding" style="font-size:clamp(24px,3.4vw,34px)">Funding</h1>
 <p><i class="fas fa-coins" style="color:var(--gold)"></i><span data-i18n="fun.s1">100% crypto wallet funding — deposit and withdraw directly from your own wallet. No banks, no cards.</span></p>
 </div>
-<div class="dash-grid mb-2" id="fundBals" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+<div class="dash-grid mb-2 fund-bals" id="fundBals">
 <div class="card"><span class="skeleton" style="width:130px;height:56px"></span></div>
 <div class="card"><span class="skeleton" style="width:130px;height:56px"></span></div>
 <div class="card"><span class="skeleton" style="width:130px;height:56px"></span></div>
@@ -155,9 +165,9 @@
 </div>
 </section>
 <footer class="site-footer" id="site-footer"></footer>
-<script src="/assets/js/i18n-pages.js?v=23"></script>
+<script src="/assets/js/i18n-pages.js?v=24"></script>
   <script src="/assets/js/countries.js?v=1"></script>
-  <script src="/assets/js/common.js?v=39"></script>
+  <script src="/assets/js/common.js?v=40"></script>
 <script src="/assets/js/tour.js?v=6"></script>
 <script src="/assets/js/qrcode.js"></script>
 <script>

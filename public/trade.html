@@ -18,7 +18,7 @@
 <link href="/manifest.webmanifest" rel="manifest"/>
 <link href="/assets/css/fonts.css?v=2" rel="stylesheet"/>
 <link href="/assets/css/fontawesome.css?v=2" rel="stylesheet"/>
-<link href="/assets/css/main.css?v=33" rel="stylesheet"/>
+<link href="/assets/css/main.css?v=34" rel="stylesheet"/>
 <style>
     .trade-layout { display: grid; grid-template-columns: 250px minmax(0,1fr) 350px; gap: 16px; align-items: start; }
     .asset-list { max-height: 560px; overflow-y: auto; }
@@ -152,14 +152,14 @@
 <button class="tab-btn" data-cat="rwa">RWA</button>
 <button class="tab-btn" data-cat="indices" data-i18n="trd.s3">Idx</button>
 </div>
-<label class="mkt-cat-pick" for="assetCatSelect"><span>Asset group</span>
+<div class="mkt-cat-pick"><span>Asset group</span>
 <select class="input" id="assetCatSelect">
 <option value="crypto">Crypto</option>
 <option value="stocks">Stocks</option>
 <option value="forex">Forex</option>
 <option value="rwa">RWA</option>
 <option value="indices">Indices</option>
-</select></label>
+</select></div>
 <div class="asset-list" id="assetList"><div class="skeleton" style="height:300px"></div></div>
 </div>
 <!-- CoinGecko-style live feed -->
@@ -309,9 +309,9 @@
 </div>
 </section>
 <footer class="site-footer" id="site-footer"></footer>
-<script src="/assets/js/i18n-pages.js?v=23"></script>
+<script src="/assets/js/i18n-pages.js?v=24"></script>
   <script src="/assets/js/countries.js?v=1"></script>
-  <script src="/assets/js/common.js?v=39"></script>
+  <script src="/assets/js/common.js?v=40"></script>
 <script src="/assets/js/tour.js?v=6"></script>
 <script src="/assets/js/chart.js?v=8"></script>
 <script>
@@ -848,7 +848,7 @@
       $$('#assetCats .tab-btn').forEach(b => b.addEventListener('click', () => {
         $$('#assetCats .tab-btn').forEach(x => x.classList.remove('active'));
         b.classList.add('active'); cat = b.dataset.cat;
-        const sel = $('#assetCatSelect'); if (sel) sel.value = cat;
+        const sel = $('#assetCatSelect'); if (sel) { sel.value = cat; BB.syncSel(sel); }
         renderAssetList();
       }));
       const assetSel = $('#assetCatSelect');
@@ -857,6 +857,7 @@
         $$('#assetCats .tab-btn').forEach(x => x.classList.toggle('active', x.dataset.cat === cat));
         renderAssetList();
       });
+      BB.enhanceSelect(assetSel);
       $('#assetSearch').addEventListener('input', e => { aquery = e.target.value.trim(); renderAssetList(); });
 
       function refreshAll() { refreshPrices(); refreshState(); loadChart(); }
