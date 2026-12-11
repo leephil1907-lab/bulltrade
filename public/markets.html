@@ -161,7 +161,7 @@
   <script src="/assets/js/countries.js?v=1"></script>
   <script src="/assets/js/common.js?v=39"></script>
 <script src="/assets/js/tour.js?v=6"></script>
-<script src="/assets/js/chart.js?v=7"></script>
+<script src="/assets/js/chart.js?v=8"></script>
 <script>
     document.addEventListener('bb:ready', () => {
       let assets = [], cat = 'all', query = '', sortKey = 'rank', sortDir = 1, prevPrices = {};
@@ -264,7 +264,7 @@
           return `<tr class="${flash}" data-asset="${a.id}" style="cursor:pointer">
             <td class="muted num">${i}</td>
             <td style="padding-right:2px"><i class="fas fa-star star-btn ${starred ? 'starred' : ''}" data-star="${a.id}" title="${starred ? 'Remove from' : 'Add to'} watchlist" style="cursor:pointer;color:${starred ? 'var(--gold-deep)' : 'var(--line)'}"></i></td>
-            <td><div class="asset-cell">${BB.assetIcon(a)}<div><b>${BB.esc(a.name)}</b><span>${BB.esc(a.symbol)}${a.tag ? ' · ' + a.tag : ''}</span></div></div></td>
+            <td><div class="asset-cell">${BB.assetIcon(a)}<div><b>${BB.esc(a.symbol)}</b><span>${BB.esc(a.name)}${a.tag ? ` <i class="tag-chip">${BB.esc(a.tag)}</i>` : ''}</span></div></div></td>
             <td class="num" style="font-weight:700">${BB.fmtPx(a.price)}</td>
             <td class="num ${BB.chgClass(a.changePct)}" style="font-weight:700">${BB.chgIcon(a.changePct)} ${BB.fmtPct(a.changePct)}</td>
             <td>${range != null ? `<div style="min-width:110px"><div class="muted small num" style="display:flex;justify-content:space-between"><span>${BB.fmtPx(a.low24h)}</span><span>${BB.fmtPx(a.high24h)}</span></div>

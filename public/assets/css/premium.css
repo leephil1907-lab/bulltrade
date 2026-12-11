@@ -1120,3 +1120,45 @@ html:not(.js) #site-footer .footer-grid > * { opacity: 1; transform: none; }
   .site-footer .footer-brand p { max-width: none; }
   .site-footer .footer-grid > div:last-child { grid-column: 1 / -1; }
 }
+
+/* ============================================================
+   20. Trading-session upgrades (pro-exchange layout, Bullhorn palette)
+   ============================================================ */
+.term-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; border-bottom: 2px solid var(--line); margin: 2px 0 18px; }
+.term-nav::-webkit-scrollbar { display: none; }
+.term-nav a {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 7px; padding: 11px 18px;
+  font-family: 'Michroma', 'Michroma Fallback', sans-serif; font-size: 13px; letter-spacing: .6px; font-weight: 700;
+  color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -2px;
+  white-space: nowrap; transition: color .18s ease, border-color .18s ease;
+}
+.term-nav a i { color: var(--gold); }
+.term-nav a:hover { color: var(--green-deep); }
+.term-nav a.active { color: var(--green-deep); border-bottom-color: var(--green-bright); }
+
+/* order-book B/S depth ratio bar */
+.ob-ratio { display: flex; height: 22px; border-radius: 999px; overflow: hidden; margin-top: 10px; font-size: 10.5px; font-weight: 800; background: var(--cream-soft); }
+.ob-ratio > div { display: flex; align-items: center; transition: width .5s ease; }
+.ob-ratio .obr-b { background: rgba(27, 169, 75, .18); color: var(--green-deep); justify-content: flex-start; padding-left: 10px; }
+.ob-ratio .obr-s { background: rgba(224, 50, 75, .15); color: var(--red-deep); justify-content: flex-end; padding-right: 10px; }
+
+/* chart-head favorite star */
+#headStar {
+  border: 1px solid var(--line); background: var(--paper); border-radius: 10px;
+  width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
+  color: var(--line); cursor: pointer; transition: all .18s ease;
+}
+#headStar:hover { border-color: var(--gold); color: var(--gold-deep); }
+#headStar.active { background: var(--gold-pale); border-color: var(--gold-deep); color: var(--gold-deep); }
+
+/* market-list category tag chip (e.g. "U.S. Stocks", "200x") */
+.tag-chip {
+  display: inline-block; font-style: normal; font-size: 10px; font-weight: 800;
+  letter-spacing: .4px; text-transform: uppercase; background: rgba(27, 169, 75, .12);
+  color: var(--green-deep); border: 1px solid rgba(27, 169, 75, .3);
+  border-radius: 999px; padding: 1px 8px; margin-left: 4px; vertical-align: middle;
+}
+
+@media (max-width: 760px) {
+  .term-nav a { padding: 10px 13px; font-size: 11.5px; }
+}

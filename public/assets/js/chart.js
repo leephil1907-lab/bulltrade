@@ -10,7 +10,7 @@ class CandleChart {
     this.ctx = canvas.getContext('2d');
     this.candles = [];
     this.cross = null;
-    this.indicators = { ema: false, bb: false, rsi: false, macd: false };
+    this.indicators = { ema: false, bb: false, rsi: false, macd: false, ma: false, vol: true };
     this.opts = Object.assign({ up: '#1ba94b', down: '#e0324b', grid: 'rgba(63,20,12,0.09)', axis: '#97836f', padRight: 66, padBottom: 24 }, opts);
     this.resize();
     this.cv.addEventListener('mousemove', e => {
@@ -43,9 +43,21 @@ class CandleChart {
     this.draw();
   }
 
-  /** EMA(20), Bollinger(20,2), RSI(14), MACD(12,26,9) over candle closes. */
+  /** MA(7), EMA(20), Bollinger(20,2), RSI(14), MACD(12,26,9), vol MA(5/10). */
   static computeIndicators(cs) {
     const closes = cs.map(c => c.c);
+    const sma = (arr, period) => {
+      const out = []; let sum = 0;
+      for (let i = 0; i < arr.length; i++) {
+        sum += arr[i];
+        if (i >= period) sum -= arr[i - period];
+        out.push(i >= period - 1 ? sum / period : null);
+      }
+      return out;
+    };
+    const ma7 = sma(closes, 7);
+    const vols = cs.map(c => c.v || 0);
+    const vma5 = sma(vols, 5), vma10 = sma(vols, 10);
     const ema = (period) => {
       const out = []; const k = 2 / (period + 1);
       let prev = null;
@@ -94,7 +106,7 @@ class CandleChart {
     // inside setData(), so draw() never ran and the terminal chart sat on
     // "Loading chart…" forever. Count the usable MACD points instead.
     const validMacd = hist.reduce((n, v) => (v != null ? n + 1 : n), 0);
-    return { ema20, bbU, bbL, rsi, macd, sig, hist, validMacd };
+    return { ma7, ema20, bbU, bbL, rsi, macd, sig, hist, validMacd, vma5, vma10 };
   }
 
   fmtP(p) {
@@ -125,8 +137,8 @@ class CandleChart {
     const subPanes = (ind.rsi ? 1 : 0) + (ind.macd ? 1 : 0);
     const subH = subPanes * 62;
     const availH = h - padB - padT - subH;
-    const volH = Math.min(70, availH * 0.2);
-    const priceH = availH - volH - 8;
+    const volH = ind.vol === false ? 0 : Math.min(70, availH * 0.2);
+    const priceH = availH - volH - (volH > 0 ? 8 : 0);
 
     const cs = this.candles;
     let min = Infinity, max = -Infinity, maxV = 0;
@@ -160,14 +172,34 @@ class CandleChart {
       ctx.fillText(label, px, h - 7);
     }
 
-    // volume
-    if (maxV > 0) {
+    // volume (+ MA5/MA10 of volume, like a real tape)
+    if (ind.vol !== false && maxV > 0) {
       for (let i = 0; i < cs.length; i++) {
         const c = cs[i];
         const vh = (c.v / maxV) * volH;
         ctx.fillStyle = c.c >= c.o ? 'rgba(27,169,75,0.22)' : 'rgba(224,50,75,0.2)';
         ctx.fillRect(x(i) - Math.max(1, cw * 0.32), h - padB - vh, Math.max(2, cw * 0.64), vh);
       }
+      const vy = v => h - padB - (v / maxV) * volH;
+      const volLine = (arr, color) => {
+        ctx.strokeStyle = color; ctx.lineWidth = 1.1; ctx.beginPath();
+        let started = false;
+        for (let i = 0; i < cs.length; i++) {
+          const v = arr[i]; if (v == null) continue;
+          if (!started) { ctx.moveTo(x(i), vy(v)); started = true; } else ctx.lineTo(x(i), vy(v));
+        }
+        ctx.stroke(); ctx.lineWidth = 1;
+      };
+      if (IND.vma5) volLine(IND.vma5, '#d3a877');
+      if (IND.vma10) volLine(IND.vma10, '#0047c2');
+      const last = cs[cs.length - 1] || {};
+      ctx.font = 'bold 9.5px "Quattrocento Sans"'; ctx.textAlign = 'left';
+      ctx.fillStyle = '#0f8a3c';
+      ctx.fillText('VOL:' + (last.v ? this.fmtP(last.v) : '—'), padL + 4, h - padB - volH + 11);
+      ctx.fillStyle = '#d3a877';
+      if (IND.vma5 && IND.vma5[IND.vma5.length - 1] != null) ctx.fillText('MA5:' + this.fmtP(IND.vma5[IND.vma5.length - 1]), padL + 58, h - padB - volH + 11);
+      ctx.fillStyle = '#0047c2';
+      if (IND.vma10 && IND.vma10[IND.vma10.length - 1] != null) ctx.fillText('MA10:' + this.fmtP(IND.vma10[IND.vma10.length - 1]), padL + 126, h - padB - volH + 11);
     }
 
     // candles
@@ -191,6 +223,18 @@ class CandleChart {
       ctx.globalAlpha = 1;
     }
 
+    // MA(7) overlay
+    if (ind.ma && IND.ma7) {
+      ctx.strokeStyle = '#d3a877'; ctx.lineWidth = 1.6; ctx.beginPath();
+      let started = false;
+      for (let i = 0; i < cs.length; i++) {
+        const v = IND.ma7[i]; if (v == null) continue;
+        if (!started) { ctx.moveTo(x(i), y(v)); started = true; } else ctx.lineTo(x(i), y(v)); 
+      }
+      ctx.stroke(); ctx.lineWidth = 1;
+      ctx.fillStyle = '#b98a4e'; ctx.font = 'bold 10px "Quattrocento Sans"'; ctx.textAlign = 'left';
+      ctx.fillText('MA 7', padL + 4, padT + (ind.ema ? 24 : 11));
+    }
     // EMA(20) overlay
     if (ind.ema && IND.ema20) {
       ctx.strokeStyle = '#0047c2'; ctx.lineWidth = 1.6; ctx.beginPath();
