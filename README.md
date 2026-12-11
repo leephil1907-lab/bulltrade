@@ -34,6 +34,8 @@ dependency (`web-push`); no framework, no build step, no database server.
 **Platform & security**
 - JWT sessions, TOTP two-factor auth, login history, admin console (users, balances, KYC, transactions, chat, email outbox, settings)
 - Request throttling on the anonymously abusable endpoints (`lib/ratelimit.js`)
+- **Sign in with Google** — Google's official button, ID-token flow verified server-side (no client secret), linked to existing accounts by verified email
+- **Card & bank on-ramp** — buy crypto through a licensed provider's hosted checkout (cards, Apple Pay, Google Pay, bank transfer), either credited to the trading balance or delivered straight to the buyer's own wallet
 - Smartsupp live chat + branded built-in fallback, responsive mobile ↔ desktop, scroll-reveal animations, page transitions and loading skeletons
 - Installable PWA with VAPID web push
 
@@ -47,11 +49,40 @@ npm start       # -> http://localhost:3000  (admin panel at /admin)
 ```
 
 ```bash
-npm test        # 457 checks: e2e API/UI suite + link crawl + hardening suite
+npm test        # e2e API/UI + link crawl + hardening + persistence + Google sign-in + payments
 ```
 
 `npm test` boots throwaway servers on free ports with a temporary `DATA_DIR`, so
 it never touches your local `data/` directory and needs no `ADMIN_PASSWORD`.
+
+## Optional integrations (Admin → Settings)
+
+Both features ship switched off. Nothing new appears on the site until a key is
+pasted in the admin console, and no third-party request is made before that.
+
+**Sign in with Google**
+1. Google Cloud Console → *APIs & Services → Credentials → Create credentials →
+   OAuth client ID → Web application*.
+2. Add every origin you serve (e.g. `https://yourdomain.com`, and the same URL
+   without `www`) as an **authorised JavaScript origin**.
+3. Paste the **Client ID** into *Admin → Settings → Sign in with Google*.
+   Only the Client ID is used — this flow never needs a client secret.
+   The button appears on /login and /signup, only for signed-out visitors.
+
+**Card / bank purchases (MoonPay)**
+1. Create a MoonPay account and copy the **publishable key**, **secret key** and
+   **webhook key** from their dashboard.
+2. Paste all three into *Admin → Settings → Card & Bank Payments*, set the
+   webhook URL to `https://yourdomain.com/api/payments/webhook/moonpay`, and
+   tick *Enable card / bank purchases*.
+3. Keep *Credit verified payments automatically* on for instant top-ups, or turn
+   it off to approve each verified payment by hand in **Transactions**.
+
+Buyers choose at checkout whether the coins fund their Bullhorn balance
+(platform KYC required, exactly like a manual deposit) or go straight to their
+own wallet (only the provider's KYC applies). Card details are entered on the
+provider's page and never reach this server; every payment is re-read from the
+provider before anything is credited, and each payment is credited once.
 
 ## Deploy it
 

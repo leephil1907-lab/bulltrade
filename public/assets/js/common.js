@@ -196,6 +196,71 @@ window.BB = {
   chgClass(p) { return p >= 0 ? 'up' : 'down'; },
   chgIcon(p) { return p >= 0 ? '▲' : '▼'; },
 
+  // ---- "Continue with Google" (Google Identity Services) ----
+  // Google's own script renders their official button; we never draw a fake one.
+  // The script is only requested when an OAuth Client ID has been saved in
+  // admin — an unconfigured site makes zero calls to Google — and the button is
+  // guest-only, so a signed-in visitor never sees it.
+  // Only the Client ID is involved: the browser hands us a signed ID token,
+  // which the server verifies. There is no client secret anywhere.
+  google: {
+    loading: false,
+    clientId() { return String((BB.settings && BB.settings.googleClientId) || '').trim(); },
+    mount(hostId, zoneId) {
+      const host = document.getElementById(hostId);
+      if (!host) return;
+      const zone = document.getElementById(zoneId) || host.closest('.auth-social') || host;
+      if (!BB.google.clientId() || BB.user) { zone.hidden = true; return; }
+      zone.hidden = false;
+      const boot = () => {
+        try {
+          if (!(window.google && google.accounts && google.accounts.id)) { zone.hidden = true; return; }
+          google.accounts.id.initialize({
+            client_id: BB.google.clientId(),
+            ux_mode: 'popup',
+            auto_select: false,
+            cancel_on_tap_outside: true,
+            context: 'signin',
+            callback: BB.google.onCredential
+          });
+          const w = Math.max(240, Math.min(400, (zone.clientWidth || 340) - 2));
+          google.accounts.id.renderButton(host, {
+            type: 'standard', theme: 'outline', size: 'large', text: 'continue_with',
+            shape: 'rectangular', logo_alignment: 'left', width: w
+          });
+        } catch (e) { zone.hidden = true; }
+      };
+      if (window.google && window.google.accounts && window.google.accounts.id) return boot();
+      if (BB.google.loading) return;
+      BB.google.loading = true;
+      const sc = document.createElement('script');
+      sc.src = 'https://accounts.google.com/gsi/client';
+      sc.async = true; sc.defer = true;
+      sc.onload = () => { BB.google.loading = false; boot(); };
+      sc.onerror = () => { BB.google.loading = false; zone.hidden = true; };
+      document.head.appendChild(sc);
+    },
+    async onCredential(resp) {
+      const credential = resp && resp.credential;
+      if (!credential) return;
+      const r = await BB.api('/api/auth/google', { method: 'POST', body: { credential, remember: true } });
+      if (r.totpRequired) {
+        // the account also uses an authenticator app: let the page finish the
+        // second step (login.html shows its own 2FA panel)
+        document.dispatchEvent(new CustomEvent('bb:google-2fa', { detail: r }));
+        return;
+      }
+      if (!r.ok) {
+        BB.toast(r.error || 'Google sign-in could not be completed. Please try again.', 'error');
+        return;
+      }
+      BB.toast('Signed in with Google. Welcome back!', 'success');
+      const next = new URLSearchParams(location.search).get('next') || '/dashboard';
+      setTimeout(() => { location.href = next; }, 300);
+    }
+  },
+
+
   async api(path, opts = {}) {
     const res = await fetch(path, Object.assign({
       headers: { 'Content-Type': 'application/json' },

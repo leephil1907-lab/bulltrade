@@ -527,6 +527,36 @@ select.input option { background: #fff; color: var(--ink); }
 .auth-box h1 { font-size: 31px; margin-bottom: 8px; }
 .auth-box .sub { color: var(--ink-soft); margin-bottom: 28px; font-size: 15px; }
 .auth-alt { text-align: center; margin-top: 22px; font-size: 14px; color: var(--ink-soft); }
+
+/* Google's official button sits above the email form, split by a quiet rule.
+   Everything here only styles OUR container — the button itself is rendered
+   and branded by Google, exactly as their guidelines require. */
+.auth-social { margin-bottom: 22px; }
+.auth-social[hidden] { display: none !important; }
+.google-slot { display: flex; justify-content: center; min-height: 44px; }
+.google-slot > div { max-width: 100%; }
+.auth-divider { display: flex; align-items: center; gap: 12px; margin-top: 16px; color: var(--ink-dim); font-family: var(--font-head); font-size: 12px; letter-spacing: .6px; text-transform: uppercase; }
+.auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.auth-google-note { margin-top: 10px; text-align: center; font-size: 11.5px; line-height: 1.6; color: var(--ink-dim); }
+.auth-google-note a { color: var(--gold-deep); text-decoration: underline; }
+
+/* ============ Buy with card or bank (funding page) ============ */
+.buy-card { border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 12px; padding: 20px 20px 18px; background: var(--bg-soft); margin-bottom: 22px; }
+.buy-card .buy-head { margin-bottom: 14px; }
+.buy-card .buy-head p { margin: 4px 0 0; }
+.buy-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.buy-mode { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; cursor: pointer; background: var(--card); transition: border-color .15s ease, background .15s ease; }
+.buy-mode:hover { border-color: var(--gold); }
+.buy-mode.on { border-color: var(--gold); background: var(--gold-dim); }
+.buy-mode input { margin-top: 3px; accent-color: var(--green-deep); }
+.buy-mode b { display: block; font-family: var(--font-head); font-size: 13.5px; line-height: 1.35; }
+.buy-mode small { display: block; color: var(--ink-soft); font-size: 11.5px; line-height: 1.45; margin-top: 2px; }
+.buy-foot { margin-top: 10px; font-size: 11.5px; line-height: 1.65; color: var(--ink-dim); }
+.buy-foot strong { color: var(--ink-soft); font-weight: 600; }
+@media (max-width: 560px) {
+  .buy-modes { grid-template-columns: 1fr; }
+  .buy-card { padding: 16px 14px 14px; }
+}
 .pw-wrap { position: relative; }
 .pw-wrap .input { padding-right: 46px; }
 .pw-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--ink-dim); cursor: pointer; padding: 8px; font-size: 14px; }
