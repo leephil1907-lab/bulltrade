@@ -2706,7 +2706,8 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith('/downloads/')) {
       const safe = path.normalize(pathname).replace(/^(\.\.[/\\])+/, '');
       const fp = path.join(PUBLIC_DIR, safe);
-      if (!fp.startsWith(path.join(PUBLIC_DIR, 'downloads'))) return fail(res, 403, 'Forbidden');
+      const dlRoot = path.join(PUBLIC_DIR, 'downloads');
+      if (fp !== dlRoot && !fp.startsWith(dlRoot + path.sep)) return fail(res, 403, 'Forbidden');
       if (fs.existsSync(fp) && fs.statSync(fp).isFile()) {
         const buf = fs.readFileSync(fp);
         const name = path.basename(fp);
@@ -2725,7 +2726,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith('/assets/')) {
       const safe = path.normalize(pathname).replace(/^(\.\.[/\\])+/, '');
       const fp = path.join(PUBLIC_DIR, safe);
-      if (!fp.startsWith(PUBLIC_DIR)) return fail(res, 403, 'Forbidden');
+      if (fp !== PUBLIC_DIR && !fp.startsWith(PUBLIC_DIR + path.sep)) return fail(res, 403, 'Forbidden');
       if (fs.existsSync(fp) && fs.statSync(fp).isFile()) return serveFile(req, res, fp);
       return fail(res, 404, 'Not found');
     }

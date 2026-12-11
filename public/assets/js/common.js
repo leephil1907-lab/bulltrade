@@ -1538,7 +1538,7 @@ const Chat = {
     const div = document.createElement('div');
     div.className = 'chat-msg from-' + (m.from === 'user' ? 'user' : m.from);
     div.dataset.mid = m.id;
-    const who = m.from === 'admin' ? (m.adminName || 'Support') : m.from === 'bot' ? 'Bullhorn Assistant' : 'You';
+    const who = m.from === 'admin' ? BB.esc(m.adminName || 'Support') : m.from === 'bot' ? 'Bullhorn Assistant' : 'You';
     div.innerHTML = `${BB.esc(m.text)}<span class="msg-meta">${who} · ${new Date(m.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</span>`;
     box.appendChild(div);
   },

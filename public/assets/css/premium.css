@@ -1129,7 +1129,7 @@ html:not(.js) #site-footer .footer-grid > * { opacity: 1; transform: none; }
 .term-nav a {
   flex: 0 0 auto; display: flex; align-items: center; gap: 7px; padding: 11px 18px;
   font-family: 'Michroma', 'Michroma Fallback', sans-serif; font-size: 13px; letter-spacing: .6px; font-weight: 700;
-  color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -2px;
+  color: var(--ink-soft); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -2px;
   white-space: nowrap; transition: color .18s ease, border-color .18s ease;
 }
 .term-nav a i { color: var(--gold); }
@@ -1149,7 +1149,7 @@ html:not(.js) #site-footer .footer-grid > * { opacity: 1; transform: none; }
   color: var(--line); cursor: pointer; transition: all .18s ease;
 }
 #headStar:hover { border-color: var(--gold); color: var(--gold-deep); }
-#headStar.active { background: var(--gold-pale); border-color: var(--gold-deep); color: var(--gold-deep); }
+#headStar.active { background: var(--gold-dim); border-color: var(--gold-deep); color: var(--gold-deep); }
 
 /* market-list category tag chip (e.g. "U.S. Stocks", "200x") */
 .tag-chip {
