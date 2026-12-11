@@ -521,10 +521,10 @@ if (!ADMIN_PW) { console.error('Set ADMIN_PASSWORD=<admin password> to run the e
   ok('announcement feed public (3 items cycling)', r.data.announcements.length === 3 && r.data.announcements[0] === 'Welcome to Blockchain Bullhorn!', r.data.announcements);
   const tradeHtml = await (await fetch(BASE + '/trade')).text();
   ok('swap button present on trading session', tradeHtml.includes('swapBtn'));
-  ok('TradingView embed uses live s3 host', tradeHtml.includes('s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js') && !tradeHtml.includes('src=\'https://s.tradingview.com'));
+  ok('trade: single chart (built-in canvas), no third-party chart embed', tradeHtml.includes('id="chartCv"') && !tradeHtml.includes('tvWidget') && !tradeHtml.includes('tradingview.com'));
   const mktHtml = await (await fetch(BASE + '/markets')).text();
-  ok('markets: TradingView chart + coin view present', mktHtml.includes('id="tvWidget"') && mktHtml.includes('coinView') && !mktHtml.includes('bubblesCv'), 'markets');
-  ok('markets: pulse strip + TradingView chips', mktHtml.includes('pulseStrip') && mktHtml.includes('id="tvChips"') && mktHtml.includes('data-tv="BTC"'), 'mkt-pulse');
+  ok('markets: built-in chart + coin view present', mktHtml.includes('id="mktCv"') && mktHtml.includes('coinView') && !mktHtml.includes('bubblesCv') && !mktHtml.includes('tvWidget'), 'markets');
+  ok('markets: pulse strip + chart symbol chips', mktHtml.includes('pulseStrip') && mktHtml.includes('id="tvChips"') && mktHtml.includes('data-tv="BTC"'), 'mkt-pulse');
   ok('markets: candle chart lib included', mktHtml.includes('/assets/js/chart.js'));
   const cjs = await (await fetch(BASE + '/assets/js/common.js?v=21')).text();
   ok('announcement ticker engine served', cjs.includes('renderAnnouncement') && cjs.includes('fx-roll'));

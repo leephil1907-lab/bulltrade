@@ -454,7 +454,7 @@
 
     function renderHomeTable() {
       const tb = $('#homeMarketRows'); if (!tb) return;
-      const rows = homeAssets.filter(a => a.category === homeCat && a.price != null).slice(0, 7);
+      const rows = homeAssets.filter(a => a.category === homeCat && a.price != null).slice(0, 10);
       tb.innerHTML = rows.map(a => `
         <tr data-asset="${a.id}">
           <td><div class="asset-cell">${BB.assetIcon(a)}<div><b>${BB.esc(a.name)}</b><span>${BB.esc(a.symbol)}${a.tag ? ' · ' + a.tag : ''}</span></div></div></td>

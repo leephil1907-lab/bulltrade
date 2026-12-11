@@ -753,6 +753,7 @@ function renderHeader() {
       <a class="nav-drop-item${here === href ? ' active' : ''}" href="${href}" role="menuitem">
         <span class="ndi-icon"><i class="fas ${icon}"></i></span>
         <span class="ndi-text"><b>${BB.t('nav.' + key)}</b><small>${desc}</small></span>
+        <i class="fas fa-chevron-right ndi-arrow" aria-hidden="true"></i>
       </a>`).join('');
 
   // mobile panel: every link, grouped with headings
@@ -875,7 +876,7 @@ function renderHeaderActions() {
         <div class="user-menu" id="userMenu">
           <div class="um-head"><b>${BB.esc(BB.user.name || BB.user.email)}</b>
             <small>${BB.esc(BB.user.email)}</small>
-            <div class="mt-1"><span class="kyc-pill ${kyc}">${kyc === 'approved' ? '<i class="fas fa-circle-check"></i> Verified' : kyc === 'pending' ? '<i class="fas fa-hourglass-half"></i> KYC Review' : kyc === 'rejected' ? '<i class="fas fa-circle-xmark"></i> KYC Rejected' : 'KYC Required'}</span></div>
+            <div class="mt-1"><span class="kyc-pill ${kyc}">${kyc === 'approved' ? '<i class="fas fa-circle-check"></i> Verified' : kyc === 'pending' ? '<i class="fas fa-hourglass-half"></i> KYC Review' : kyc === 'rejected' ? '<i class="fas fa-times-circle"></i> KYC Rejected' : 'KYC Required'}</span></div>
           </div>
           <div class="um-sec" id="umSecurity">
             <div class="um-sec-head"><i class="fas fa-shield-halved"></i> Account &amp; security</div>
@@ -1042,7 +1043,7 @@ function renderFooter() {
           <button type="button" id="footLogout" class="fa-login"><i class="fas fa-arrow-right-from-bracket"></i> ${BB.t('hdr.logout')}</button>
         </div>` : onAuthPage ? '' : `
         <div class="footer-auth">
-          <a href="/login" class="fa-login"><i class="fas fa-arrow-right-to-bracket"></i> ${BB.t('ftr.login')}</a>
+          <a href="/login" class="fa-login"><i class="fas fa-sign-in-alt"></i> ${BB.t('ftr.login')}</a>
           <a href="/signup" class="fa-signup"><i class="fas fa-bolt"></i> ${BB.t('ftr.signup')}</a>
         </div>`;
   el.innerHTML = `
@@ -1108,7 +1109,7 @@ function renderFooter() {
     </div>
     <div class="footer-bottom">
       <span>© ${new Date().getFullYear()} Blockchain Bullhorn — A Power of Publish Company</span>
-      <span>Grab the Bull by the HORNS </span>
+      <span>Grab the Bull by the HORNS</span>
     </div>
   </div>`;
 }

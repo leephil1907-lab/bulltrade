@@ -7,13 +7,13 @@
 <meta content="website" property="og:type"/>
 <meta content="Blockchain Bullhorn" property="og:site_name"/>
 <meta content="Live Markets — Crypto, Stocks, RWA &amp; Indices — The Blockchain Bullhorn" property="og:title"/>
-<meta content="Live market prices for 160+ assets: 60+ cryptocurrencies, 70 stocks, real-world assets (gold, silver, oil, wheat, coffee), tokenized gold and global indices — with the official TradingView chart. Real branding, real-time data." property="og:description"/>
+<meta content="Live market prices for 160+ assets: 60+ cryptocurrencies, 70 stocks, real-world assets (gold, silver, oil, wheat, coffee), tokenized gold and global indices — with live interactive charts. Real branding, real-time data." property="og:description"/>
 <meta content="__SITE_URL__/assets/img/brand/og-image.jpg" property="og:image"/>
 <meta content="__SITE_URL__/markets" property="og:url"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="__SITE_URL__/assets/img/brand/og-image.jpg" name="twitter:image"/>
 <title>Live Markets — Crypto, Stocks, RWA &amp; Indices — The Blockchain Bullhorn</title>
-<meta content="Live market prices for 160+ assets: 60+ cryptocurrencies, 70 stocks, real-world assets (gold, silver, oil, wheat, coffee), tokenized gold and global indices — with the official TradingView chart. Real branding, real-time data." name="description"/>
+<meta content="Live market prices for 160+ assets: 60+ cryptocurrencies, 70 stocks, real-world assets (gold, silver, oil, wheat, coffee), tokenized gold and global indices — with live interactive charts. Real branding, real-time data." name="description"/>
 <link href="/assets/img/favicon-32.png" rel="icon" sizes="32x32" type="image/png"/>
 <link href="/manifest.webmanifest" rel="manifest"/>
 <link href="/assets/css/fonts.css?v=2" rel="stylesheet"/>
@@ -23,7 +23,7 @@
   <meta name="robots" content="index, follow, max-image-preview:large"/>
   <link rel="canonical" href="__SITE_URL__/markets"/>
   <meta content="Live Markets — Crypto, Stocks, RWA &amp; Indices — The Blockchain Bullhorn" name="twitter:title"/>
-  <meta content="Live market prices for 160+ assets: 60+ cryptocurrencies, 70 stocks, real-world assets (gold, silver, oil, wheat, coffee), tokenized gold and global indices — with the official TradingView chart. Real branding, real-time data." name="twitter:description"/>
+  <meta content="Live market prices for 160+ assets: 60+ cryptocurrencies, 70 stocks, real-world assets (gold, silver, oil, wheat, coffee), tokenized gold and global indices — with live interactive charts. Real branding, real-time data." name="twitter:description"/>
   <meta content="@Blockchainbhorn" name="twitter:site"/>
   <meta content="en_US" property="og:locale"/>
   <meta content="1200" property="og:image:width"/>
@@ -37,7 +37,7 @@
 <div class="container">
 <div class="crumbs"><a data-i18n="mkt.s1" href="/">Home</a> · Markets</div>
 <h1 data-i18n="idx.s9">The Market Session</h1>
-<p data-i18n-html="mkt.h2">Live prices across <b style="color:var(--gold)">160+ assets</b> — crypto, stocks, real-world assets and global indices — streaming from CoinGecko &amp; Yahoo Finance. Tap any asset for its live coin view, or follow it on the official TradingView chart below.</p>
+<p data-i18n-html="mkt.h2">Live prices across <b style="color:var(--gold)">160+ assets</b> — crypto, stocks, real-world assets and global indices — streaming from CoinGecko &amp; Yahoo Finance. Tap any asset for its live coin view, or follow it on the live chart below.</p>
 </div>
 </section>
 <section class="section-tight reveal">
@@ -96,12 +96,12 @@
 </div>
 </div>
 </div>
-<!-- official TradingView chart -->
+<!-- live price chart (the site's own candle chart) -->
 <div class="card mb-2" style="padding:0;overflow:hidden">
 <div class="flex-between" style="padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:8px">
 <div style="display:flex;align-items:center;gap:10px">
-<img alt="TradingView" src="/assets/img/icons/partner-tradingview.png" style="width:22px;height:22px;border-radius:5px"/>
-<b class="font-head" data-i18n-html="mkt.h23" style="font-size:14px">Official TradingView Chart — <span id="tvSymLabel" style="color:var(--gold)"></span></b>
+<i class="fas fa-chart-line" style="color:var(--gold);font-size:16px"></i>
+<b class="font-head" style="font-size:14px">Live Price Chart — <span id="tvSymLabel" style="color:var(--gold)"></span></b>
 </div>
 <div class="bub-chips" id="tvChips" style="padding:0">
 <button class="bub-chip active" data-tv="BTC" type="button">BTC</button>
@@ -115,10 +115,15 @@
 <button class="bub-chip" data-tv="NVDA" type="button">NVDA</button>
 <button class="bub-chip" data-tv="TSLA" type="button">TSLA</button>
 </div>
+<div class="bub-chips" id="mktTfBar" style="padding:0">
+<button class="bub-chip" data-mtf="1D" type="button">1D</button>
+<button class="bub-chip active" data-mtf="1W" type="button">1W</button>
+<button class="bub-chip" data-mtf="1M" type="button">1M</button>
+<button class="bub-chip" data-mtf="3M" type="button">3M</button>
+<button class="bub-chip" data-mtf="1Y" type="button">1Y</button>
 </div>
-<div id="tvWidget" style="height:420px;position:relative;background:#131722">
-<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa4b2;font-family:var(--font-head);font-size:13px;text-align:center;padding:20px;z-index:2" id="tvFallback">Connecting to TradingView…</div>
 </div>
+<div style="height:420px;position:relative"><canvas id="mktCv"></canvas></div>
 </div>
 <!-- table view -->
 <div class="table-wrap" id="tableWrap">
@@ -285,7 +290,7 @@
       // ---------- coin view (detail modal) ----------
       function coinView(id) {
         const a = assets.find(x => x.id === id); if (!a) return;
-        loadTV(tvSymOf(a), a.symbol);
+        loadMktChart(a.id, `${BB.esc(a.symbol)} · ${BB.esc(a.name)}`);
         const starred = (BB._watch || []).includes(a.id);
         const range = a.high24h && a.low24h ? Math.max(2, Math.min(100, (a.price - a.low24h) / ((a.high24h - a.low24h) || 1) * 100)) : null;
         const bd = BB.modal(`${BB.assetIcon(a, 34)}<span style="vertical-align:middle;margin-left:6px">${BB.esc(a.name)} <span class="muted" style="font-size:14px">${BB.esc(a.symbol)}</span></span>`, `
@@ -331,90 +336,36 @@
         });
       }
 
-      // ---------- official TradingView chart ----------
-      const TV_MAP = {
-        BTC: 'BINANCE:BTCUSDT', ETH: 'BINANCE:ETHUSDT', BNB: 'BINANCE:BNBUSDT', SOL: 'BINANCE:SOLUSDT',
-        XRP: 'BINANCE:XRPUSDT', ADA: 'BINANCE:ADAUSDT', DOGE: 'BINANCE:DOGEUSDT', AVAX: 'BINANCE:AVAXUSDT',
-        DOT: 'BINANCE:DOTUSDT', LINK: 'BINANCE:LINKUSDT', LTC: 'BINANCE:LTCUSDT', TRX: 'BINANCE:TRXUSDT',
-        UNI: 'BINANCE:UNIUSDT', SHIB: 'BINANCE:SHIBUSDT', PEPE: 'BINANCE:PEPEUSDT', WIF: 'BINANCE:WIFUSDT',
-        TON: 'BINANCE:TONUSDT', ICP: 'BINANCE:ICPUSDT', HBAR: 'BINANCE:HBARUSDT', XLM: 'BINANCE:XLMUSDT',
-        ETC: 'BINANCE:ETCUSDT', FIL: 'BINANCE:FILUSDT', ATOM: 'BINANCE:ATOMUSDT', AAVE: 'BINANCE:AAVEUSDT',
-        LDO: 'BINANCE:LDOUSDT', INJ: 'BINANCE:INJUSDT', SEI: 'BINANCE:SEIUSDT', TIA: 'BINANCE:TIAUSDT',
-        STX: 'BINANCE:STXUSDT', WLD: 'BINANCE:WLDUSDT', RENDER: 'BINANCE:RENDERUSDT', RUNE: 'BINANCE:RUNEUSDT',
-        PAXG: 'BINANCE:PAXGUSDT', XAUT: 'TVC:GOLD', LEO: 'BITFINEX:LEOUSD', HYPE: 'BYBIT:HYPEUSDT',
-        AAPL: 'NASDAQ:AAPL', MSFT: 'NASDAQ:MSFT', GOOGL: 'NASDAQ:GOOGL', AMZN: 'NASDAQ:AMZN', NVDA: 'NASDAQ:NVDA',
-        TSLA: 'NASDAQ:TSLA', META: 'NASDAQ:META', NFLX: 'NASDAQ:NFLX', AMD: 'NASDAQ:AMD', INTC: 'NASDAQ:INTC',
-        ADBE: 'NASDAQ:ADBE', AVGO: 'NASDAQ:AVGO', TXN: 'NASDAQ:TXN', QCOM: 'NASDAQ:QCOM', MU: 'NASDAQ:MU',
-        AMAT: 'NASDAQ:AMAT', LRCX: 'NASDAQ:LRCX', PYPL: 'NASDAQ:PYPL', ABNB: 'NASDAQ:ABNB', SBUX: 'NASDAQ:SBUX',
-        CSCO: 'NASDAQ:CSCO', CMCSA: 'NASDAQ:CMCSA', TMUS: 'NASDAQ:TMUS', PLTR: 'NASDAQ:PLTR', COIN: 'NASDAQ:COIN',
-        HOOD: 'NASDAQ:HOOD', COST: 'NASDAQ:COST',
-        ORCL: 'NYSE:ORCL', CRM: 'NYSE:CRM', JPM: 'NYSE:JPM', V: 'NYSE:V', MA: 'NYSE:MA', KO: 'NYSE:KO',
-        PEP: 'NYSE:PEP', DIS: 'NYSE:DIS', NKE: 'NYSE:NKE', BA: 'NYSE:BA', XOM: 'NYSE:XOM', CVX: 'NYSE:CVX',
-        JNJ: 'NYSE:JNJ', PG: 'NYSE:PG', WMT: 'NYSE:WMT', UBER: 'NYSE:UBER', MCD: 'NYSE:MCD', TGT: 'NYSE:TGT',
-        HD: 'NYSE:HD', LOW: 'NYSE:LOW', F: 'NYSE:F', GM: 'NYSE:GM', T: 'NYSE:T', VZ: 'NYSE:VZ', PFE: 'NYSE:PFE',
-        MRK: 'NYSE:MRK', LLY: 'NYSE:LLY', UNH: 'NYSE:UNH', TMO: 'NYSE:TMO', ABBV: 'NYSE:ABBV', BAC: 'NYSE:BAC',
-        GS: 'NYSE:GS', MS: 'NYSE:MS', BLK: 'NYSE:BLK', CAT: 'NYSE:CAT', DE: 'NYSE:DE', GE: 'NYSE:GE',
-        HON: 'NASDAQ:HON', LMT: 'NYSE:LMT', RTX: 'NYSE:RTX', IBM: 'NYSE:IBM', DELL: 'NYSE:DELL', BABA: 'NYSE:BABA',
-        XAU: 'TVC:GOLD', XAG: 'TVC:SILVER', XPT: 'TVC:PLATINUM', XPD: 'TVC:PALLADIUM', HG: 'COMEX:HG1!',
-        WTI: 'TVC:USOIL', BRENT: 'TVC:UKOIL', NG: 'NYMEX:NG1!',
-        WHEAT: 'CBOT:ZW1!', CORN: 'CBOT:ZC1!', SOY: 'CBOT:ZS1!', COFFEE: 'ICEUS:KC1!',
-        SPX: 'SP:SPX', NDX: 'NASDAQ:NDX', DJI: 'DJ:DJI', RUT: 'TVC:RUT',
-        FTSE: 'TVC:UKX', DAX: 'XETR:DAX', CAC: 'EURONEXT:PX1', NIKKEI: 'TVC:NI225', HSI: 'TVC:HSI',
-        NIFTY: 'NSE:NIFTY', ASX: 'ASX:XJO', VIX: 'TVC:VIX'
-      };
-      function tvSymOf(a) {
-        if (TV_MAP[a.symbol]) return TV_MAP[a.symbol];
-        if (a.category === 'crypto') return 'BINANCE:' + a.symbol + 'USDT';
-        if (a.category === 'stocks') return 'NASDAQ:' + a.symbol;
-        if (a.category === 'forex') return 'FX:' + a.symbol.replace('/', '');
-        if (a.category === 'indices') return 'TVC:' + a.symbol;
-        return 'BINANCE:BTCUSDT';
+
+      // ---------- live price chart (the site's own candle chart) ----------
+      // One chart on the page: the same engine as the trading terminal —
+      // brand-styled, offline-capable, no third-party embed.
+      const mktChart = new CandleChart($('#mktCv'));
+      let mktRange = '1W', mktChartAsset = 'cg-bitcoin';
+      const CHIP_FALLBACK = { BTC: 'cg-bitcoin', ETH: 'cg-ethereum', SOL: 'cg-solana', XRP: 'cg-ripple', DOGE: 'cg-dogecoin', XAU: 'yh-XAU', SPX: 'yh-SPX', AAPL: 'yh-AAPL', NVDA: 'yh-NVDA', TSLA: 'yh-TSLA' };
+      function chipAssetId(sym) {
+        const a = assets.find(x => x.symbol === sym);
+        return (a && a.id) || CHIP_FALLBACK[sym] || 'cg-bitcoin';
       }
-      let tvTimer = null;
-      function loadTV(sym, label) {
-        $('#tvSymLabel').textContent = (label || sym);
-        const box = $('#tvWidget');
-        if (!box || !windowTvOk()) return;
-        box.innerHTML = '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa4b2;font-family:var(--font-head);font-size:13px;text-align:center;padding:20px;z-index:2" id="tvFallback">Connecting to TradingView…</div>';
-        const cfg = JSON.stringify({
-          "autosize": true, "symbol": sym, "interval": "240", "timezone": "Etc/UTC",
-          "theme": "dark", "style": "1", "locale": "en", "backgroundColor": "rgba(19,23,34,1)",
-          "gridColor": "rgba(211,168,119,0.06)", "hide_side_toolbar": false,
-          "allow_symbol_change": false, "save_image": false,
-          "studies": ["STD;EMA"],
-          "support_host": "https://www.tradingview.com"
-        });
-        const script = document.createElement('script');
-        script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
-        script.async = true;
-        script.innerHTML = cfg;
-        const holder = document.createElement('div');
-        holder.className = 'tradingview-widget-container';
-        holder.style.height = '100%';
-        const inner = document.createElement('div');
-        inner.className = 'tradingview-widget-container__widget';
-        inner.style.height = '100%';
-        holder.appendChild(inner);
-        holder.appendChild(script);
-        box.appendChild(holder);
-        clearTimeout(tvTimer);
-        tvTimer = setTimeout(() => {
-          if (!holder.querySelector('iframe')) {
-            const f = $('#tvFallback');
-            if (f) f.innerHTML = 'TradingView could not load (offline or blocked).<br><small style="color:#6f5f4e">The live table above always works.</small>';
-          } else { const f = $('#tvFallback'); if (f) f.remove(); }
-        }, 6000);
-      }
-      function windowTvOk() { return !!document.getElementById('tvWidget'); }
-      function chipSym(sym) {
-        return TV_MAP[sym] || (sym + 'USD');
+      async function loadMktChart(assetId, label, range) {
+        if (assetId) mktChartAsset = assetId;
+        if (range) mktRange = range;
+        const lbl = $('#tvSymLabel');
+        if (lbl && label) lbl.textContent = label;
+        const r = await BB.api(`/api/markets/candles?asset=${encodeURIComponent(mktChartAsset)}&range=${mktRange}`, { silent: true });
+        if (r && r.candles && r.candles.length >= 2) mktChart.setData(r.candles);
       }
       $$('#tvChips .bub-chip').forEach(b => b.addEventListener('click', () => {
         $$('#tvChips .bub-chip').forEach(x => x.classList.remove('active'));
         b.classList.add('active');
-        loadTV(chipSym(b.dataset.tv), b.dataset.tv === 'XAU' ? 'GOLD' : b.textContent.trim());
+        loadMktChart(chipAssetId(b.dataset.tv), b.dataset.tv === 'XAU' ? 'GOLD' : b.textContent.trim());
       }));
-      loadTV(TV_MAP.BTC, 'BTCUSD');
+      $$('#mktTfBar .bub-chip').forEach(b => b.addEventListener('click', () => {
+        $$('#mktTfBar .bub-chip').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        loadMktChart(null, null, b.dataset.mtf);
+      }));
+      loadMktChart('cg-bitcoin', 'BTC · Bitcoin');
 
       async function refresh() {
         if (BB.user && BB._watch === undefined) {

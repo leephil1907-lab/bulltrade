@@ -102,7 +102,7 @@
  "markets.html": {
   "mkt.s1": "Home",
   "idx.s9": "The Market Session",
-  "mkt.h2": "Live prices across <b style=\"color:var(--gold)\">160+ assets</b> — crypto, stocks, real-world assets and global indices — streaming from CoinGecko &amp; Yahoo Finance. Tap any asset for its live coin view, or follow it on the official TradingView chart below.",
+  "mkt.h2": "Live prices across <b style=\"color:var(--gold)\">160+ assets</b> — crypto, stocks, real-world assets and global indices — streaming from CoinGecko &amp; Yahoo Finance. Tap any asset for its live coin view, or follow it on the live chart below.",
   "mkt.s3": "Top Gainers",
   "mkt.s4": "Top Losers",
   "mkt.s5": "All",

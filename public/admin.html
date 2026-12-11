@@ -491,7 +491,7 @@ ${r.topLosers.map(a => `<div class="mv-row"><span>${a.symbol}</span><b class="do
 
         <div class="adm-cols" style="margin-top:18px">
           <div class="admin-card">
-            <h3><i class="fas fa-heart-pulse" style="color:var(--gold)"></i> Platform Health <span class="muted" id="healthAt"></span></h3>
+            <h3><i class="fas fa-heartbeat" style="color:var(--gold)"></i> Platform Health <span class="muted" id="healthAt"></span></h3>
             <div id="healthBox"><span class="skeleton" style="width:100%;height:70px"></span></div>
           </div>
         </div>`;
@@ -519,7 +519,7 @@ if (target) switchView(target);
         const j = await r.json();
         h = r.ok && j.ok ? j.health : null;
       } catch (e) { h = null; }
-      if (!h || !h.ok) return box.innerHTML = admEmpty('fa-heart-pulse', 'Health probe unavailable', 'The server did not answer /api/admin/health.');
+      if (!h || !h.ok) return box.innerHTML = admEmpty('fa-heartbeat', 'Health probe unavailable', 'The server did not answer /api/admin/health.');
       const up = h.uptime || 0;
       const diskOk = /^\/var\/data\/?$/.test(String((h.persistence || {}).dataDir || ''));
       const bytes = (h.persistence || {}).dbBytes || 0;
@@ -845,7 +845,7 @@ if (target) switchView(target);
               ${statusFilters.map(([k, label, n]) => `<button type="button" class="kyc-chip${KYC_STATUS === k ? ' active' : ''}" data-kstatus="${k}">${label} <b>${n}</b></button>`).join('')}
             </div>
             <div class="kyc-tool-right">
-              <button type="button" class="btn btn-outline btn-sm" id="kycExpandAll"><i class="fas fa-angles-down"></i> Expand all</button>
+              <button type="button" class="btn btn-outline btn-sm" id="kycExpandAll"><i class="fas fa-angle-double-down"></i> Expand all</button>
             </div>
           </div>
         </div>
@@ -874,7 +874,7 @@ if (target) switchView(target);
     function kycStatusBadge(status) {
       const map = { pending: ['badge-gold', 'fa-hourglass-half', 'Pending'],
         approved: ['badge-green', 'fa-circle-check', 'Verified'],
-        rejected: ['badge-red', 'fa-circle-xmark', 'Rejected'],
+        rejected: ['badge-red', 'fa-times-circle', 'Rejected'],
         not_submitted: ['badge-gray', 'fa-minus', 'Not submitted'] };
       const [cls, icon, label] = map[status] || map.not_submitted;
       return `<span class="pill badge ${cls}"><i class="fas ${icon}"></i> ${label}</span>`;
@@ -905,7 +905,7 @@ if (target) switchView(target);
             <td>${kycStatusBadge(k.status)}</td>
             <td style="white-space:nowrap">
               ${k.status === 'pending'
-                ? `<button class="btn btn-green btn-sm" data-kycreview="${k.userId}"><i class="fas fa-file-shield"></i> Review</button>`
+                ? `<button class="btn btn-green btn-sm" data-kycreview="${k.userId}"><i class="fas fa-shield-halved"></i> Review</button>`
                 : `<button class="btn btn-outline btn-sm" data-kycreview="${k.userId}">Open</button>`}
             </td></tr>`).join('')}
           </tbody></table></div>
@@ -1385,7 +1385,7 @@ if (target) switchView(target);
           <div id="tgStatusLine" class="small" style="margin:6px 0 10px;padding:9px 12px;border-radius:9px;background:#faf8f4;border:1px solid #ece3d6">Checking connection…</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn btn-primary btn-sm" id="tgSaveBtn"><i class="fas fa-plug"></i> Save &amp; connect</button>
-            <button class="btn btn-outline btn-sm" id="tgRemoveBtn"><i class="fas fa-link-slash"></i> Disconnect bot</button>
+            <button class="btn btn-outline btn-sm" id="tgRemoveBtn"><i class="fas fa-unlink"></i> Disconnect bot</button>
           </div>
           <div id="tgAdminBox" style="margin-top:14px"></div>
         </div>
@@ -1470,7 +1470,7 @@ if (target) switchView(target);
             (st.adminUsername ? ' · @' + BB.esc(st.adminUsername) : '') + ' · chat ' + BB.esc(st.adminChatId) + '</p>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
             '<button class="btn btn-primary btn-sm" id="tgTestBtn"><i class="fas fa-paper-plane"></i> Send test alert</button>' +
-            '<button class="btn btn-outline btn-sm" id="tgUnlinkBtn"><i class="fas fa-link-slash"></i> Disconnect my Telegram</button></div>';
+            '<button class="btn btn-outline btn-sm" id="tgUnlinkBtn"><i class="fas fa-unlink"></i> Disconnect my Telegram</button></div>';
           R('tgTestBtn').addEventListener('click', async () => {
             const b = R('tgTestBtn'); b.disabled = true;
             const r2 = await api('/api/admin/telegram/test', { method: 'POST', body: {} });

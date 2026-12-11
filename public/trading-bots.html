@@ -124,7 +124,7 @@
         // instead of offering a live path the server would refuse.
         const liveReady = !!ctx && ctx.liveEquity >= b.minBalance;
         let btn = '';
-        if (st.key === 'active') btn = `<span class="badge badge-green" style="margin-bottom:8px"><i class="fas fa-screwdriver-wrench"></i> MANAGING YOUR ALLOCATION</span><br><button class="btn btn-danger btn-sm mt-1" data-stopbot="${b.id}"><i class="fas fa-stop"></i> Stop Bot</button>`;
+        if (st.key === 'active') btn = `<span class="badge badge-green" style="margin-bottom:8px"><i class="fas fa-tools"></i> MANAGING YOUR ALLOCATION</span><br><button class="btn btn-danger btn-sm mt-1" data-stopbot="${b.id}"><i class="fas fa-stop"></i> Stop Bot</button>`;
         else if (st.key === 'activate') btn = `<button class="btn btn-gold btn-sm mt-1" data-activate="${b.id}" data-mode="${liveReady ? 'live' : 'demo'}"><i class="fas fa-bolt"></i> Activate Bot</button><div class="muted small mt-1"><i class="fas fa-key"></i> Key issued — ${liveReady ? 'ready to trade live' : 'live needs $' + b.minBalance.toLocaleString() + ' · demo is unlocked'}</div>`;
         else if (st.key === 'pending') btn = `<button class="btn btn-outline btn-sm mt-1" disabled><i class="fas fa-hourglass-half"></i> Key Under Review…</button>`;
         else if (st.key === 'locked') btn = `<button class="btn btn-outline btn-sm mt-1" disabled><i class="fas fa-lock"></i> Requires $${b.minBalance.toLocaleString()} live portfolio</button><div class="muted small mt-1">Your live portfolio: <b>$${(ctx ? ctx.liveEquity : 0).toLocaleString()}</b> · demo practice unlocks with a connection key</div>`;

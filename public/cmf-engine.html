@@ -195,8 +195,8 @@
 </table></div>
 <div class="cmx-actions" style="margin-top:14px">
 <button class="btn btn-outline btn-sm" id="cmxAdd" type="button"><i class="fas fa-plus"></i> Add Trade</button>
-<button class="btn btn-ghost btn-sm" id="cmxExample" type="button"><i class="fas fa-wand-magic-sparkles"></i> Load Example Ladder</button>
-<button class="btn btn-ghost btn-sm" id="cmxReset" type="button"><i class="fas fa-rotate-left"></i> Reset</button>
+<button class="btn btn-ghost btn-sm" id="cmxExample" type="button"><i class="fas fa-magic"></i> Load Example Ladder</button>
+<button class="btn btn-ghost btn-sm" id="cmxReset" type="button"><i class="fas fa-undo"></i> Reset</button>
 <span class="muted small" style="align-self:center" id="cmxCount">—</span>
 </div>
 </div>
@@ -231,7 +231,7 @@
 <button class="btn btn-gold" id="cmxSend" type="button"><i class="fas fa-chart-line"></i> Send Plan to Terminal</button>
 </div>
 <details class="cmx-formulas">
-<summary><i class="fas fa-square-root-variable"></i> See the exact formulas the engine uses</summary>
+<summary><i class="fas fa-square-root-alt"></i> See the exact formulas the engine uses</summary>
 <div class="mt-2" style="font-size:13.5px;line-height:1.75;color:var(--ink-soft)">
 <p><b style="color:var(--ink)">Risk amount</b> — <code>risk$ = balance × risk%</code>, where <code>balance</code> is your capital at that point in the sequence (compounding: each trade's profit or loss becomes the next trade's base).</p>
 <p><b style="color:var(--ink)">Position size</b> — <code>size = risk$ ÷ |entry − stop loss|</code>. The stop distance is what you lose if stopped out, so sizing this way risks exactly <code>risk$</code>.</p>
