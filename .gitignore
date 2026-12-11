@@ -13,3 +13,8 @@ SESSION.md
 # Logs
 *.log
 npm-debug.log*
+
+# Ebook build cache (static font instances cut from the site's woff2 files)
+tools/ebooks/.fonts/
+tools/ebooks/__pycache__/
+public/downloads/*.pass1
