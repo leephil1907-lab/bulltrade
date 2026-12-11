@@ -27,7 +27,8 @@ from tools.ebooks.fonts import register as register_fonts
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT_DIR = os.path.join(ROOT, "public", "downloads")
-LOGO = os.path.join(ROOT, "public", "assets", "img", "brand", "logo-full.png")
+# the exact asset the site header renders (common.js -> .brand img)
+LOGO = os.path.join(ROOT, "public", "assets", "img", "brand", "logo.png")
 
 
 # ------------------------------------------------------------------ furniture --
@@ -37,24 +38,28 @@ def _page_bg(c, g):
 
 
 def draw_cover(c, g, book):
-    """Deep-brown field, gold frame, cream seal, title stack, faint candle motif."""
+    """
+    The site's own lock-up, on the brand's dark field: logo.png in a cream seal,
+    the "Blockchain Bullhorn" wordmark with Bullhorn in brand green, the tagline,
+    then the title. Gold double frame, faint rising candles as texture.
+    """
     c.saveState()
     c.linearGradient(0, g.height, 0, 0,
                      (B.BROWN_800, B.BROWN_600, B.BROWN_800), (0, 0.55, 1), extend=True)
 
     # faint rising candles behind the title — texture, not decoration
     c.saveState()
-    c.setFillColor(B.Color(211 / 255, 168 / 255, 119 / 255, alpha=0.10))
-    base_y = g.height * 0.18
+    ghost = B.Color(211 / 255, 168 / 255, 119 / 255, alpha=0.10)
+    base_y = g.height * 0.16
     heights = [26, 44, 34, 62, 52, 78, 68, 96, 86, 112]
     step = g.width / (len(heights) + 3)
     for i, hh in enumerate(heights):
         x = step * (i + 2)
+        c.setFillColor(ghost)
         c.rect(x - 5, base_y, 10, hh, stroke=0, fill=1)
+        c.setStrokeColor(ghost)
         c.setLineWidth(1.1)
-        c.setStrokeColor(B.Color(211 / 255, 168 / 255, 119 / 255, alpha=0.10))
         c.line(x, base_y - 9, x, base_y + hh + 12)
-        c.setFillColor(B.Color(211 / 255, 168 / 255, 119 / 255, alpha=0.10))
     c.restoreState()
 
     # gold frame
@@ -67,9 +72,11 @@ def draw_cover(c, g, book):
     c.rect(inset + 4, inset + 4, g.width - 2 * inset - 8, g.height - 2 * inset - 8,
            stroke=1, fill=0)
 
-    # cream seal with the horn mark
-    seal_r = 26 * mm
-    cx, cy = g.width / 2, g.height - 92 * mm
+    cx = g.width / 2
+    seal_r = 27 * mm
+    cy = g.height - 88 * mm
+
+    # cream seal holding the site logo
     c.setFillColor(B.BG)
     c.circle(cx, cy, seal_r, stroke=0, fill=1)
     c.setStrokeColor(B.GOLD)
@@ -77,33 +84,46 @@ def draw_cover(c, g, book):
     c.circle(cx, cy, seal_r, stroke=1, fill=0)
     c.circle(cx, cy, seal_r + 3.2, stroke=1, fill=0)
     if os.path.exists(LOGO):
-        size = seal_r * 1.52
+        size = seal_r * 1.62
         c.drawImage(LOGO, cx - size / 2, cy - size / 2, size, size,
                     mask="auto", preserveAspectRatio=True)
 
-    # title stack
-    c.setFillColor(B.GOLD_LIGHT)
-    c.setFont(B.FONT_SEMI, 8.2)
-    c.drawCentredString(cx, cy - seal_r - 30, "BLOCKCHAIN BULLHORN", charSpace=3.4)
+    # ---- the site's wordmark: "Blockchain" in cream, "Bullhorn" in brand green ----
+    mark_y = cy - seal_r - 30
+    c.setFont(B.FONT_BOLD, 20)
+    left = "Blockchain "
+    right = "Bullhorn"
+    wl = c.stringWidth(left, B.FONT_BOLD, 20)
+    wr = c.stringWidth(right, B.FONT_BOLD, 20)
+    x0 = cx - (wl + wr) / 2
+    c.setFillColor(B.BG)
+    c.drawString(x0, mark_y, left)
+    c.setFillColor(B.GREEN)          # --green, legible on the dark field
+    c.drawString(x0 + wl, mark_y, right)
 
+    # tagline, exactly as the header sets it
+    c.setFillColor(B.Color(211 / 255, 168 / 255, 119 / 255, alpha=0.85))
+    c.setFont(B.FONT_MED, 7.2)
+    c.drawCentredString(cx, mark_y - 15, "GRAB THE BULL BY THE HORNS", charSpace=1.9)
+
+    # ---- title stack ----
     c.setFillColor(B.BG)
     c.setFont(B.FONT_BOLD, 33)
-    c.drawCentredString(cx, cy - seal_r - 68, "The Crypto")
+    c.drawCentredString(cx, mark_y - 62, "The Crypto")
     c.setFillColor(B.GOLD)
     c.setFont(B.FONT_BOLD, 54)
-    c.drawCentredString(cx, cy - seal_r - 122, "Cheat Guide")
+    c.drawCentredString(cx, mark_y - 116, "Cheat Guide")
     c.setFillColor(B.GOLD_LIGHT)
     c.setFont(B.FONT_SERIF_IT, 14)
-    c.drawCentredString(cx, cy - seal_r - 146, "Solo edition  ·  2026")
+    c.drawCentredString(cx, mark_y - 140, "Solo edition  ·  2026")
 
-    # rule
     c.setStrokeColor(B.GOLD)
     c.setLineWidth(1.4)
-    c.line(cx - 26, cy - seal_r - 166, cx + 26, cy - seal_r - 166)
+    c.line(cx - 26, mark_y - 160, cx + 26, mark_y - 160)
 
     c.setFillColor(B.BG)
     c.setFont(B.FONT_SERIF_IT, 12.4)
-    c.drawCentredString(cx, cy - seal_r - 188,
+    c.drawCentredString(cx, mark_y - 182,
                         "The reference you keep open while the chart is open.")
 
     # footer line

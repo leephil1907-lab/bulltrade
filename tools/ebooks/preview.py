@@ -45,6 +45,10 @@ def main():
         canvas.save(os.path.join(OUT, name))
         print("  %s  %dx%d" % (name, canvas.size[0], canvas.size[1]))
 
+    # single-page cover at review resolution
+    pdf[0].render(scale=2.9).to_pil().convert("RGB").save(os.path.join(OUT, "cover.png"))
+    print("  cover.png  %dx%d" % Image.open(os.path.join(OUT, "cover.png")).size)
+
     sheet([0, 2, 3, 4], 780, "hero.png", 2)
     sheet(range(len(pages)), 520, "overview.png", 2)
 
