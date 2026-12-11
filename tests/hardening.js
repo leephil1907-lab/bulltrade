@@ -126,8 +126,15 @@ const xff = ip => ({ 'X-Forwarded-For': ip });
     ok('GET / sends an ETag', !!homeEtag && /^W\/"/.test(homeEtag), homeEtag);
     ok('GET / sends Last-Modified', !!home1.headers.get('last-modified'));
     ok('HTML revalidates (Cache-Control: no-cache)', (home1.headers.get('cache-control') || '') === 'no-cache', home1.headers.get('cache-control'));
-    ok('Content-Length matches the body actually sent', Number(home1.headers.get('content-length')) === home1.bytes,
-      { header: home1.headers.get('content-length'), actual: home1.bytes });
+    // fetch() transparently decompresses, so with Content-Encoding: gzip the
+    // declared length is the compressed size (must be smaller), otherwise it is
+    // the exact body size.
+    const homeCe = home1.headers.get('content-encoding') || '';
+    const clOk = homeCe === 'gzip'
+      ? Number(home1.headers.get('content-length')) > 0 && Number(home1.headers.get('content-length')) < home1.bytes
+      : Number(home1.headers.get('content-length')) === home1.bytes;
+    ok('Content-Length matches the body actually sent', clOk,
+      { header: home1.headers.get('content-length'), actual: home1.bytes, ce: homeCe });
     ok('__SITE_URL__ substituted from env', !home1.text.includes('__SITE_URL__') && home1.text.includes('https://hardening.example'));
     ok('premium.css injected into HTML', /premium\.css\?v=/.test(home1.text));
 
