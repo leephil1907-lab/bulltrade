@@ -1168,7 +1168,19 @@ async function loadTicker() {
     // so screen readers only announce each coin once.
     el.innerHTML = `<div class="tick-group">${items}</div><div class="tick-group" aria-hidden="true">${items}</div>`;
     $$('.tick-item', el).forEach(t => t.addEventListener('click', () => location.href = '/trade?asset=' + t.dataset.asset));
+    // price-update flash: the changed numbers briefly glow, like a live tape
+    el.classList.remove('tick-flash');
+    void el.offsetWidth;
+    el.classList.add('tick-flash');
   };
+  // live marker rides at the left edge of the bar (outside the moving track)
+  const bar = el.closest('.ticker-bar');
+  if (bar && !bar.querySelector('.tick-live')) {
+    const live = document.createElement('span');
+    live.className = 'tick-live';
+    live.innerHTML = '<i></i>LIVE';
+    bar.insertBefore(live, bar.firstChild);
+  }
   if (!tickerAssets.length) {
     const r = await BB.api('/api/markets');
     if (r.assets) {
@@ -1649,6 +1661,28 @@ const PWA = {
 };
 
 // ---------- boot ----------
+// ---------- instant-feeling navigation ----------
+// Warm internal pages on hover/touch so the next click lands on a cached
+// document. Capped at 40 pages so a stray sweep can't fill the browser cache.
+const __prefetched = new Set();
+function prefetchPage(href) {
+  try {
+    const u = new URL(href, location.href);
+    if (u.origin !== location.origin) return;
+    if (!/\.html?$|^\/[a-z-]*$/.test(u.pathname) || u.pathname.startsWith('/api')) return;
+    if (__prefetched.has(u.pathname) || __prefetched.size > 40) return;
+    __prefetched.add(u.pathname);
+    const l = document.createElement('link');
+    l.rel = 'prefetch'; l.href = u.pathname;
+    document.head.appendChild(l);
+  } catch (e) { /* malformed href — ignore */ }
+}
+['mouseover', 'touchstart'].forEach(ev =>
+  document.addEventListener(ev, e => {
+    const a = e.target && e.target.closest && e.target.closest('a[href]');
+    if (a) prefetchPage(a.getAttribute('href'));
+  }, { passive: true }));
+
 // ---------- activity popups: keep the floor feeling busy ----------
 // Small social-proof toasts (joins, purchases, market moves, session times) at
 // randomised, believable intervals — the first after ~20-45s, then 45-150s
@@ -1721,8 +1755,38 @@ const ActivityPops = (() => {
   };
 })();
 
+// Logged-in visitors should never see sign-up / log-in buttons. The header and
+// footer already render per session; this covers hero/section CTAs and guards
+// against stale pages restored from the back-forward cache.
+function syncAuthVisibility() {
+  if (!document.body) return;
+  document.body.classList.toggle('bb-user', !!BB.user);
+  if (!BB.user) return;
+  $$('a.btn[href="/signup"], a.btn[href="/login"], .hero-cta a[href="/signup"], .hero-cta a[href="/login"]').forEach(a => {
+    if (a.hasAttribute('data-no-swap')) return;
+    a.href = '/dashboard';
+    a.innerHTML = '<i class="fas fa-gauge-high"></i> <span data-i18n="hdr.dashboard">Go to Dashboard</span>';
+    BB.applyLang();
+  });
+}
+window.addEventListener('pageshow', e => {
+  if (e.persisted) { renderHeader(); renderFooter(); syncAuthVisibility(); }
+});
+
 async function bootCommon() {
   if (window.PAGE_I18N) { for (const l of Object.keys(PAGE_I18N)) { I18N[l] = I18N[l] || {}; Object.assign(I18N[l], PAGE_I18N[l]); } }
+  // First visit: follow the browser language when we actually support it — a
+  // saved pick (the language menu) always wins; currency stays independent.
+  if (!localStorage.getItem('bbLang')) {
+    const cand = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
+    const two = cand.slice(0, 2);
+    if (two && two !== 'en' && LANGS.some(x => x.c === two)) {
+      BB.lang = two;
+      document.documentElement.lang = two;
+      localStorage.setItem('bbLang', two);
+    }
+  }
+  if (!I18N[BB.lang]) BB.lang = 'en';
   // translate the page synchronously at DOMContentLoaded — before first paint (no EN flash)
   // and before per-page boot handlers bind to nodes inside data-i18n-html blocks
   BB.applyLang();
@@ -1760,6 +1824,7 @@ async function bootCommon() {
   renderAnnouncement();
   BB.applyLang();
   BB.applyUsd();
+  syncAuthVisibility();
   initReveal();
   initFooterMotion();
   initCounters();

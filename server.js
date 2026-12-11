@@ -6,6 +6,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 const { URL } = require('url');
 
 const U = require('./lib/utils');
@@ -184,31 +185,52 @@ function staticCacheSet(filePath, entry) {
   }
 }
 
+// Text assets compress 3-5× — on a phone network that IS the perceived load
+// time. Compressed bytes are memoized per entry; binaries stay untouched.
+const GZIP_TYPE = /^(text\/|application\/(javascript|json|xml|xhtml|manifest\+json|ld\+json)|image\/svg)/;
+
 function sendAsset(req, res, entry, code) {
   // A 304 must never be returned for an error response — it would tell the
   // client the (missing) resource is unchanged and therefore present.
+  const gzOk = code === 200 && req
+    && /\bgzip\b/.test(req.headers['accept-encoding'] || '')
+    && GZIP_TYPE.test(entry.contentType) && entry.body.length > 1024;
+  // gzip responses get their own validator — appended INSIDE the quotes, as the
+  // RFC requires (a weak ETag is W/"...").
+  const etagOut = gzOk ? entry.etag.replace(/"$/, '-g"') : entry.etag;
   if (code === 200 && req) {
     const inm = req.headers['if-none-match'];
     const ims = req.headers['if-modified-since'];
-    const etagMatched = !!inm && (inm === '*' || inm.split(',').map(s => s.trim()).includes(entry.etag));
+    const tags = inm ? inm.split(',').map(s => s.trim()) : [];
+    const etagMatched = !!inm && (inm === '*' || tags.includes(entry.etag) || tags.includes(entry.etag.replace(/"$/, '-g"')));
     const dateMatched = !inm && !!ims && ims === entry.lastModified;
     if (etagMatched || dateMatched) {
       res.writeHead(304, {
-        'ETag': entry.etag,
+        'ETag': etagOut,
         'Last-Modified': entry.lastModified,
-        'Cache-Control': entry.cacheControl
+        'Cache-Control': entry.cacheControl,
+        'Vary': 'Accept-Encoding'
       });
       return res.end();
     }
   }
-  res.writeHead(code, {
+  let body = entry.body;
+  const headers = {
     'Content-Type': entry.contentType,
     'Cache-Control': code === 200 ? entry.cacheControl : 'no-cache',
-    'Content-Length': entry.body.length,
-    'ETag': entry.etag,
-    'Last-Modified': entry.lastModified
-  });
-  res.end(entry.body);
+    'Content-Length': body.length,
+    'ETag': etagOut,
+    'Last-Modified': entry.lastModified,
+    'Vary': 'Accept-Encoding'
+  };
+  if (gzOk) {
+    if (!entry.gz) entry.gz = zlib.gzipSync(entry.body, { level: 6 });
+    body = entry.gz;
+    headers['Content-Encoding'] = 'gzip';
+    headers['Content-Length'] = body.length;
+  }
+  res.writeHead(code, headers);
+  res.end(body);
 }
 
 function serveFile(req, res, filePath, code = 200) {

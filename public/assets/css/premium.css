@@ -990,3 +990,108 @@ html:not(.js) #site-footer .footer-grid > * { opacity: 1; transform: none; }
   .bb-act { transition: opacity .2s linear; transform: none; }
   .bb-act.show { transform: none; }
 }
+
+/* ---------- 18. pro dashboard: exchange-grade precision ---------- */
+/* Scoped to #dashShell so trade/admin tables keep their own look. */
+#dashShell .card {
+  border-radius: 16px; border: 1px solid rgba(63, 20, 12, .10);
+  box-shadow: 0 12px 34px rgba(63, 20, 12, .07); padding: 22px 24px;
+}
+#dashShell .ov-total {
+  font-size: clamp(32px, 4.2vw, 44px); font-variant-numeric: tabular-nums;
+  letter-spacing: -.035em; line-height: 1.05;
+}
+#dashShell .ov-kicker { letter-spacing: 1.4px; font-weight: 700; }
+#dashShell .ov-pl { font-size: 14px; font-weight: 700; }
+#dashShell .ov-alloc { height: 12px; border-radius: 999px; overflow: hidden; background: rgba(63,20,12,.07); }
+#dashShell .ov-stats { gap: 14px 18px; }
+#dashShell .ov-stat { border-top: 1px solid rgba(63, 20, 12, .10); padding-top: 10px; }
+#dashShell .ov-stat b { font-size: 18px; font-variant-numeric: tabular-nums; letter-spacing: -.015em; }
+
+/* segmented account-mode controls (Demo / Live) */
+#dashShell .tab-bar {
+  display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px;
+  background: rgba(63, 20, 12, .06); border: 1px solid rgba(63, 20, 12, .08);
+}
+#dashShell .tab-btn {
+  border: none; background: transparent; border-radius: 9px; padding: 7px 16px;
+  font-family: var(--font-head); font-weight: 700; font-size: 12.5px;
+  color: var(--ink-soft); transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+}
+#dashShell .tab-btn.active {
+  background: #fffdf8; color: var(--ink); box-shadow: 0 2px 8px rgba(63, 20, 12, .12);
+}
+
+/* precision tables in the JS-filled panels */
+#dashShell table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+#dashShell table th {
+  text-align: left; font-family: var(--font-head); font-size: 10.5px; font-weight: 800;
+  letter-spacing: 1.1px; text-transform: uppercase; color: var(--ink-dim);
+  padding: 8px 10px; border-bottom: 1px solid rgba(63, 20, 12, .12); white-space: nowrap;
+}
+#dashShell table td {
+  padding: 11px 10px; border-bottom: 1px solid rgba(63, 20, 12, .07);
+  font-variant-numeric: tabular-nums;
+}
+#dashShell table tbody tr { transition: background .15s ease; }
+#dashShell table tbody tr:hover { background: rgba(211, 168, 119, .10); }
+#dashShell table td.num, #dashShell table th.num, #dashShell table td.n { text-align: right; }
+
+/* metric tiles: balance cards + referral pulse stats */
+#dashShell .dash-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+#dashShell .bal-card {
+  display: flex; flex-direction: column; gap: 6px;
+  border-radius: 14px; border: 1px solid rgba(63, 20, 12, .10); padding: 18px 20px;
+}
+#dashShell .bal-card .bc-label, #dashShell .bal-card small:first-child {
+  font-family: var(--font-head); font-size: 10.5px; font-weight: 800;
+  letter-spacing: 1.1px; text-transform: uppercase; color: var(--ink-dim);
+}
+#dashShell .bal-card .bc-value, #dashShell .bal-card b { font-size: 21px; letter-spacing: -.02em; }
+
+/* quick-action tiles */
+#dashShell .qa-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
+#dashShell .qa {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 16px 8px; border-radius: 14px; background: var(--card);
+  border: 1px solid rgba(63, 20, 12, .10); font-size: 12px; font-weight: 700;
+  text-align: center; transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+#dashShell .qa i { font-size: 17px; color: var(--green-deep); }
+#dashShell .qa:hover {
+  transform: translateY(-2px); border-color: rgba(27, 169, 75, .4);
+  box-shadow: 0 12px 26px rgba(63, 20, 12, .10);
+}
+
+/* progress meters, lists, profile */
+#dashShell .gs-bar { height: 8px; border-radius: 999px; background: rgba(63, 20, 12, .08); overflow: hidden; }
+#dashShell .gs-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--green), var(--gold)); transition: width .5s ease; }
+#dashShell .pw-meter { border-radius: 999px; overflow: hidden; background: rgba(63, 20, 12, .08); }
+#dashShell .avatar-xl { width: 84px; height: 84px; border-radius: 22px; }
+#dashShell .pulse-stat { border-radius: 13px; border: 1px solid rgba(63, 20, 12, .10); background: rgba(255, 253, 248, .8); }
+#dashShell .addr-box {
+  display: flex; align-items: center; gap: 8px; border-radius: 12px;
+  border: 1px solid rgba(63, 20, 12, .12); background: var(--bg-soft); padding: 10px 12px;
+  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px;
+}
+#dashShell .addr-box button {
+  width: 34px; height: 34px; flex: 0 0 34px; border-radius: 9px; border: 1px solid rgba(63, 20, 12, .14);
+  background: #fffdf8; color: var(--ink); cursor: pointer;
+}
+#dashShell .addr-box button:hover { border-color: var(--green); color: var(--green-deep); }
+
+/* responsive collapse */
+@media (max-width: 1080px) {
+  #dashShell .qa-row { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 860px) {
+  #dashShell .grid.grid-2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  #dashShell .card { padding: 18px 16px; }
+  #dashShell .qa-row { grid-template-columns: repeat(3, 1fr); }
+  #dashShell .dash-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 420px) {
+  #dashShell .dash-grid { grid-template-columns: 1fr; }
+}

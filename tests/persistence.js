@@ -32,7 +32,7 @@ function boot(port) {
     cwd: ROOT,
     env: { ...process.env, PORT: String(port), HOST: '127.0.0.1',
            DATA_DIR: DISK, NODE_ENV: 'production', RATE_LIMIT: 'off',
-           ADMIN_PASSWORD: ADMIN_PW, JWT_SECRET: JWT,
+           ADMIN_EMAIL: 'admin@blockchainbullhorn.com', ADMIN_PASSWORD: ADMIN_PW, JWT_SECRET: JWT,
            BACKUP_REPO: '', BACKUP_TOKEN: '', SMTP_HOST: '',
            NOTIFY_EMAIL: 'owner@example.com', SITE_URL: 'https://persist.example' },
     stdio: ['ignore', 'pipe', 'pipe']
@@ -174,7 +174,7 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✔', n); } else { fai
         cwd: ROOT,
         env: { ...process.env, PORT: '0', HOST: '127.0.0.1', DATA_DIR: dataDir,
                NODE_ENV: 'production', RATE_LIMIT: 'off',
-               ADMIN_PASSWORD: ADMIN_PW, JWT_SECRET: JWT,
+               ADMIN_EMAIL: 'admin@blockchainbullhorn.com', ADMIN_PASSWORD: ADMIN_PW, JWT_SECRET: JWT,
                // Credentials that cannot possibly authenticate. Whatever the
                // failure mode — 401, 404 or no network at all — restore() must
                // classify it as 'failed', never as 'empty'.
@@ -216,7 +216,7 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✔', n); } else { fai
       cwd: ROOT,
       env: { ...process.env, PORT: String(p3), HOST: '127.0.0.1', DATA_DIR: overDir,
              NODE_ENV: 'production', RATE_LIMIT: 'off',
-             ADMIN_PASSWORD: ADMIN_PW, JWT_SECRET: JWT,
+             ADMIN_EMAIL: 'admin@blockchainbullhorn.com', ADMIN_PASSWORD: ADMIN_PW, JWT_SECRET: JWT,
              BACKUP_REPO: 'nonexistent-owner-8f2a1c/nonexistent-repo-4d7e9b',
              BACKUP_TOKEN: 'ghp_definitely_not_a_real_token_0000000000',
              BACKUP_BRANCH: 'main', BACKUP_DIR: 'data',
