@@ -651,6 +651,10 @@
  "or continue with email": "或使用邮箱继续",
  "or create your account with email": "或使用邮箱创建账户",
  "Continuing with Google creates your free account and accepts our <a href=\"/legal?p=terms\">Terms</a> and <a href=\"/legal?p=disclaimer\">Risk Disclosure</a>.": "使用 Google 继续即会创建你的免费账户，并接受我们的<a href=\"/legal?p=terms\">条款</a>和<a href=\"/legal?p=disclaimer\">风险披露</a>。",
- "Buy crypto anywhere, then deposit it here": "在任何平台购买加密货币，然后充值到这里",
- "Bullhorn doesn't take card or bank payments. Buy coins with any exchange, wallet or provider you already use, then send them to the address below — and withdraw to your own wallet whenever you like.": "Bullhorn 不接受银行卡或银行转账付款。请在你已有的交易所、钱包或服务商处购买币种，然后发送到下方地址——需要时可随时提现到你自己的钱包。"
+ "Deposit instructions": "充值说明",
+ "Follow these three points so your transfer can be matched and credited without delay.": "请按以下三点操作，以便你的转账能够被顺利匹配并及时入账。",
+ "Copy the deposit address exactly as shown in step 2 — it is unique to the coin and network you select.": "请完全按第 2 步显示的地址复制充值地址 —— 该地址仅对应你所选的币种和网络。",
+ "Send that same coin, on the network named beside it, from your own wallet or exchange.": "从你自己的钱包或交易所，通过旁边标注的网络发送同一种币。",
+ "Enter the precise amount you send in the Amount field — an exact match lets our team verify and credit your balance quickly.": "在“金额”栏填写你实际发送的精确金额 —— 金额一致可让我们的团队快速核实并入账。",
+ "Where the coin, network and amount agree with what you entered, verification is quick and accurate.": "当币种、网络和金额与你填写的内容一致时，核实既快速又准确。"
 }

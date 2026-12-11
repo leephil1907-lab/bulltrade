@@ -651,6 +651,10 @@
  "or continue with email": "ou continuez avec votre e-mail",
  "or create your account with email": "ou créez votre compte avec votre e-mail",
  "Continuing with Google creates your free account and accepts our <a href=\"/legal?p=terms\">Terms</a> and <a href=\"/legal?p=disclaimer\">Risk Disclosure</a>.": "Continuer avec Google crée votre compte gratuit et accepte nos <a href=\"/legal?p=terms\">Conditions</a> et notre <a href=\"/legal?p=disclaimer\">Avertissement sur les risques</a>.",
- "Buy crypto anywhere, then deposit it here": "Achetez de la crypto où vous voulez, puis déposez-la ici",
- "Bullhorn doesn't take card or bank payments. Buy coins with any exchange, wallet or provider you already use, then send them to the address below — and withdraw to your own wallet whenever you like.": "Bullhorn n'accepte ni carte bancaire ni virement. Achetez des pièces sur n'importe quel exchange, portefeuille ou prestataire que vous utilisez déjà, envoyez-les à l'adresse ci-dessous et retirez vers votre propre portefeuille quand vous le souhaitez."
+ "Deposit instructions": "Instructions de dépôt",
+ "Follow these three points so your transfer can be matched and credited without delay.": "Respectez ces trois points pour que votre virement puisse être identifié et crédité sans délai.",
+ "Copy the deposit address exactly as shown in step 2 — it is unique to the coin and network you select.": "Copiez l'adresse de dépôt exactement telle qu'elle apparaît à l'étape 2 — elle est propre à la pièce et au réseau choisis.",
+ "Send that same coin, on the network named beside it, from your own wallet or exchange.": "Envoyez cette même pièce, sur le réseau indiqué à côté, depuis votre propre portefeuille ou exchange.",
+ "Enter the precise amount you send in the Amount field — an exact match lets our team verify and credit your balance quickly.": "Saisissez dans le champ Montant la somme exacte que vous envoyez — une correspondance exacte permet à notre équipe de vérifier et de créditer votre solde rapidement.",
+ "Where the coin, network and amount agree with what you entered, verification is quick and accurate.": "Lorsque la pièce, le réseau et le montant correspondent à ce que vous avez saisi, la vérification est rapide et précise."
 }

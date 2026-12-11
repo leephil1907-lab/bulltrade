@@ -17,7 +17,7 @@
 <link href="/manifest.webmanifest" rel="manifest"/>
 <link href="/assets/css/fonts.css?v=2" rel="stylesheet"/>
 <link href="/assets/css/fontawesome.css?v=2" rel="stylesheet"/>
-<link href="/assets/css/main.css?v=37" rel="stylesheet"/>
+<link href="/assets/css/main.css?v=38" rel="stylesheet"/>
 <style>
     .fund-layout { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; align-items: start; }
     .method { display: flex; align-items: center; gap: 12px; border: 1.5px solid var(--line); border-radius: 12px; padding: 13px 15px; cursor: pointer; transition: border-color .15s, background .15s, transform .15s, box-shadow .15s; margin-bottom: 10px; background: var(--card); }
@@ -93,12 +93,15 @@
 <div id="paneDeposit">
 <div class="alert alert-error" id="depKycLock" style="display:none"><i class="fas fa-lock"></i><span data-i18n-html="fun.h25"> Deposits require <a href="/kyc">KYC verification</a> — verify once to unlock deposits, withdrawals, live trading and bots.</span></div>
 <div class="alert alert-info" data-i18n-html="fun.h3" style="display:block"><i class="fas fa-circle-info"></i> Deposits are verified manually by our admin team — your live wallet is credited once the transaction is confirmed on-chain. Minimum <b><span data-usd="50">$50</span></b> value.</div>
-<div class="ext-note">
-<i class="fas fa-arrow-right-arrow-left"></i>
-<div>
-<b data-i18n="fund.extTitle">Buy crypto anywhere, then deposit it here</b>
-<p class="muted small" data-i18n="fund.extBody">Bullhorn doesn't take card or bank payments. Buy coins with any exchange, wallet or provider you already use, then send them to the address below — and withdraw to your own wallet whenever you like.</p>
-</div>
+<div class="dep-guide">
+<div class="dg-head"><i class="fas fa-clipboard-check"></i><b data-i18n="fund.depTitle">Deposit instructions</b></div>
+<p class="dg-lead" data-i18n="fund.depLead">Follow these three points so your transfer can be matched and credited without delay.</p>
+<ol class="dg-list">
+<li><span data-i18n="fund.dep1">Copy the deposit address exactly as shown in step 2 — it is unique to the coin and network you select.</span></li>
+<li><span data-i18n="fund.dep2">Send that same coin, on the network named beside it, from your own wallet or exchange.</span></li>
+<li><span data-i18n="fund.dep3">Enter the precise amount you send in the Amount field — an exact match lets our team verify and credit your balance quickly.</span></li>
+</ol>
+<p class="dg-note" data-i18n="fund.depNote">Where the coin, network and amount agree with what you entered, verification is quick and accurate.</p>
 </div>
 <h4 class="font-head mb-1" data-i18n="fun.s4" style="font-size:15px">1 · Choose your deposit coin</h4>
 <div id="methods"><div class="method" style="opacity:1"><span class="skeleton" style="width:34px;height:34px;border-radius:50%"></span><div style="flex:1"><span class="skeleton" style="width:55%;height:13px"></span><span class="skeleton" style="width:40%;height:11px;margin-top:6px"></span></div><span class="skeleton" style="width:20px;height:20px;border-radius:50%"></span></div><div class="method" style="opacity:1"><span class="skeleton" style="width:34px;height:34px;border-radius:50%"></span><div style="flex:1"><span class="skeleton" style="width:55%;height:13px"></span><span class="skeleton" style="width:40%;height:11px;margin-top:6px"></span></div><span class="skeleton" style="width:20px;height:20px;border-radius:50%"></span></div><div class="method" style="opacity:1"><span class="skeleton" style="width:34px;height:34px;border-radius:50%"></span><div style="flex:1"><span class="skeleton" style="width:55%;height:13px"></span><span class="skeleton" style="width:40%;height:11px;margin-top:6px"></span></div><span class="skeleton" style="width:20px;height:20px;border-radius:50%"></span></div></div>
@@ -172,7 +175,7 @@
 </div>
 </section>
 <footer class="site-footer" id="site-footer"></footer>
-<script src="/assets/js/i18n-pages.js?v=26"></script>
+<script src="/assets/js/i18n-pages.js?v=27"></script>
   <script src="/assets/js/countries.js?v=1"></script>
   <script src="/assets/js/common.js?v=43"></script>
 <script src="/assets/js/tour.js?v=6"></script>

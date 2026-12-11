@@ -651,6 +651,10 @@
  "or continue with email": "o continúa con tu correo",
  "or create your account with email": "o crea tu cuenta con tu correo",
  "Continuing with Google creates your free account and accepts our <a href=\"/legal?p=terms\">Terms</a> and <a href=\"/legal?p=disclaimer\">Risk Disclosure</a>.": "Continuar con Google crea tu cuenta gratuita y acepta nuestros <a href=\"/legal?p=terms\">Términos</a> y la <a href=\"/legal?p=disclaimer\">Divulgación de riesgos</a>.",
- "Buy crypto anywhere, then deposit it here": "Compra cripto donde quieras y deposítala aquí",
- "Bullhorn doesn't take card or bank payments. Buy coins with any exchange, wallet or provider you already use, then send them to the address below — and withdraw to your own wallet whenever you like.": "Bullhorn no acepta pagos con tarjeta ni transferencia bancaria. Compra monedas en cualquier exchange, cartera o proveedor que ya uses, envíalas a la dirección de abajo y retira a tu propia cartera cuando quieras."
+ "Deposit instructions": "Instrucciones de depósito",
+ "Follow these three points so your transfer can be matched and credited without delay.": "Sigue estos tres puntos para que tu transferencia se pueda identificar y acreditar sin demoras.",
+ "Copy the deposit address exactly as shown in step 2 — it is unique to the coin and network you select.": "Copia la dirección de depósito tal como aparece en el paso 2 — es exclusiva de la moneda y la red que elijas.",
+ "Send that same coin, on the network named beside it, from your own wallet or exchange.": "Envía esa misma moneda, por la red indicada junto a ella, desde tu propia cartera o exchange.",
+ "Enter the precise amount you send in the Amount field — an exact match lets our team verify and credit your balance quickly.": "Introduce en el campo Importe la cantidad exacta que envías — una coincidencia exacta permite a nuestro equipo verificar y acreditar tu saldo rápidamente.",
+ "Where the coin, network and amount agree with what you entered, verification is quick and accurate.": "Cuando la moneda, la red y el importe coinciden con lo que introdujiste, la verificación es rápida y precisa."
 }

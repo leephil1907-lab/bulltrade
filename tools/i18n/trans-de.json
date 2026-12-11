@@ -651,6 +651,10 @@
  "or continue with email": "oder mit E-Mail fortfahren",
  "or create your account with email": "oder Konto mit E-Mail erstellen",
  "Continuing with Google creates your free account and accepts our <a href=\"/legal?p=terms\">Terms</a> and <a href=\"/legal?p=disclaimer\">Risk Disclosure</a>.": "Mit Google fortzufahren erstellt dein kostenloses Konto und akzeptiert unsere <a href=\"/legal?p=terms\">AGB</a> und die <a href=\"/legal?p=disclaimer\">Risikohinweise</a>.",
- "Buy crypto anywhere, then deposit it here": "Krypto überall kaufen und hier einzahlen",
- "Bullhorn doesn't take card or bank payments. Buy coins with any exchange, wallet or provider you already use, then send them to the address below — and withdraw to your own wallet whenever you like.": "Bullhorn akzeptiert keine Karten- oder Bankzahlungen. Kaufe Coins bei einer Börse, Wallet oder einem Anbieter, den du bereits nutzt, sende sie an die Adresse unten und zahle jederzeit auf deine eigene Wallet aus."
+ "Deposit instructions": "Anleitung für Einzahlungen",
+ "Follow these three points so your transfer can be matched and credited without delay.": "Beachte diese drei Punkte, damit deine Überweisung ohne Verzögerung zugeordnet und gutgeschrieben werden kann.",
+ "Copy the deposit address exactly as shown in step 2 — it is unique to the coin and network you select.": "Kopiere die Einzahlungsadresse genau wie in Schritt 2 angezeigt — sie gilt nur für die gewählte Coin und das gewählte Netzwerk.",
+ "Send that same coin, on the network named beside it, from your own wallet or exchange.": "Sende dieselbe Coin über das daneben genannte Netzwerk von deiner eigenen Wallet oder Börse.",
+ "Enter the precise amount you send in the Amount field — an exact match lets our team verify and credit your balance quickly.": "Trage im Feld Betrag genau den Betrag ein, den du sendest — eine exakte Übereinstimmung ermöglicht unserem Team eine schnelle Prüfung und Gutschrift.",
+ "Where the coin, network and amount agree with what you entered, verification is quick and accurate.": "Wenn Coin, Netzwerk und Betrag mit deinen Angaben übereinstimmen, ist die Prüfung schnell und präzise."
 }

@@ -651,6 +651,10 @@
  "or continue with email": "या ईमेल से जारी रखें",
  "or create your account with email": "या ईमेल से अपना खाता बनाएँ",
  "Continuing with Google creates your free account and accepts our <a href=\"/legal?p=terms\">Terms</a> and <a href=\"/legal?p=disclaimer\">Risk Disclosure</a>.": "Google से जारी रखने पर आपका मुफ़्त खाता बन जाता है और आप हमारी <a href=\"/legal?p=terms\">शर्तें</a> तथा <a href=\"/legal?p=disclaimer\">जोखिम प्रकटीकरण</a> स्वीकार करते हैं।",
- "Buy crypto anywhere, then deposit it here": "कहीं से भी क्रिप्टो खरीदें, फिर यहाँ जमा करें",
- "Bullhorn doesn't take card or bank payments. Buy coins with any exchange, wallet or provider you already use, then send them to the address below — and withdraw to your own wallet whenever you like.": "Bullhorn कार्ड या बैंक भुगतान स्वीकार नहीं करता। जिस एक्सचेंज, वॉलेट या प्रोवाइडर का आप पहले से उपयोग करते हैं, वहाँ से सिक्के खरीदें, उन्हें नीचे दिए पते पर भेजें और जब चाहें अपने वॉलेट में निकाल लें।"
+ "Deposit instructions": "जमा करने के निर्देश",
+ "Follow these three points so your transfer can be matched and credited without delay.": "इन तीन बातों का पालन करें ताकि आपका ट्रांसफर बिना देरी के पहचाना और जमा किया जा सके।",
+ "Copy the deposit address exactly as shown in step 2 — it is unique to the coin and network you select.": "चरण 2 में दिखाया गया जमा पता ठीक वैसा ही कॉपी करें — यह केवल आपके चुने सिक्के और नेटवर्क के लिए है।",
+ "Send that same coin, on the network named beside it, from your own wallet or exchange.": "वही सिक्का, उसके साथ बताए गए नेटवर्क पर, अपने वॉलेट या एक्सचेंज से भेजें।",
+ "Enter the precise amount you send in the Amount field — an exact match lets our team verify and credit your balance quickly.": "जो राशि आप भेज रहे हैं वही सटीक राशि “Amount” फ़ील्ड में दर्ज करें — सही मिलान से हमारी टीम तेज़ी से सत्यापन कर जमा कर सकती है।",
+ "Where the coin, network and amount agree with what you entered, verification is quick and accurate.": "जब सिक्का, नेटवर्क और राशि आपके दर्ज किए विवरण से मेल खाती है, तो सत्यापन तेज़ और सटीक होता है।"
 }
