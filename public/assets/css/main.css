@@ -327,22 +327,10 @@ h1, h2, h3, h4, h5, h6, .font-head { font-family: var(--font-head); line-height:
 .down { color: var(--red); }
 .ticker-bar .up { color: #4ddc82; }
 .ticker-bar .down { color: #ff7b8d; }
-/* live tape marker + update flash */
-.tick-live {
-  display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
-  padding: 3px 10px; margin-right: 12px; border-radius: 999px;
-  background: rgba(27, 169, 75, .22); color: #c9f2d8;
-  font-family: var(--font-head); font-size: 10px; font-weight: 800; letter-spacing: 1.6px;
-}
-.tick-live i {
-  width: 7px; height: 7px; border-radius: 50%; background: #4ddc82;
-  animation: tickPulse 1.6s ease-in-out infinite;
-}
-@keyframes tickPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.8); } }
+/* price-update flash on the tape */
 .tick-flash .price { animation: tickFlash 1.1s ease; }
 @keyframes tickFlash { 0% { color: #ffe9b8; } 100% { color: #fff; } }
 @media (prefers-reduced-motion: reduce) {
-  .tick-live i { animation: none; }
   .tick-flash .price { animation: none; }
 }
 
