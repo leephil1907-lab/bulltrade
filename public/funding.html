@@ -20,19 +20,30 @@
 <link href="/assets/css/main.css?v=33" rel="stylesheet"/>
 <style>
     .fund-layout { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; align-items: start; }
-    .method { display: flex; align-items: center; gap: 12px; border: 1.5px solid var(--line); border-radius: 12px; padding: 13px 15px; cursor: pointer; transition: all .15s; margin-bottom: 10px; }
-    .method:hover { border-color: var(--green); }
-    .method.selected { border-color: var(--green); background: rgba(27,169,75,.08); }
-    .method img { width: 34px; height: 34px; }
+    .method { display: flex; align-items: center; gap: 12px; border: 1.5px solid var(--line); border-radius: 12px; padding: 13px 15px; cursor: pointer; transition: border-color .15s, background .15s, transform .15s, box-shadow .15s; margin-bottom: 10px; background: var(--card); }
+    .method:hover { border-color: var(--green); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(63,20,12,.08); }
+    .method.selected { border-color: var(--green); background: rgba(27,169,75,.08); box-shadow: 0 8px 22px rgba(27,169,75,.14); }
+    .method img { width: 34px; height: 34px; border-radius: 50%; }
     .method b { font-family: var(--font-head); display: block; font-size: 14px; }
     .method small { color: var(--ink-dim); font-size: 11.5px; }
-    .addr-box { display: flex; gap: 8px; align-items: center; background: var(--bg-soft); border: 1px dashed var(--line); border-radius: 10px; padding: 11px 13px; font-family: var(--font-head); font-size: 12.5px; word-break: break-all; }
-    .addr-box button { background: none; border: none; color: var(--green-deep); cursor: pointer; font-size: 14px; }
-    .dep-grid { display: grid; grid-template-columns: 1fr 168px; gap: 18px; align-items: start; }
-    .qr-panel { text-align: center; background: #fff; border-radius: 12px; padding: 12px; }
+    /* selection mark: class-driven so the tick ALWAYS sits on the clicked coin */
+    .m-check {
+      margin-left: auto; flex: 0 0 24px; width: 24px; height: 24px; border-radius: 50%;
+      border: 2px solid var(--line); display: flex; align-items: center; justify-content: center;
+      color: transparent; font-size: 11px; transition: all .15s;
+    }
+    .method.selected .m-check { border-color: var(--green); background: var(--green); color: #fff; }
+    .addr-box { display: flex; gap: 8px; align-items: center; background: var(--bg-soft); border: 1px dashed var(--line); border-radius: 10px; padding: 11px 13px; font-family: var(--font-head); font-size: 12.5px; word-break: break-all; cursor: pointer; }
+    .addr-box button { background: #fff; border: 1px solid var(--line); color: var(--green-deep); cursor: pointer; font-size: 12px; border-radius: 8px; padding: 7px 12px; font-family: var(--font-head); font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+    .addr-box button:hover { border-color: var(--green); background: rgba(27,169,75,.08); }
+    .dep-grid { display: grid; grid-template-columns: 1fr 200px; gap: 18px; align-items: start; }
+    .qr-panel { text-align: center; background: #fff; border-radius: 12px; padding: 14px; border: 1px solid var(--line); }
+    .qr-panel svg { display: block; margin: 0 auto; width: 100%; max-width: 172px; height: auto; image-rendering: pixelated; }
     .qr-panel canvas, .qr-panel img { display: block; margin: 0 auto; image-rendering: pixelated; }
     .qr-panel small { color: #7a5f43; font-family: var(--font-head); font-size: 10px; display: block; margin-top: 6px; word-break: break-all; }
-    @media (max-width: 720px) { .dep-grid { grid-template-columns: 1fr; } .fund-layout { grid-template-columns: 1fr; } }
+    .tx-link { color: var(--green-deep); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+    .tx-link:hover { text-decoration: underline; }
+    @media (max-width: 720px) { .dep-grid { grid-template-columns: 1fr; } .fund-layout { grid-template-columns: 1fr; } .qr-panel svg { max-width: 200px; } }
   </style>
 <script>document.documentElement.classList.add('js')</script>
   <meta name="robots" content="noindex, nofollow"/>
@@ -174,12 +185,14 @@
           qr.addData(text);
           qr.make();
           const n = qr.getModuleCount();
-          const cell = 6, quiet = 2;
+          // Spec-compliant quiet zone (4 modules) + pure black on white: phone
+          // cameras reject codes with tight margins or off-black ink.
+          const cell = 7, quiet = 4;
           const size = (n + quiet * 2) * cell;
-          let svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">`;
-          svg += `<rect width="${size}" height="${size}" fill="#fff"/>`;
+          let svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Deposit address QR code" xmlns="http://www.w3.org/2000/svg">`;
+          svg += `<rect width="${size}" height="${size}" fill="#ffffff"/>`;
           for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-            if (qr.isDark(y, x)) svg += `<rect x="${(x + quiet) * cell}" y="${(y + quiet) * cell}" width="${cell}" height="${cell}" fill="#140a06"/>`;
+            if (qr.isDark(y, x)) svg += `<rect x="${(x + quiet) * cell}" y="${(y + quiet) * cell}" width="${cell}" height="${cell}" fill="#000000"/>`;
           }
           svg += '</svg>';
           box.innerHTML = svg;
@@ -207,7 +220,7 @@
           <div class="method ${m.key === selAsset && configured(m.key) ? 'selected' : ''}" data-m="${m.key}" style="${configured(m.key) ? '' : 'opacity:.55'}">
             <img src="${m.img}" alt="${m.key}"><div><b>${m.name} (${m.key})</b><small>${m.net}</small></div>
             ${configured(m.key)
-              ? `<i class="fas fa-circle-check" style="margin-left:auto;color:${m.key === selAsset ? 'var(--gold)' : 'transparent'}"></i>`
+              ? `<span class="m-check"><i class="fas fa-check"></i></span>`
               : '<span class="badge badge-gray" style="margin-left:auto">Soon</span>'}
           </div>`).join('');
         if (!configured(selAsset)) selAsset = METHODS.map(m => m.key).find(configured) || 'USDT';
@@ -225,7 +238,7 @@
           <div class="method ${m.key === selWdAsset && wConfigured(m.key) ? 'selected' : ''}" data-w="${m.key}" style="${wConfigured(m.key) ? '' : 'opacity:.55'}">
             <img src="${m.img}" alt="${m.key}"><div><b>${m.name} (${m.key})</b><small>withdraw on ${m.net.replace(' (', ' · ').replace(')', '')}</small></div>
             ${wConfigured(m.key)
-              ? `<i class="fas fa-circle-check" style="margin-left:auto;color:${m.key === selWdAsset ? 'var(--gold)' : 'transparent'}"></i>`
+              ? `<span class="m-check"><i class="fas fa-check"></i></span>`
               : '<span class="badge badge-gray" style="margin-left:auto">Soon</span>'}
           </div>`).join('');
         if (!wConfigured(selWdAsset)) selWdAsset = METHODS.map(m => m.key).find(wConfigured) || 'USDT';
@@ -249,12 +262,12 @@
         $('#wdForm').style.opacity = r.kycStatus === 'approved' ? '1' : '.45';
         $('#wdForm').style.pointerEvents = r.kycStatus === 'approved' ? 'auto' : 'none';
 
-        // tx list
+        // tx list — every hash is clickable and opens the right block explorer
         $('#txList').innerHTML = r.transactions.length ? r.transactions.map(t => `
           <div class="mini-quote" style="border-bottom:1px dashed var(--line);padding:11px 2px">
             <i class="fas ${t.type === 'deposit' ? 'fa-arrow-down' : t.type === 'withdraw' ? 'fa-arrow-up' : t.type === 'swap' ? 'fa-exchange-alt' : t.type === 'adjust' ? 'fa-sliders' : 'fa-flask'}" style="color:var(--gold);width:26px;text-align:center"></i>
             <div><div class="mq-name">${t.type.replace('_', ' ').toUpperCase()} · ${t.asset}</div>
-            <div class="mq-sub">${BB.fmtTime(t.createdAt)}${t.adminNote ? ' · ' + BB.esc(t.adminNote) : ''}</div></div>
+            <div class="mq-sub">${BB.fmtTime(t.createdAt)}${t.adminNote ? ' · ' + BB.esc(t.adminNote) : ''}${t.txid ? ` · <a class="tx-link" href="${BB.explorerTx(t.asset, t.txid)}" target="_blank" rel="noopener" title="Check this transaction on the blockchain"><i class="fas fa-arrow-up-right-from-square"></i> TXN ${BB.esc(String(t.txid).slice(0, 12))}…</a>` : ''}</div></div>
             <div class="mq-right"><div class="mq-price">${t.type === 'withdraw' ? '−' : '+'}${BB.fmtUSD(t.amountUsd)}</div>
             <div><span class="badge ${t.status === 'completed' ? 'badge-green' : t.status === 'pending' ? 'badge-gold' : 'badge-red'}">${t.status.toUpperCase()}</span></div></div>
           </div>`).join('') : '<div class="empty-state"><i class="fas fa-receipt"></i>No transactions yet.</div>';
@@ -295,9 +308,26 @@
         }
       }
 
-      $('#copyAddr').addEventListener('click', () => {
-        navigator.clipboard.writeText($('#addrText').textContent).then(() => BB.toast('Address copied to clipboard <i class="fas fa-clipboard-list"></i> ', 'success'));
+      function copyText(t, label) {
+        const done = () => BB.toast((label || 'Address') + ' copied to clipboard', 'success');
+        const fallback = () => {
+          const ta = document.createElement('textarea');
+          ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); done(); }
+          catch (e) { BB.toast('Copy failed — long-press the address to copy', 'error'); }
+          ta.remove();
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(t).then(done).catch(fallback);
+        } else fallback();
+      }
+      $('#copyAddr').addEventListener('click', e => {
+        e.stopPropagation();
+        copyText($('#addrText').textContent, 'Address');
       });
+      // tapping the address row itself copies it too
+      $('#addrText').parentElement.addEventListener('click', () => copyText($('#addrText').textContent, 'Address'));
 
       $$('#fundTabs .tab-btn').forEach(b => b.addEventListener('click', () => {
         $$('#fundTabs .tab-btn').forEach(x => x.classList.remove('active'));

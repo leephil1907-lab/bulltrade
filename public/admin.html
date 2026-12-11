@@ -648,6 +648,18 @@ if (target) switchView(target);
           <div class="card" style="padding:14px"><div class="l muted small font-head">DEMO EQUITY</div><b class="font-head" style="font-size:22px;color:var(--sky)">$${r.demo.equity.toLocaleString()}</b>
             <div class="muted small font-head">free $${r.demo.free.toLocaleString()} · margin $${r.demo.marginUsed.toLocaleString()}${r.demo.manualPnl ? ' · adj ' + (r.demo.manualPnl >= 0 ? '+' : '') + '$' + r.demo.manualPnl.toLocaleString() : ''}</div></div>
         </div>
+        <h4 class="font-head mb-1" style="font-size:15px"><i class="fas fa-money-bill-transfer" style="color:var(--gold)"></i> Deposits &amp; withdrawals${(r.transactions || []).length ? ' (' + r.transactions.length + ')' : ''}</h4>
+        <div class="table-wrap" style="max-height:230px;overflow-y:auto;margin-bottom:14px">
+          ${(r.transactions || []).length ? `<table class="dt"><thead><tr><th>Type</th><th>Asset</th><th>Amount</th><th>Status</th><th>When</th><th>TXID / address</th><th>Proof</th></tr></thead><tbody>
+          ${r.transactions.slice(0, 30).map(t => `<tr>
+            <td>${t.type}</td><td>${BB.esc(t.asset || '—')}</td><td class="num">$${Number(t.amountUsd || 0).toLocaleString()}</td>
+            <td><span class="pill badge ${t.status === 'completed' ? 'badge-green' : t.status === 'pending' ? 'badge-gold' : 'badge-red'}">${t.status}</span></td>
+            <td class="muted small">${BB.timeAgo(t.createdAt)}</td>
+            <td class="muted small" style="max-width:170px;overflow:hidden;text-overflow:ellipsis">${t.txid ? `<a href="${BB.explorerTx(t.asset, t.txid)}" target="_blank" rel="noopener" style="color:var(--green-deep);font-weight:700" title="Check on blockchain explorer">${BB.esc(String(t.txid).slice(0, 12))}… <i class="fas fa-arrow-up-right-from-square" style="font-size:9px"></i></a>` : BB.esc(t.address || '—')}</td>
+            <td>${t.proof ? `<a href="/api/admin/proof?id=${t.id}" target="_blank" class="badge badge-blue"><i class="fas fa-image"></i> view</a>` : '<span class="muted">—</span>'}</td>
+          </tr>`).join('')}</tbody></table>` : '<div class="muted small">No transactions yet.</div>'}
+        </div>
+
         <h4 class="font-head mb-1" style="font-size:15px"><i class="fas fa-sliders" style="color:var(--gold)"></i> Adjust Balance</h4>
         <div class="form-row" style="gap:10px">
           <select class="input" id="adjMode" style="flex:1"><option value="live">Live wallet</option><option value="demo">Demo wallet</option></select>
@@ -1023,7 +1035,9 @@ if (target) switchView(target);
             <td><span class="pill badge ${t.type === 'deposit' ? 'badge-green' : t.type === 'product' ? 'badge-blue' : 'badge-red'}">${t.type}</span></td>
             <td>${t.type === 'product' ? `${BB.esc(t.productName || '')}<br><small class="muted">paid in ${t.asset}</small>` : t.asset}</td><td class="num">$${t.amountUsd.toLocaleString()}</td>
             <td class="muted small">${BB.timeAgo(t.createdAt)}</td>
-            <td class="muted small" style="max-width:200px;overflow:hidden;text-overflow:ellipsis" title="${BB.esc(t.txid || t.address || '')}">${BB.esc(t.txid || t.address || '')}</td>
+            <td class="muted small" style="max-width:220px;overflow:hidden;text-overflow:ellipsis" title="${BB.esc(t.txid || t.address || '')}">${t.txid
+              ? `<a href="${BB.explorerTx(t.asset, t.txid)}" target="_blank" rel="noopener" style="color:var(--green-deep);font-weight:700">${BB.esc(String(t.txid).slice(0, 16))}… <i class="fas fa-arrow-up-right-from-square" style="font-size:9px"></i></a>`
+              : BB.esc(t.address || '')}</td>
             <td>${t.proof ? `<a href="/api/admin/proof?id=${t.id}" target="_blank" title="Open payment proof"><img src="/api/admin/proof?id=${t.id}" style="width:52px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--line)" onerror="this.outerHTML='<span class=\'badge badge-blue\'><i class=\'fas fa-file-pdf\'></i> PDF</span>'"></a>`
               : '<span class="badge badge-gray">none</span>'}</td>
             <td style="white-space:nowrap"><button class="btn btn-green btn-sm" data-txok="${t.id}"><i class="fas fa-check"></i> ${t.type === 'product' ? 'Approve &amp; Unlock' : 'Approve &amp; Credit'}</button>
@@ -1032,10 +1046,10 @@ if (target) switchView(target);
         </div>
         <div class="admin-card"><h3><i class="fas fa-clock-rotate-left"></i> History (${hist.length})</h3>
           <div class="table-wrap"><table class="dt"><thead><tr><th>User</th><th>Type</th><th>Asset</th><th>Amount</th><th>Status</th><th>When</th><th>Note</th></tr></thead><tbody>
-          ${hist.slice(0, 60).map(t => `<tr><td><small>${BB.esc(t.userEmail)}</small></td><td>${t.type}</td><td>${t.type === 'product' ? BB.esc(t.productName || '') : t.asset}</td>
+          ${hist.slice(0, 60).map(t => `<tr><td><b class="font-head">${BB.esc(t.userName || '')}</b><br><small class="muted">${BB.esc(t.userEmail)}</small></td><td>${t.type}</td><td>${t.type === 'product' ? BB.esc(t.productName || '') : t.asset}</td>
             <td class="num">$${t.amountUsd.toLocaleString()}</td>
             <td><span class="pill badge ${t.status === 'completed' ? 'badge-green' : 'badge-red'}">${t.status}</span></td>
-            <td class="muted small">${BB.timeAgo(t.createdAt)}</td><td class="muted small">${BB.esc(t.adminNote || t.note || '')}</td></tr>`).join('')}
+            <td class="muted small">${BB.timeAgo(t.createdAt)}</td><td class="muted small">${BB.esc(t.adminNote || t.note || '')}${t.txid ? ` <a href="${BB.explorerTx(t.asset, t.txid)}" target="_blank" rel="noopener" title="Check on blockchain explorer" style="color:var(--green-deep);font-weight:700"><i class="fas fa-arrow-up-right-from-square"></i> TXN</a>` : ''}</td></tr>`).join('')}
           </tbody></table></div></div>`;
       $$('[data-txok]').forEach(b => b.addEventListener('click', async () => {
         if (!confirm('Approve this transaction?')) return;
