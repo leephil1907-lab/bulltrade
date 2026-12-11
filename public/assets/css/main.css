@@ -540,22 +540,13 @@ select.input option { background: #fff; color: var(--ink); }
 .auth-google-note { margin-top: 10px; text-align: center; font-size: 11.5px; line-height: 1.6; color: var(--ink-dim); }
 .auth-google-note a { color: var(--gold-deep); text-decoration: underline; }
 
-/* ============ Buy with card or bank (funding page) ============ */
-.buy-card { border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 12px; padding: 20px 20px 18px; background: var(--bg-soft); margin-bottom: 22px; }
-.buy-card .buy-head { margin-bottom: 14px; }
-.buy-card .buy-head p { margin: 4px 0 0; }
-.buy-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-.buy-mode { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; cursor: pointer; background: var(--card); transition: border-color .15s ease, background .15s ease; }
-.buy-mode:hover { border-color: var(--gold); }
-.buy-mode.on { border-color: var(--gold); background: var(--gold-dim); }
-.buy-mode input { margin-top: 3px; accent-color: var(--green-deep); }
-.buy-mode b { display: block; font-family: var(--font-head); font-size: 13.5px; line-height: 1.35; }
-.buy-mode small { display: block; color: var(--ink-soft); font-size: 11.5px; line-height: 1.45; margin-top: 2px; }
-.buy-foot { margin-top: 10px; font-size: 11.5px; line-height: 1.65; color: var(--ink-dim); }
-.buy-foot strong { color: var(--ink-soft); font-weight: 600; }
+/*********** Funding — external purchase note *********** */
+.ext-note { display: flex; gap: 13px; align-items: flex-start; border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 12px; padding: 15px 17px; background: var(--bg-soft); margin-bottom: 20px; }
+.ext-note > i { color: var(--gold-deep); font-size: 16px; margin-top: 2px; }
+.ext-note b { display: block; font-family: var(--font-head); font-size: 13.5px; line-height: 1.4; }
+.ext-note p { margin: 3px 0 0; line-height: 1.6; }
 @media (max-width: 560px) {
-  .buy-modes { grid-template-columns: 1fr; }
-  .buy-card { padding: 16px 14px 14px; }
+  .ext-note { padding: 13px 14px; }
 }
 .pw-wrap { position: relative; }
 .pw-wrap .input { padding-right: 46px; }

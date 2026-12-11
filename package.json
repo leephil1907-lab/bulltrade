@@ -16,8 +16,7 @@
     "migrate:pg:dry": "node tools/pg-migrate.js --dry-run",
     "parity:pg": "node tools/pg-parity.js",
     "test:bots": "node tests/bots-smoke.js",
-    "test:google": "node tests/google-auth.js",
-    "test:payments": "node tests/payments.js"
+    "test:google": "node tests/google-auth.js"
   },
   "engines": {
     "node": ">=18"

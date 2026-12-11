@@ -651,20 +651,6 @@
  "or continue with email": "या ईमेल से जारी रखें",
  "or create your account with email": "या ईमेल से अपना खाता बनाएँ",
  "Continuing with Google creates your free account and accepts our <a href=\"/legal?p=terms\">Terms</a> and <a href=\"/legal?p=disclaimer\">Risk Disclosure</a>.": "Google से जारी रखने पर आपका मुफ़्त खाता बन जाता है और आप हमारी <a href=\"/legal?p=terms\">शर्तें</a> तथा <a href=\"/legal?p=disclaimer\">जोखिम प्रकटीकरण</a> स्वीकार करते हैं।",
- "Buy crypto with card or bank": "कार्ड या बैंक ट्रांसफर से क्रिप्टो खरीदें",
- "Pay by card, Apple Pay, Google Pay or bank transfer — from anywhere. Choose whether the coins fund your Bullhorn balance or go straight to your own wallet.": "कार्ड, Apple Pay, Google Pay या बैंक ट्रांसफर से कहीं से भी भुगतान करें। चुनें कि सिक्के आपके Bullhorn बैलेंस में जाएँ या सीधे आपके अपने वॉलेट में।",
- "Fund my Bullhorn balance": "मेरा Bullhorn बैलेंस फंड करें",
- "Tradable here and withdrawable as crypto. Identity verification required.": "यहाँ ट्रेड कर सकते हैं और क्रिप्टो के रूप में निकाल सकते हैं। पहचान सत्यापन आवश्यक है।",
- "Send coins to my own wallet": "सिक्के मेरे अपने वॉलेट में भेजें",
- "You keep the keys — the coins are delivered straight to your address.": "कुंजियाँ आपके पास रहती हैं — सिक्के सीधे आपके पते पर पहुँचाए जाते हैं।",
- "Funding your trading balance needs <a href=\"/kyc\">identity verification</a>. Buying coins for your own wallet does not.": "ट्रेडिंग बैलेंस फंड करने के लिए <a href=\"/kyc\">पहचान सत्यापन</a> आवश्यक है। अपने वॉलेट के लिए सिक्के खरीदने में इसकी ज़रूरत नहीं।",
- "Coin": "सिक्का",
- "You pay (USD)": "आप भुगतान करते हैं (USD)",
- "Destination wallet address": "गंतव्य वॉलेट पता",
- "The coins are sent straight to this address — double-check it, crypto transfers cannot be reversed.": "सिक्के सीधे इस पते पर भेजे जाते हैं — इसे ध्यान से जाँचें, क्रिप्टो ट्रांसफर वापस नहीं हो सकते।",
- "Continue to secure checkout": "सुरक्षित चेकआउट पर जाएँ",
- "Visa, Mastercard, Apple Pay, Google Pay and bank transfer — what is offered depends on your country and the amount.": "Visa, Mastercard, Apple Pay, Google Pay और बैंक ट्रांसफर — क्या उपलब्ध है यह आपके देश और राशि पर निर्भर करता है।",
- "Checkout and identity checks are handled by MoonPay, a licensed payment provider. Card details are entered on their secure page and never reach our servers.": "भुगतान और पहचान जाँच लाइसेंस प्राप्त भुगतान प्रदाता MoonPay द्वारा संभाली जाती है। कार्ड विवरण उनके सुरक्षित पेज पर दर्ज होता है और कभी हमारे सर्वर तक नहीं पहुँचता।",
- "Powered by MoonPay": "MoonPay द्वारा संचालित",
- "Opening secure checkout…": "सुरक्षित चेकआउट खुल रहा है…"
+ "Buy crypto anywhere, then deposit it here": "कहीं से भी क्रिप्टो खरीदें, फिर यहाँ जमा करें",
+ "Bullhorn doesn't take card or bank payments. Buy coins with any exchange, wallet or provider you already use, then send them to the address below — and withdraw to your own wallet whenever you like.": "Bullhorn कार्ड या बैंक भुगतान स्वीकार नहीं करता। जिस एक्सचेंज, वॉलेट या प्रोवाइडर का आप पहले से उपयोग करते हैं, वहाँ से सिक्के खरीदें, उन्हें नीचे दिए पते पर भेजें और जब चाहें अपने वॉलेट में निकाल लें।"
 }

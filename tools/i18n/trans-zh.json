@@ -651,20 +651,6 @@
  "or continue with email": "或使用邮箱继续",
  "or create your account with email": "或使用邮箱创建账户",
  "Continuing with Google creates your free account and accepts our <a href=\"/legal?p=terms\">Terms</a> and <a href=\"/legal?p=disclaimer\">Risk Disclosure</a>.": "使用 Google 继续即会创建你的免费账户，并接受我们的<a href=\"/legal?p=terms\">条款</a>和<a href=\"/legal?p=disclaimer\">风险披露</a>。",
- "Buy crypto with card or bank": "用银行卡或银行转账购买加密货币",
- "Pay by card, Apple Pay, Google Pay or bank transfer — from anywhere. Choose whether the coins fund your Bullhorn balance or go straight to your own wallet.": "可使用银行卡、Apple Pay、Google Pay 或银行转账——随时随地付款。选择让币充值 Bullhorn 余额，或直接发到你自己的钱包。",
- "Fund my Bullhorn balance": "充值我的 Bullhorn 余额",
- "Tradable here and withdrawable as crypto. Identity verification required.": "可在此交易，也可作为加密货币提现。需要身份验证。",
- "Send coins to my own wallet": "把币发到我自己的钱包",
- "You keep the keys — the coins are delivered straight to your address.": "密钥由你保管——币会直接发送到你的地址。",
- "Funding your trading balance needs <a href=\"/kyc\">identity verification</a>. Buying coins for your own wallet does not.": "为交易余额充值需要<a href=\"/kyc\">身份验证</a>。为自己的钱包购买币则不需要。",
- "Coin": "币种",
- "You pay (USD)": "支付金额（USD）",
- "Destination wallet address": "目标钱包地址",
- "The coins are sent straight to this address — double-check it, crypto transfers cannot be reversed.": "币会直接发送到此地址——请仔细核对，加密货币转账无法撤销。",
- "Continue to secure checkout": "前往安全结账",
- "Visa, Mastercard, Apple Pay, Google Pay and bank transfer — what is offered depends on your country and the amount.": "Visa、Mastercard、Apple Pay、Google Pay 和银行转账——可用方式取决于你的国家和金额。",
- "Checkout and identity checks are handled by MoonPay, a licensed payment provider. Card details are entered on their secure page and never reach our servers.": "支付与身份审核由持牌支付服务商 MoonPay 处理。银行卡信息在其安全页面输入，绝不会传到我们的服务器。",
- "Powered by MoonPay": "由 MoonPay 提供支持",
- "Opening secure checkout…": "正在打开安全结账…"
+ "Buy crypto anywhere, then deposit it here": "在任何平台购买加密货币，然后充值到这里",
+ "Bullhorn doesn't take card or bank payments. Buy coins with any exchange, wallet or provider you already use, then send them to the address below — and withdraw to your own wallet whenever you like.": "Bullhorn 不接受银行卡或银行转账付款。请在你已有的交易所、钱包或服务商处购买币种，然后发送到下方地址——需要时可随时提现到你自己的钱包。"
 }
