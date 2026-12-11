@@ -1162,3 +1162,22 @@ html:not(.js) #site-footer .footer-grid > * { opacity: 1; transform: none; }
 @media (max-width: 760px) {
   .term-nav a { padding: 10px 13px; font-size: 11.5px; }
 }
+
+/* ============================================================
+   21. Hero carousel (auto-sliding, no controls)
+   ============================================================ */
+.hero-banner .hero-carousel {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 72vh;
+  overflow: hidden; background: #fbf7ec;
+}
+.hero-banner .hero-carousel .hc-slide {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  transform: translateX(100%); transition: transform .75s cubic-bezier(.4, 0, .2, 1);
+}
+.hero-banner .hero-carousel .hc-slide:first-child { transform: translateX(0); }
+.hero-banner .hero-carousel .hc-slide.hc-contain { object-fit: contain; }
+.hero-banner .hero-carousel .hc-slide.hc-top { object-position: center 22%; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-banner .hero-carousel .hc-slide { transition: none; }
+}
