@@ -17,7 +17,7 @@
 <link href="/manifest.webmanifest" rel="manifest"/>
 <link href="/assets/css/fonts.css?v=2" rel="stylesheet"/>
 <link href="/assets/css/fontawesome.css?v=2" rel="stylesheet"/>
-<link href="/assets/css/main.css?v=38" rel="stylesheet"/>
+<link href="/assets/css/main.css?v=39" rel="stylesheet"/>
 <style>
     .fund-layout { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; align-items: start; }
     .method { display: flex; align-items: center; gap: 12px; border: 1.5px solid var(--line); border-radius: 12px; padding: 13px 15px; cursor: pointer; transition: border-color .15s, background .15s, transform .15s, box-shadow .15s; margin-bottom: 10px; background: var(--card); }
@@ -92,6 +92,7 @@
 <!-- ============ DEPOSIT ============ -->
 <div id="paneDeposit">
 <div class="alert alert-error" id="depKycLock" style="display:none"><i class="fas fa-lock"></i><span data-i18n-html="fun.h25"> Deposits require <a href="/kyc">KYC verification</a> — verify once to unlock deposits, withdrawals, live trading and bots.</span></div>
+<div class="alert alert-error" id="depPaused" style="display:none"><i class="fas fa-circle-pause"></i><span data-i18n="fund.paused">New live deposits are paused right now. Your balance and withdrawals are unaffected — please try again later or contact support.</span></div>
 <div class="alert alert-info" data-i18n-html="fun.h3" style="display:block"><i class="fas fa-circle-info"></i> Deposits are verified manually by our admin team — your live wallet is credited once the transaction is confirmed on-chain. Minimum <b><span data-usd="50">$50</span></b> value.</div>
 <div class="dep-guide">
 <div class="dg-head"><i class="fas fa-clipboard-check"></i><b data-i18n="fund.depTitle">Deposit instructions</b></div>
@@ -175,7 +176,7 @@
 </div>
 </section>
 <footer class="site-footer" id="site-footer"></footer>
-<script src="/assets/js/i18n-pages.js?v=27"></script>
+<script src="/assets/js/i18n-pages.js?v=28"></script>
   <script src="/assets/js/countries.js?v=1"></script>
   <script src="/assets/js/common.js?v=43"></script>
 <script src="/assets/js/tour.js?v=6"></script>
@@ -274,6 +275,12 @@
         // kyc locks (deposits + withdrawals)
         const kycOk = r.kycStatus === 'approved';
         $('#depKycLock').style.display = kycOk ? 'none' : 'block';
+        // admin can pause funding; the API refuses submissions either way, this
+        // just explains it before the member fills in the form
+        const paused = r.depositsEnabled === false;
+        $('#depPaused').style.display = paused ? 'block' : 'none';
+        const db = $('#depBtn');
+        if (db) { db.disabled = paused; db.style.opacity = paused ? '.5' : ''; }
         $$('#paneDeposit > *:not(#depKycLock)').forEach(el => {
           el.style.opacity = kycOk ? '' : '.45';
           el.style.pointerEvents = kycOk ? '' : 'none';

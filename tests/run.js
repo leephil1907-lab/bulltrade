@@ -126,6 +126,11 @@ function runSuite(script, env) {
 
   console.log('### e2e suite ###');
   if (await runSuite('e2e.js', env)) failed++;
+  // Curriculum consistency: no server needed, checks the lesson list the pages
+  // and the server both depend on.
+  console.log('\n### academy suite ###');
+  if (await runSuite('academy.js', {})) failed++;
+
   console.log('\n### link check ###');
   if (await runSuite('links.js', env)) failed++;
 

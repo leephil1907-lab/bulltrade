@@ -18,7 +18,7 @@
 <link href="/manifest.webmanifest" rel="manifest"/>
 <link href="/assets/css/fonts.css?v=2" rel="stylesheet"/>
 <link href="/assets/css/fontawesome.css?v=2" rel="stylesheet"/>
-<link href="/assets/css/main.css?v=38" rel="stylesheet"/>
+<link href="/assets/css/main.css?v=39" rel="stylesheet"/>
 <style>
     .gate-hero { text-align: center; padding: 54px 0 30px; }
     .gate-hero .lock-badge { width: 84px; height: 84px; border-radius: 50%; background: var(--gold-dim); border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 32px; color: var(--gold); margin: 0 auto 20px; }
@@ -108,6 +108,7 @@
 <div class="kpi" data-i18n-html="com.h16"><i class="fas fa-book-open"></i> Progress: <b id="academyProgress">0%</b></div>
 </div>
 <div id="lessons"></div>
+<p class="muted small mt-1" id="acadSyncNote" style="display:flex;gap:7px;align-items:center"></p>
 <!-- live sessions -->
 <div class="card mt-3" style="background:linear-gradient(120deg,rgba(0,71,194,.16),rgba(63,20,12,.4))">
 <div class="flex-between">
@@ -157,7 +158,7 @@
 </section>
 </div>
 <footer class="site-footer" id="site-footer"></footer>
-<script src="/assets/js/i18n-pages.js?v=27"></script>
+<script src="/assets/js/i18n-pages.js?v=28"></script>
   <script src="/assets/js/countries.js?v=1"></script>
   <script src="/assets/js/common.js?v=43"></script>
 <script src="/assets/js/tour.js?v=6"></script>
@@ -380,6 +381,23 @@
     function renderMember() {
       $('#memberView').style.display = 'block';
       const done = new Set(JSON.parse(localStorage.getItem('bb_lessons') || '[]'));
+      // Signed-in members keep progress on their account, so lesson 4 finished on
+      // the phone is still finished on the laptop. Guests keep localStorage only.
+      const signedIn = !!(window.BB && BB.user);
+      if (signedIn && !renderMember._synced) {
+        renderMember._synced = true;
+        fetch('/api/academy', { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+          .then(r => r.json())
+          .then(r => {
+            if (!r || !r.ok || !r.progress) return;
+            let added = false;
+            (r.progress.done || []).forEach(n => { if (!done.has(n)) { done.add(n); added = true; } });
+            if (!added) return;
+            localStorage.setItem('bb_lessons', JSON.stringify([...done]));
+            renderMember();
+          })
+          .catch(() => {});
+      }
       const box = $('#lessons');
       box.innerHTML = LESSONS.map((l, i) => `
         <div class="lesson ${done.has(i) ? 'done' : ''}" data-i="${i}">
@@ -407,8 +425,20 @@
         b.innerHTML = '<i class="fas fa-check-double"></i> Completed';
         b.disabled = true;
         updateProgress();
-        BB.toast('Lesson complete! <i class="fas fa-graduation-cap"></i> ', 'success');
+        BB.toast(signedIn ? 'Lesson complete — saved to your account <i class="fas fa-graduation-cap"></i>' : 'Lesson complete! <i class="fas fa-graduation-cap"></i> ', 'success');
+        if (signedIn) {
+          fetch('/api/academy/lesson', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+            body: JSON.stringify({ index: i, done: true })
+          }).catch(() => {});
+        }
       }));
+      const note = $('#acadSyncNote');
+      if (note) {
+        note.innerHTML = signedIn
+          ? '<i class="fas fa-cloud-arrow-up"></i> Progress saved to your account — pick up on any device.'
+          : '<i class="fas fa-laptop"></i> Progress is stored on this device. <a href="/login">Sign in</a> to keep it across devices.';
+      }
       // open first incomplete
       const first = LESSONS.findIndex((_, i) => !done.has(i));
       if (first >= 0) $(`.lesson[data-i="${first}"]`).classList.add('open');

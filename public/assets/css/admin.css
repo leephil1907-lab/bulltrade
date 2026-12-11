@@ -665,3 +665,17 @@ tr.adm-empty-row td { padding: 0 !important; background: #fff; }
   .health-row { flex-wrap: wrap; }
   .health-row > b { margin-left: 21px; width: 100%; text-align: left; }
 }
+
+/* ---------- narrow phones (≈360-430px, incl. Telegram webview) ---------- */
+/* Long emails, wallet addresses and DNS values must wrap rather than stretch
+   the page — a horizontal scrollbar inside the app shell reads as "broken". */
+.admin-card, .admin-main, .table-wrap td, .checkline span { overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .admin-card { padding: 15px 13px; }
+  .admin-card h3 { font-size: 15px; line-height: 1.35; }
+  .checkline { align-items: flex-start; }
+  .checkline input[type="checkbox"] { margin-top: 3px; flex: 0 0 auto; }
+  .admin-card .field label { font-size: 12px; }
+  .admin-main .table-wrap { -webkit-overflow-scrolling: touch; }
+  .admin-card .btn { white-space: normal; }
+}
