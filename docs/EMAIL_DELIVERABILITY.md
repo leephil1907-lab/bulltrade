@@ -17,9 +17,14 @@ marked **(DNS)** can only be done by whoever controls the sending domain.
 ## What makes inboxes show the mail as "verified" (DNS)
 
 For a `@gmail.com` sender (like `blockchainbullhornfaqs@gmail.com`), Google
-publishes SPF and signs with DKIM automatically — Gmail/Outlook/Yahoo will show
-the mail as authenticated with no "via" tag. What remains is only needed if you
-send **from your own domain** (e.g. `support@blockchainbullhorn.com`):
+publishes SPF **and DMARC** for `gmail.com` and signs every message with DKIM
+automatically — Gmail/Outlook/Yahoo show the mail as authenticated with no
+"via" tag, and there is **no DNS record to publish**, because `gmail.com` is not
+a domain you control. The three rows below are informational in that case; the
+admin checklist says so explicitly and hides the copy-paste block.
+
+Everything below is only needed if you send **from your own domain**
+(e.g. `support@blockchainbullhorn.com`):
 
 1. **SPF** — on the domain, a TXT record:
    `v=spf1 include:_spf.google.com ~all`
@@ -27,7 +32,8 @@ send **from your own domain** (e.g. `support@blockchainbullhorn.com`):
    Workspace → Gmail → Authenticate email), then publish the TXT key Google
    gives you.
 3. **DMARC** — on `_dmarc.<domain>`, a TXT record:
-   `v=DMARC1; p=none; rua=mailto:<your address>`
+   `v=DMARC1; p=none; rua=mailto:<your address>` (`p=none` only because you are
+   still proving alignment; it reports but does not enforce).
    Once SPF+DKIM pass consistently, tighten to `p=quarantine`, then `p=reject`.
 4. **BIMI / blue checkmark (optional)** — Gmail's blue verified badge requires
    DMARC at enforcement **plus** a Verified Mark Certificate (VMC) from a paid

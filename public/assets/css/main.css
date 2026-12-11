@@ -531,6 +531,8 @@ select.input option { background: #fff; color: var(--ink); }
 /* Google's official button sits above the email form, split by a quiet rule.
    Everything here only styles OUR container — the button itself is rendered
    and branded by Google, exactly as their guidelines require. */
+.exec-note { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 12px; padding: 9px 11px; border: 1px solid var(--line); border-left: 2px solid var(--gold); border-radius: 8px; background: var(--bg-soft); font-size: 11.5px; line-height: 1.55; color: var(--ink-soft); }
+.exec-note i { color: var(--gold-deep); margin-top: 2px; font-size: 12px; }
 .auth-social { margin-bottom: 22px; }
 .auth-social[hidden] { display: none !important; }
 .google-slot { display: flex; justify-content: center; min-height: 44px; }
@@ -1463,3 +1465,40 @@ body.bb-tour-open { overscroll-behavior: contain; }
 .qsize button:hover { border-color: var(--green); color: var(--green); background: #fff; }
 .qsize button:active { transform: translateY(1px); }
 .qsize button:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+
+/* ---------- narrow phones (≈360-430px, incl. Telegram webview) ---------- */
+/* Crypto addresses, transaction hashes and long translated words wrap instead
+   of forcing the whole page wider than the device. */
+.addr-box, .tx-link, .dg-list li, .exec-note, .ext-note span { overflow-wrap: anywhere; }
+@media (max-width: 400px) {
+  .dg-list li { padding-left: 27px; font-size: 12.5px; }
+  .dg-list li::before { width: 19px; height: 19px; font-size: 10px; }
+  .dep-guide { padding: 14px 13px 12px; }
+  .addr-box { font-size: 12px; letter-spacing: 0; }
+}
+
+/* ---------- member library (/library) ---------- */
+.lib-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.lib-ring { flex: 0 0 auto; width: 78px; height: 78px; border-radius: 50%; display: grid; place-items: center; align-content: center; border: 2px solid var(--gold); background: var(--bg-soft); line-height: 1.15; text-align: center; }
+.lib-ring b { font-size: 19px; color: var(--ink); }
+.lib-ring small { font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim); }
+.lib-bar { height: 8px; border-radius: 99px; background: var(--bg-soft); border: 1px solid var(--line); overflow: hidden; margin: 14px 0 16px; }
+.lib-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-deep)); transition: width .35s ease; }
+.lib-lessons { display: grid; gap: 8px; }
+.lib-lesson { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; text-decoration: none; color: inherit; }
+.lib-lesson:hover { border-color: var(--gold); background: #fffdf8; }
+.lib-lesson.is-done { background: #f5fbf6; }
+.lib-lesson.is-next { border-color: var(--gold); box-shadow: inset 2px 0 0 var(--gold); }
+.lib-num { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: var(--bg-soft); color: var(--ink-soft); }
+.lib-lesson.is-done .lib-num { background: rgba(27, 169, 75, .13); color: var(--green-deep); }
+.lib-t { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+.lib-t b { font-size: 13.5px; font-weight: 600; }
+.lib-t small { color: var(--ink-dim); font-size: 11px; }
+.lib-lesson .pill { margin-left: auto; flex: 0 0 auto; }
+.lib-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.lib-items { display: grid; gap: 8px; margin-top: 10px; }
+.lib-item { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: inherit; text-decoration: none; }
+.lib-item span { display: flex; flex-direction: column; line-height: 1.35; min-width: 0; }
+.lib-item b { font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+.lib-item small { font-size: 11px; color: var(--ink-dim); }
+@media (max-width: 860px) { .lib-grid { grid-template-columns: 1fr; } .lib-head { align-items: flex-start; } }

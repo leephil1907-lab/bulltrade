@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="website" property="og:type"/>
+<meta content="Blockchain Bullhorn" property="og:site_name"/>
+<meta content="My Library — Courses, Checklist & Progress — The Blockchain Bullhorn" property="og:title"/>
+<meta content="Your member library: Academy progress saved to your account, the free quickstart checklist, and every product you own with its delivery status." property="og:description"/>
+<meta content="__SITE_URL__/assets/img/brand/og-image.jpg" property="og:image"/>
+<meta content="__SITE_URL__/library" property="og:url"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="__SITE_URL__/assets/img/brand/og-image.jpg" name="twitter:image"/>
+<title>My Library — Courses, Checklist & Progress — The Blockchain Bullhorn</title>
+<meta content="Your member library: Academy progress saved to your account, the free quickstart checklist, and every product you own with its delivery status." name="description"/>
+<link href="/assets/img/favicon-32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="/manifest.webmanifest" rel="manifest"/>
+<link href="/assets/css/fonts.css?v=2" rel="stylesheet"/>
+<link href="/assets/css/fontawesome.css?v=2" rel="stylesheet"/>
+<link href="/assets/css/main.css?v=39" rel="stylesheet"/>
+<script>document.documentElement.classList.add('js')</script>
+<meta name="robots" content="noindex, follow"/>
+<link rel="canonical" href="__SITE_URL__/library"/>
+<meta content="My Library" name="twitter:title"/>
+<meta content="Academy progress, the free checklist and every product you own." name="twitter:description"/>
+<meta content="@Blockchainbhorn" name="twitter:site"/>
+<meta content="en_US" property="og:locale"/>
+</head>
+<body>
+<header class="site-header" id="site-header"></header>
+<div class="ticker-bar"><div class="ticker-track" id="tickerTrack"></div></div>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="crumbs"><a href="/">Home</a> · <a href="/dashboard">Dashboard</a> · Library</div>
+    <h1 data-i18n="lib.h1">My <span style="color:var(--green-bright)">Library</span></h1>
+    <p data-i18n="lib.lead">Everything you are learning and everything you own, in one place. Academy progress is saved to your account, so it follows you between your phone and your desk.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+
+    <div class="card" id="libGate" style="display:none;text-align:center;padding:36px 22px">
+      <i class="fas fa-lock" style="font-size:30px;color:var(--gold)"></i>
+      <h2 style="margin:12px 0 6px;font-size:21px" data-i18n="lib.gateT">Sign in to open your library</h2>
+      <p class="muted" data-i18n="lib.gateP">Your lessons, downloads and purchases are tied to your account.</p>
+      <a class="btn btn-green mt-2" href="/login" data-i18n="lib.gateBtn">Sign in</a>
+    </div>
+
+    <div id="libBody" style="display:none">
+
+      <!-- Academy -->
+      <div class="card mb-2">
+        <div class="lib-head">
+          <div>
+            <h2 style="font-size:22px;margin:0"><i class="fas fa-graduation-cap" style="color:var(--gold)"></i> <span data-i18n="lib.academyT">The Trading Academy</span></h2>
+            <p class="muted small" style="margin:6px 0 0" id="libAcadMeta">—</p>
+          </div>
+          <div class="lib-ring"><b id="libPct">0%</b><small data-i18n="lib.complete">complete</small></div>
+        </div>
+        <div class="lib-bar"><span id="libBar" style="width:0%"></span></div>
+        <div id="libLessons" class="lib-lessons"></div>
+        <div class="flex-between mt-2" style="flex-wrap:wrap;gap:10px">
+          <a class="btn btn-outline btn-sm" href="/community#academy" data-i18n="lib.openAcademy">Open the Academy</a>
+          <button class="btn btn-outline btn-sm" id="libReset" data-i18n="lib.reset">Reset progress</button>
+        </div>
+      </div>
+
+      <div class="lib-grid">
+        <!-- free resources -->
+        <div class="card">
+          <h3 style="font-size:17px;margin-top:0"><i class="fas fa-folder-open" style="color:var(--gold)"></i> <span data-i18n="lib.resT">Free resources</span></h3>
+          <p class="muted small" data-i18n="lib.resP">Downloadable material that comes with any account.</p>
+          <div id="libFree" class="lib-items"></div>
+        </div>
+
+        <!-- owned products -->
+        <div class="card">
+          <h3 style="font-size:17px;margin-top:0"><i class="fas fa-box-open" style="color:var(--gold)"></i> <span data-i18n="lib.ownT">Products you own</span></h3>
+          <p class="muted small" data-i18n="lib.ownP">Paid material is unlocked after your payment is verified, and delivered to your account inbox.</p>
+          <div id="libProducts" class="lib-items"></div>
+        </div>
+      </div>
+
+      <div class="card mt-2">
+        <div class="flex-between" style="flex-wrap:wrap;gap:12px">
+          <div>
+            <h3 style="font-size:17px;margin:0"><i class="fas fa-headset" style="color:var(--gold)"></i> <span data-i18n="lib.helpT">Something missing?</span></h3>
+            <p class="muted small" style="margin:6px 0 0" data-i18n="lib.helpP">If a purchase you completed is not listed here, contact support with your transaction hash and we will fix it.</p>
+          </div>
+          <a class="btn btn-green btn-sm" href="/contact" data-i18n="lib.helpBtn">Contact support</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="/assets/js/i18n-pages.js?v=28"></script>
+<script src="/assets/js/countries.js?v=1"></script>
+<script src="/assets/js/common.js?v=43"></script>
+<script>
+(function () {
+  const $ = s => document.querySelector(s);
+  const esc = s => BB.esc(String(s == null ? '' : s));
+
+  function render(progress, products, free) {
+    if (!progress || !Array.isArray(progress.lessons)) return;
+    $('#libAcadMeta').textContent = progress.done.length + ' of ' + progress.total + ' lessons · ' +
+      progress.minutesDone + ' of ' + progress.totalMinutes + ' minutes';
+    $('#libPct').textContent = progress.percent + '%';
+    $('#libBar').style.width = Math.max(progress.percent, 2) + '%';
+    $('#libLessons').innerHTML = progress.lessons.map(l => {
+      const next = l.i === progress.next;
+      const badge = l.done
+        ? '<span class="pill badge badge-green"><i class="fas fa-check"></i> Done</span>'
+        : next ? '<span class="pill badge badge-gold">Next</span>' : '<span class="pill badge badge-gray">To do</span>';
+      return `<a class="lib-lesson${l.done ? ' is-done' : ''}${next ? ' is-next' : ''}" href="/community#academy">
+        <span class="lib-num">${l.i + 1}</span>
+        <span class="lib-t"><b>${esc(l.title)}</b><small>${l.minutes} min</small></span>${badge}</a>`;
+    }).join('');
+
+    $('#libFree').innerHTML = (free || []).map(f => `
+      <a class="lib-item" href="${esc(f.href)}">
+        <i class="fas ${f.id === 'checklist' ? 'fa-file-pdf' : 'fa-book-open'}" style="color:var(--gold-deep)"></i>
+        <span><b>${esc(f.name)}</b><small>${esc(f.note)}</small></span>
+        <i class="fas fa-arrow-right" style="margin-left:auto;color:var(--ink-dim)"></i>
+      </a>`).join('') || '<p class="muted small">—</p>';
+
+    const stateLabel = { owned: 'Owned', pending: 'Payment verifying', none: 'Not owned' };
+    const stateClass = { owned: 'badge-green', pending: 'badge-gold', none: 'badge-gray' };
+    $('#libProducts').innerHTML = (products || []).map(p => `
+      <div class="lib-item">
+        <i class="fas fa-box" style="color:${p.state === 'owned' ? 'var(--gold-deep)' : 'var(--ink-dim)'}"></i>
+        <span><b>${esc(p.name)}</b><small>$${esc(p.price)} · <span class="badge ${stateClass[p.state]}">${stateLabel[p.state]}</span></small></span>
+        <a class="btn btn-outline btn-sm" style="margin-left:auto;white-space:nowrap" href="${esc(p.href)}">${p.state === 'owned' ? 'Open' : p.state === 'pending' ? 'Details' : 'Get it'}</a>
+      </div>`).join('') || '<p class="muted small">—</p>';
+  }
+
+  async function load() {
+    if (!window.BB || !BB.user) {
+      $('#libGate').style.display = 'block';
+      return;
+    }
+    $('#libBody').style.display = 'block';
+    const r = await BB.api('/api/library', { silent: true });
+    if (!r || !r.ok) { $('#libGate').style.display = 'block'; return; }
+    render(r.progress, r.products, r.free);
+  }
+
+  async function reset() {
+    if (!confirm('Reset your Academy progress? Completed lessons will be cleared on this account and on this device.')) return;
+    const cur = await BB.api('/api/academy', { silent: true });
+    const done = (cur && cur.progress && cur.progress.done) || [];
+    for (const i of done) await BB.api('/api/academy/lesson', { method: 'POST', body: { index: i, done: false } });
+    try { localStorage.removeItem('bb_lessons'); } catch (e) {}
+    BB.toast('Academy progress reset', 'success');
+    load();
+  }
+
+  // bb:ready fires after common.js has resolved /api/auth/me — listening to
+  // DOMContentLoaded instead would show the sign-in gate to a signed-in member.
+  document.addEventListener('bb:ready', () => {
+    load();
+    const btn = $('#libReset'); if (btn) btn.addEventListener('click', reset);
+  });
+})();
+</script>
+</body>
+</html>

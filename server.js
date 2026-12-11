@@ -41,6 +41,7 @@ function digestRecipients() {
 const trading = require('./lib/trading');
 const Backup = require('./lib/backup');
 const Sessions = require('./lib/sessions');
+const curriculum = require('./lib/curriculum');
 const bots = require('./lib/bots');
 const HubSpot = require('./lib/hubspot');
 const RateLimit = require('./lib/ratelimit');
@@ -286,6 +287,7 @@ const ROUTES = {
   '/trading-bots': 'trading-bots.html',
   '/sessions': 'sessions.html',
   '/relay-setup': 'relay-setup.html', // public helper: copy the email-relay Apps Script code
+  '/library': 'library.html', // member library: Academy progress, downloads, owned products
   '/admin': 'admin.html', '/admin/': 'admin.html'
 };
 
@@ -976,6 +978,8 @@ api['GET /api/funding/summary'] = async (req, res, body, cookies) => {
     addresses: D.db().settings.depositAddresses,
     minDeposit: D.db().settings.minDeposit,
     minWithdraw: D.db().settings.minWithdraw,
+    // false = deposits paused by admin; withdrawals and trading keep working
+    depositsEnabled: !(D.db().settings.deposits && D.db().settings.deposits.liveEnabled === false),
     kycStatus: kyc ? kyc.status : 'not_submitted'
   });
 };
@@ -1026,6 +1030,11 @@ api['POST /api/funding/deposit'] = async (req, res, body, cookies) => {
   const asset = String(body.asset || '');
   const txid = String(body.txid || '').trim();
   const s = D.db().settings;
+  // 0) Admin may pause live funding (e.g. while reconciling wallets). The page
+  //    already explains this; enforce it here so the API cannot bypass the switch.
+  if (s.deposits && s.deposits.liveEnabled === false) {
+    return fail(res, 503, 'Live deposits are paused right now. Your balance and withdrawals are unaffected — please try again later or contact support.');
+  }
   // 1) Validate what the user typed/attached first, so a malformed form always
   //    gets a useful message.
   if (!isFinite(amount) || amount < s.minDeposit) return fail(res, 400, `Minimum deposit is $${s.minDeposit}.`);
@@ -1073,6 +1082,58 @@ api['POST /api/funding/deposit'] = async (req, res, body, cookies) => {
     html: mailer.templates.depositReceived(user, Number(amount).toFixed(2), asset) }).catch(() => {});
   ok(res, { message: 'Deposit submitted with your transaction proof. Our admin team will verify it and credit your live wallet — you will be notified.' });
 };
+// ---------------------------------------------------------------------------
+// Academy & member library
+// The 9-lesson Academy is free and public (it renders on /community). What the
+// account adds is progress that follows the member between devices, and a
+// single place — /library — that shows what they own and what to read next.
+// ---------------------------------------------------------------------------
+api['GET /api/academy'] = (req, res, body, cookies) => {
+  const user = requireUser(req, res, cookies, true); // guests may read the outline
+  ok(res, {
+    signedIn: !!user,
+    progress: curriculum.outline(user && user.academyDone)
+  });
+};
+
+api['POST /api/academy/lesson'] = (req, res, body, cookies) => {
+  const user = requireUser(req, res, cookies); if (!user) return;
+  const i = Number(body.index);
+  if (!Number.isInteger(i) || i < 0 || i >= curriculum.LESSONS.length) return fail(res, 400, 'That lesson does not exist.');
+  const done = new Set(Array.isArray(user.academyDone) ? user.academyDone : []);
+  if (body.done === false) done.delete(i); else done.add(i);
+  user.academyDone = [...done].sort((a, b) => a - b);
+  user.academyUpdatedAt = new Date().toISOString();
+  D.save();
+  ok(res, { progress: curriculum.outline(user.academyDone), message: body.done === false ? 'Lesson marked as not done.' : 'Progress saved to your account.' });
+};
+
+api['GET /api/library'] = (req, res, body, cookies) => {
+  const user = requireUser(req, res, cookies); if (!user) return;
+  const txs = D.filter('transactions', t => t.userId === user.id && t.type === 'product');
+  const state = id => {
+    const rows = txs.filter(t => t.productId === id);
+    if (rows.some(t => t.status === 'completed')) return 'owned';
+    if (rows.some(t => t.status === 'pending')) return 'pending';
+    return 'none';
+  };
+  const products = Object.values(PRODUCTS).map(p => ({
+    id: p.id, name: p.name, price: p.price, state: state(p.id),
+    // paid material is delivered by hand after payment is verified, so the
+    // library never pretends to have a file it does not hold
+    href: p.id === 'ssc' ? '/mentorship' : '/store'
+  }));
+  ok(res, {
+    progress: curriculum.outline(user.academyDone),
+    products,
+    free: [
+      { id: 'checklist', name: '5-Step Crypto Quickstart Checklist', note: 'PDF · 1 page', href: '/downloads/5-step-crypto-quickstart-checklist.pdf' },
+      { id: 'academy', name: 'The Academy — 9 lessons', note: curriculum.TOTAL_MINUTES + ' min total', href: '/community#academy' }
+    ],
+    signedInAt: user.createdAt
+  });
+};
+
 api['POST /api/store/purchase'] = async (req, res, body, cookies) => {
   const user = requireUser(req, res, cookies); if (!user) return;
   const prod = PRODUCTS[String(body.productId || '')];
@@ -2604,6 +2665,10 @@ api['POST /api/admin/settings'] = async (req, res, body, cookies) => {
   if (isFinite(Number(b.minWithdraw))) s.minWithdraw = Math.max(1, Number(b.minWithdraw));
   if (typeof b.supportEmail === 'string') s.supportEmail = b.supportEmail.trim().slice(0, 120);
   if (typeof b.siteUrl === 'string') s.siteUrl = b.siteUrl.trim().slice(0, 200);
+  if (b.deposits && typeof b.deposits === 'object') {
+    s.deposits = s.deposits || { liveEnabled: true };
+    if (typeof b.deposits.liveEnabled === 'boolean') s.deposits.liveEnabled = b.deposits.liveEnabled;
+  }
   if (b.google && typeof b.google === 'object') {
     s.google = s.google || { clientId: '' };
     if (typeof b.google.clientId === 'string') {
@@ -2654,14 +2719,26 @@ api['GET /api/admin/emails'] = async (req, res, body, cookies) => {
 
 api['POST /api/admin/test-email'] = async (req, res, body, cookies) => {
   const admin = requireAdmin(req, res, cookies); if (!admin) return;
-  const to = String(body.to || admin.email).trim();
-  const r = await mailer.sendMail({ to, subject: 'Blockchain Bullhorn — test email',
-    html: mailer.templates.wrap('✉️ Test Email', 'Great news — your SMTP settings work! Transactional emails (KYC updates, deposits, withdrawals, security alerts) will now reach your traders\' inboxes.') });
+  const s = D.db().settings || {};
+  // default to the owner's notification inbox — the address that actually
+  // matters if member mail is silently failing
+  const to = String(body.to || s.notifyEmail || s.supportEmail || admin.email || '').trim();
+  if (!U.isEmail(to)) return fail(res, 400, 'Enter a real inbox to send the test to.');
+  if (!mailer.configured()) {
+    return fail(res, 400, 'No transport configured yet — add SMTP details, a SendGrid key or the Gmail relay URL, save, then try again.');
+  }
+  const transport = String((s.email && s.email.transport) || 'smtp');
+  const sender = String((s.smtp && s.smtp.user) || 'not set');
+  const r = await mailer.sendMail({ to, subject: '✅ Test email — Blockchain Bullhorn delivery check',
+    html: mailer.templates.wrap('Delivery check',
+      `<p style="margin:0 0 12px">This message confirms that Blockchain Bullhorn can deliver email. If it reached you, member mail (signup, KYC results, deposit and withdrawal notices, security alerts) will reach your members too.</p>
+       <p style="margin:0 0 12px;font-size:13px;color:#6e5a4c">Transport: <b>${U.escapeHtml(transport)}</b><br>Sender: <b>${U.escapeHtml(sender)}</b><br>Sent: ${new Date().toUTCString()}</p>
+       <p style="margin:0;font-size:13px;color:#6e5a4c">If nothing arrived, check the spam folder, then the sent/failed journal in Settings → Email Delivery, then the DNS rows (SPF, DKIM, DMARC) for the sending domain.</p>`) });
   if (r.skipped) return fail(res, 400, /test-domain/i.test(r.reason || '') || /Test-domain/.test(r.error || '')
     ? 'Not sent: ' + to + ' is a reserved test-domain address (no real inbox). Try a real address.'
     : 'No transport is configured. Set up Email Delivery (relay, SendGrid or SMTP) in Settings first.');
-  if (!r.sent) return fail(res, 502, 'Send failed: ' + (r.error || 'unknown error'));
-  ok(res, { message: 'Test email sent to ' + to });
+  if (!r.sent) return fail(res, 502, 'Send failed: ' + String(r.error || 'unknown error').slice(0, 300));
+  ok(res, { message: 'Test email sent to ' + to + ' — check that inbox (and spam) within a minute.' });
 };
 
 api['GET /api/admin/ledger'] = async (req, res, body, cookies, query) => {
