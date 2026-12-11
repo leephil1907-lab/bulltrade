@@ -59,7 +59,13 @@
 <!-- ================= HERO (reference blockchainbullhorn.com banner) ================= -->
 <section class="hero" style="padding:0">
 <div class="hero-banner">
-<img alt="Blockchain Bullhorn — the trusted crypto education platform" src="/assets/img/brand/ref/trusted-banner.png"/>
+<div class="hero-carousel" id="heroCarousel" aria-label="Blockchain Bullhorn highlights">
+<img class="hc-slide hc-contain" src="/assets/img/brand/logo-animated.gif" alt="Blockchain Bullhorn — animated bull and megaphone logo" style="background:#fef3d5"/>
+<img class="hc-slide hc-contain" src="/assets/img/brand/ref/trusted-banner.png" alt="Build, trade and scale your crypto portfolio with precision" style="background:#fbf7ec"/>
+<img class="hc-slide" src="/assets/img/brand/cmf-green.png" alt="CMF Crypto Compounding Engine"/>
+<img class="hc-slide hc-top" src="/assets/img/brand/calvin-live.jpg" alt="Calvin Hill — founder of Blockchain Bullhorn"/>
+<img class="hc-slide" src="/assets/img/brand/hero-banner.png" alt="Blockchain Bullhorn — one account for every market"/>
+</div>
 </div>
 <div class="hero-under">
 <div class="container">
@@ -488,5 +494,34 @@
     });
   </script>
 <script>(function(){const b=document.createElement('div');b.id='bbScrollProgress';b.style.cssText='position:fixed;top:0;left:0;height:2px;width:0;z-index:10001;pointer-events:none;background:linear-gradient(90deg,#1ba94b,#d3a877,#2e91fc);transition:width .12s ease';document.body.appendChild(b);function u(){const h=document.documentElement.scrollHeight-innerHeight;b.style.width=(h>0?scrollY/h*100:0)+'%'}addEventListener('scroll',u,{passive:true});addEventListener('resize',u);u()})()</script>
+<script>
+/* hero carousel — slides automatically every 5s, no controls */
+(function () {
+  var el = document.getElementById('heroCarousel');
+  if (!el) return;
+  var slides = Array.prototype.slice.call(el.querySelectorAll('.hc-slide'));
+  if (slides.length < 2) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var i = 0;
+  slides.forEach(function (s, n) {
+    s.style.transform = n ? 'translateX(100%)' : 'translateX(0)';
+    s.style.zIndex = n ? 1 : 2;
+  });
+  setInterval(function () {
+    var prev = i; i = (i + 1) % slides.length;
+    slides[prev].style.transform = 'translateX(-100%)';
+    slides[prev].style.zIndex = 1;
+    slides[i].style.transition = 'none';
+    slides[i].style.transform = 'translateX(100%)';
+    slides[i].style.zIndex = 2;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        slides[i].style.transition = '';
+        slides[i].style.transform = 'translateX(0)';
+      });
+    });
+  }, 5000);
+})();
+</script>
 </body>
 </html>
