@@ -302,7 +302,8 @@ api['POST /api/admin/broadcast'] = async (req, res, body, cookies) => {
     try {
       const r = await mailer.sendMail({
         to: u.email, subject,
-        html: mailer.digestHTML(u, { message, unsubscribeUrl: unsubUrl(u) })
+        html: mailer.digestHTML(u, { message, unsubscribeUrl: unsubUrl(u) }),
+        unsubscribeUrl: unsubUrl(u)
       });
       if (r && r.sent === true) sent++;
       else if (r && r.skipped) skipped++;
@@ -587,6 +588,8 @@ api['POST /api/auth/reset'] = async (req, res, body) => {
   user.passwordHash = U.hashPassword(password);
   rec.used = true;
   D.save();
+  mailer.sendMail({ to: user.email, subject: '🔐 Password changed — Blockchain Bullhorn',
+    html: mailer.templates.passwordChanged(user) }).catch(() => {});
   ok(res, { message: 'Password updated. You can now log in with your new password.' });
 };
 
@@ -821,6 +824,15 @@ api['POST /api/trading/order'] = async (req, res, body, cookies) => {
     telegram.notifyAdmin(`📈 <b>${telegram.esc(r.position.symbol)} ${r.position.side.toUpperCase()} filled</b>\n` +
       `${telegram.esc(user.email)} · $${Number(r.position.margin).toFixed(2)} margin · ${r.position.leverage}× · ${r.position.mode.toUpperCase()}\n` +
       `Entry <b>$${Number(r.position.entry).toLocaleString('en-US', { maximumFractionDigits: 6 })}</b>`);
+    // Live fills are money events — email the confirmation. Demo practice fills
+    // stay silent so a play session doesn't flood the inbox.
+    if (r.position.mode === 'live') {
+      mailer.sendMail({
+        to: user.email,
+        subject: `Order filled — ${r.position.symbol} ${String(r.position.side).toUpperCase()}`,
+        html: mailer.templates.orderFilled(user, r.position.side, r.position.symbol, r.position.qty, Number(r.position.entry).toLocaleString('en-US', { maximumFractionDigits: 6 }), 'market')
+      }).catch(() => {});
+    }
   } else if (r.order) {
     telegram.notifyAdmin(`📋 <b>${telegram.esc(r.order.symbol)} limit ${r.order.side.toUpperCase()} placed</b>\n` +
       `${telegram.esc(user.email)} · $${Number(r.order.notional).toFixed(2)} at $${Number(r.order.limitPrice).toLocaleString('en-US', { maximumFractionDigits: 6 })}`);
@@ -948,6 +960,8 @@ api['POST /api/funding/deposit'] = async (req, res, body, cookies) => {
     proof: proof || null
   });
   telegram.notifyAdmin(`💰 <b>Deposit awaiting review</b>\n$${Number(amount).toFixed(2)} ${telegram.esc(asset)} from ${telegram.esc(user.email)}\nTXID <code>${telegram.esc(txid)}</code>`);
+  mailer.sendMail({ to: user.email, subject: '🪙 Deposit submitted — under review — Blockchain Bullhorn',
+    html: mailer.templates.depositReceived(user, Number(amount).toFixed(2), asset) }).catch(() => {});
   ok(res, { message: 'Deposit submitted with your transaction proof. Our admin team will verify it and credit your live wallet — you will be notified.' });
 };
 
@@ -1025,6 +1039,8 @@ api['POST /api/funding/withdraw'] = async (req, res, body, cookies) => {
   });
   D.save();
   telegram.notifyAdmin(`📤 <b>Withdrawal requested</b>\n$${Number(amount).toFixed(2)} ${telegram.esc(asset)} for ${telegram.esc(user.email)}\nTo <code>${telegram.esc(address)}</code>`);
+  mailer.sendMail({ to: user.email, subject: '📤 Withdrawal request received — Blockchain Bullhorn',
+    html: mailer.templates.withdrawRequested(user, Number(amount).toFixed(2), asset) }).catch(() => {});
   ok(res, { message: 'Withdrawal request submitted. Funds are on hold and will be sent after review.' });
 };
 
@@ -1116,10 +1132,11 @@ function mailStatus() {
   return {
     transport, configured,
     host: smtp.host || '', port: smtp.port || '', user: smtp.user || '',
-    from: smtp.from || smtp.user || '',
+    from: smtp.user || smtp.from || '',
     supportEmail: s.supportEmail || '', notifyEmail: notifyAddress(),
     sendgrid: !!em.sendgridKey, relay: !!em.relayUrl,
-    sent, failed, outbox
+    sent, failed, outbox,
+    checklist: mailer.mailChecklist()
   };
 }
 
@@ -2190,17 +2207,26 @@ api['POST /api/admin/pnl'] = async (req, res, body, cookies) => {
 // ---- super admin: email a user directly ----
 api['POST /api/admin/user-email'] = async (req, res, body, cookies) => {
   const admin = requireAdmin(req, res, cookies); if (!admin) return;
-  const u = D.find('users', x => x.id === body.userId);
-  if (!u) return fail(res, 404, 'User not found');
+  // Recipient: a picked member (userId) or any typed address (email) — the one
+  // place the admin sends a branded email to exactly one person.
+  let to = '', who = '';
+  if (body.userId) {
+    const u = D.find('users', x => x.id === body.userId);
+    if (!u) return fail(res, 404, 'User not found');
+    to = u.email; who = u.id;
+  } else {
+    to = String(body.email || '').trim().toLowerCase();
+    if (!EMAIL_RE.test(to)) return fail(res, 400, 'Choose a member or enter a valid email address');
+  }
   const subject = String(body.subject || '').trim().slice(0, 160);
   const message = String(body.message || '').trim().slice(0, 4000);
   if (!subject || !message) return fail(res, 400, 'Subject and message are required');
   const r = await mailer.sendMail({
-    to: u.email, subject: subject + ' — Blockchain Bullhorn',
+    to, subject: subject + ' — Blockchain Bullhorn',
     html: mailer.templates.wrap('📩 Message from Blockchain Bullhorn', message.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>'))
   });
-  D.logAudit(admin.id, 'user.email', u.id, subject);
-  if (r.sent) ok(res, { message: 'Email sent to ' + u.email });
+  D.logAudit(admin.id, 'user.email', who || to, subject);
+  if (r.sent) ok(res, { message: 'Email sent to ' + to });
   else if (r.skipped) ok(res, { message: 'Email suppressed (test-domain recipient)' });
   else return fail(res, 502, 'Send failed: ' + (r.error || 'unknown'));
 };
@@ -2314,6 +2340,9 @@ api['POST /api/admin/chat-reply'] = async (req, res, body, cookies) => {
   D.insert('messages', { id: U.uid('m_'), convId: conv.id, from: 'admin', text, at: Date.now(), adminName: (admin.name || 'Support').split(' ')[0] });
   conv.lastMsgAt = Date.now();
   D.save();
+  const tu = D.find('users', u => u.id === conv.userId);
+  if (tu) mailer.sendMail({ to: tu.email, subject: '💬 Support replied — Blockchain Bullhorn',
+    html: mailer.templates.ticketReplied(tu, conv.subject || '') }).catch(() => {});
   ok(res, {});
 };
 
@@ -2340,7 +2369,12 @@ api['POST /api/admin/community-app'] = async (req, res, body, cookies) => {
   app.status = body.action === 'approve' ? 'approved' : 'rejected';
   app.reason = String(body.reason || '').slice(0, 400);
   app.reviewedAt = Date.now();
-  if (app.status === 'approved') { gamify.grantBadge(app.userId, 'herd_member'); gamify.addXP(app.userId, 60, 'community'); }
+  if (app.status === 'approved') {
+    gamify.grantBadge(app.userId, 'herd_member'); gamify.addXP(app.userId, 60, 'community');
+    const cu = D.find('users', u => u.id === app.userId);
+    if (cu) mailer.sendMail({ to: cu.email, subject: '🎉 Welcome to The Herd — community approved',
+      html: mailer.templates.communityApproved(cu) }).catch(() => {});
+  }
   D.save();
   D.logAudit(admin.id, 'community.' + app.status, app.userId, app.reason);
   ok(res, { message: 'Application ' + app.status });
