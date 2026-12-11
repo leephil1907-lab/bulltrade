@@ -113,8 +113,10 @@ window.BB = {
       .replace(/&quot;/g, '"').replace(/&#0*39;|&apos;/g, "'").replace(/&nbsp;/g, '\u00A0');
   },
   t(k) {
-    const v = (I18N[BB.lang] && I18N[BB.lang][k]) || I18N.en[k] || k;
-    return BB.decodeEntities(v);
+    // never leak the raw key: empty translations fall back to English, then to ''
+    let v = I18N[BB.lang] && I18N[BB.lang][k];
+    if (v == null || v === '') v = I18N.en[k];
+    return BB.decodeEntities(v == null ? k : v);
   },
   setLang(l) {
     // language only — never touches the currency (fully independent controls)
@@ -229,7 +231,97 @@ window.BB = {
       <div class="modal-body">${bodyHTML}${footHTML || ''}</div></div>`;
     document.body.appendChild(bd);
     bd.addEventListener('click', e => { if (e.target === bd || e.target.classList.contains('modal-close')) bd.remove(); });
+    // --- always land in front of the user: lock the page behind, settle any
+    // scroll inertia (fixed layers lag on mobile after a mid-scroll tap) and
+    // keep the dialog glued to the visual viewport while toolbars move.
+    const dlg = bd.querySelector('.modal');
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    if (window.scrollY || window.scrollX) window.scrollTo(window.scrollX, window.scrollY);
+    const keepInView = () => {
+      if (!bd.isConnected || !dlg) return;
+      const vv = window.visualViewport;
+      const vh = vv ? vv.height : window.innerHeight;
+      dlg.style.maxHeight = Math.max(220, vh - 32) + 'px';
+    };
+    keepInView();
+    const onKey = e => { if (e.key === 'Escape') bd.remove(); };
+    const onVV = () => keepInView();
+    document.addEventListener('keydown', onKey);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', onVV);
+      window.visualViewport.addEventListener('scroll', onVV);
+    }
+    new MutationObserver((m, obs) => {
+      if (!bd.isConnected) {
+        document.body.style.overflow = prevOverflow;
+        document.removeEventListener('keydown', onKey);
+        if (window.visualViewport) {
+          window.visualViewport.removeEventListener('resize', onVV);
+          window.visualViewport.removeEventListener('scroll', onVV);
+        }
+        obs.disconnect();
+      }
+    }).observe(document.body, { childList: true });
     return bd;
+  },
+
+  /** Turn a native <select> into a styled Bullhorn dropdown (keeps the select
+      as the source of truth: same id, same value, same change events). */
+  enhanceSelect(sel) {
+    if (!sel || sel.dataset.bbEnhanced) return;
+    sel.dataset.bbEnhanced = '1';
+    const wrap = document.createElement('div');
+    wrap.className = 'bb-sel';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'bb-sel-btn';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<span class="bb-sel-label"></span><i class="fas fa-chevron-down" aria-hidden="true"></i>';
+    const list = document.createElement('ul');
+    list.className = 'bb-sel-list';
+    list.hidden = true;
+    list.setAttribute('role', 'listbox');
+    const opts = () => [...sel.options].map(o => ({ v: o.value, t: o.textContent.trim() }));
+    const paint = () => {
+      const cur = opts().find(o => o.v === sel.value) || opts()[0];
+      btn.querySelector('.bb-sel-label').textContent = cur ? cur.t : '';
+      list.innerHTML = opts().map(o => `<li role="option" tabindex="-1" data-v="${BB.esc(o.v)}" aria-selected="${o.v === sel.value}"><span>${BB.esc(o.t)}</span><i class="fas fa-check" aria-hidden="true"></i></li>`).join('');
+    };
+    const close = () => { list.hidden = true; btn.setAttribute('aria-expanded', 'false'); wrap.classList.remove('open'); };
+    const open = () => { paint(); list.hidden = false; btn.setAttribute('aria-expanded', 'true'); wrap.classList.add('open'); };
+    btn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); list.hidden ? open() : close(); });
+    list.addEventListener('click', e => {
+      const li = e.target.closest('li[data-v]'); if (!li) return;
+      sel.value = li.dataset.v;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      paint(); close(); btn.focus();
+    });
+    document.addEventListener('click', e => { if (!wrap.contains(e.target)) close(); });
+    wrap.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { close(); btn.focus(); return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (list.hidden) return open();
+        const items = [...list.querySelectorAll('li')];
+        const idx = items.indexOf(document.activeElement);
+        const nxt = items[(idx + (e.key === 'ArrowDown' ? 1 : items.length - 1) + items.length) % items.length];
+        if (nxt) nxt.focus();
+      }
+      if (e.key === 'Enter' && !list.hidden && document.activeElement && document.activeElement.dataset && document.activeElement.dataset.v != null) {
+        document.activeElement.click();
+      }
+    });
+    sel.classList.add('bb-sel-native');
+    const host = sel.closest('.mkt-cat-pick') || sel.parentNode;
+    host.appendChild(wrap);
+    sel.addEventListener('change', paint);
+    sel._bbPaint = paint;
+    paint();
+  },
+  syncSel(sel) {
+    if (sel && sel._bbPaint) sel._bbPaint();
   },
 
   esc(s) {
