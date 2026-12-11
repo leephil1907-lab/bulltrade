@@ -1234,6 +1234,26 @@ if (target) switchView(target);
           </div>
           <div class="bc-warn" id="bcWarn" style="display:none"></div>
         </div>
+        <div class="admin-card">
+          <div class="card-head-row">
+            <div><h3><i class="fas fa-user-check"></i> Email one person</h3>
+            <p class="muted sm">Pick a member — or type any address — and the branded email goes to that one inbox only. No broadcast, no list.</p></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label class="adm-label" for="oneTo">Recipient</label>
+              <input class="adm-input" id="oneTo" list="oneUserList" placeholder="Type a member name or email…" autocomplete="off">
+              <datalist id="oneUserList"></datalist></div>
+            <div class="field"><label class="adm-label" for="oneSubject">Subject</label>
+              <input class="adm-input" id="oneSubject" maxlength="160" placeholder="e.g. Your session recording is ready"></div>
+          </div>
+          <label class="adm-label" for="oneMsg">Message (sent in the branded template; replies go to support)</label>
+          <textarea id="oneMsg" class="adm-input" rows="4" maxlength="4000" placeholder="Write the message…"></textarea>
+          <div class="bc-actions">
+            <button class="btn btn-green" id="oneSend"><i class="fas fa-paper-plane"></i> Send to this person</button>
+            <span class="bc-meta" id="oneMeta">Sent as the verified sender · From aligned</span>
+          </div>
+          <div class="bc-warn" id="oneWarn" style="display:none"></div>
+        </div>
         <div class="admin-card mt-2">
           <div class="card-head-row"><h3><i class="fas fa-envelope-open-text"></i> Preview</h3>
             <span class="muted sm" id="bcSubject"></span></div>
@@ -1277,6 +1297,49 @@ if (target) switchView(target);
         R('bcSend').innerHTML = '<i class="fas fa-paper-plane"></i> Send to members';
         if (!r.ok) return BB.toast(r.error || 'Send failed', 'error');
         BB.toast(`Sent ${r.sent} · skipped ${r.skipped || 0} · failed ${r.failed}`, r.failed ? 'error' : 'success');
+      });
+
+      // ---- email one person: member picker + direct send ----
+      (async () => {
+        try {
+          const ru = await api('/api/admin/users');
+          const list = (ru && (ru.users || ru)) || [];
+          const dl = R('oneUserList');
+          if (dl && Array.isArray(list)) {
+            dl.innerHTML = list.slice(0, 500).map(u =>
+              `<option value="${BB.esc(u.email)}">${BB.esc(u.name || '')}</option>`).join('');
+          }
+          window.__oneUserIds = {};
+          if (Array.isArray(list)) list.forEach(u => { window.__oneUserIds[String(u.email || '').toLowerCase()] = u.id; });
+          const st = await api('/api/mail/status');
+          if (st && st.ok && R('oneMeta')) {
+            const cl = (st.checklist && st.checklist.items) || [];
+            const tick = id => { const it = cl.find(x => x.id === id); return it && it.ok === true ? '✓' : it && it.ok === false ? '✕' : '·'; };
+            R('oneMeta').innerHTML = 'Sending as <b>' + BB.esc((st.checklist && st.checklist.sender) || st.user || '—') + '</b>' +
+              ' · From aligned ' + tick('from-aligned') + ' · headers ' + tick('headers') + ' · SPF ' + tick('spf') + ' · DKIM ' + tick('dkim') + ' · DMARC ' + tick('dmarc');
+            if (!st.configured && R('oneWarn')) {
+              R('oneWarn').style.display = 'block';
+              R('oneWarn').innerHTML = '<b><i class="fas fa-triangle-exclamation"></i> Email is not configured.</b> Add SMTP or SendGrid in Settings first.';
+            }
+          }
+        } catch (e) { /* picker is a convenience — sending still works typed */ }
+      })();
+      R('oneSend').addEventListener('click', async () => {
+        const to = (R('oneTo').value || '').trim();
+        const subject = (R('oneSubject').value || '').trim();
+        const message = (R('oneMsg').value || '').trim();
+        if (!to || !subject || !message) return BB.toast('Recipient, subject and message are all required.', 'error');
+        const body = { subject, message };
+        const uid = (window.__oneUserIds || {})[to.toLowerCase()];
+        if (uid) body.userId = uid; else body.email = to.toLowerCase();
+        R('oneSend').disabled = true;
+        R('oneSend').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending…';
+        const r = await api('/api/admin/user-email', { method: 'POST', body });
+        R('oneSend').disabled = false;
+        R('oneSend').innerHTML = '<i class="fas fa-paper-plane"></i> Send to this person';
+        if (!r.ok) return BB.toast(r.error || 'Send failed', 'error');
+        BB.toast(r.message || 'Sent', 'success');
+        R('oneMsg').value = '';
       });
 
       load();
@@ -1359,7 +1422,7 @@ if (target) switchView(target);
             <div class="field"><label>Username</label><input class="input" id="setSmtpUser" value="${BB.esc((s.smtp && s.smtp.user) || '')}"></div>
             <div class="field"><label>Password / API key</label><input class="input" id="setSmtpPass" type="password" value="${BB.esc((s.smtp && s.smtp.pass) || '')}"></div>
           </div>
-          <div class="field"><label>From address</label><input class="input" id="setSmtpFrom" value="${BB.esc((s.smtp && s.smtp.from) || '')}" placeholder="no-reply@blockchainbullhorn.com"></div>
+          <div class="field"><label>From address (legacy — mail is sent AS the SMTP username so Gmail never rejects it; keep this equal to the username)</label><input class="input" id="setSmtpFrom" value="${BB.esc((s.smtp && s.smtp.from) || '')}" placeholder="same as username"></div>
           </div>
           <div id="mailStatusLine" class="small" style="margin:6px 0 10px;padding:9px 12px;border-radius:9px;background:#faf8f4;border:1px solid #ece3d6">Checking delivery status…</div>
           <button class="btn btn-outline btn-sm" id="testEmailBtn"><i class="fas fa-paper-plane"></i> Send Test Email</button>
@@ -1547,14 +1610,24 @@ if (target) switchView(target);
         const via = st.transport === 'sendgrid' ? 'SendGrid API'
           : st.transport === 'relay' ? 'Gmail relay'
           : (st.host ? 'SMTP · ' + st.host + (st.port ? ':' + st.port : '') : 'SMTP');
+        const cl = (st.checklist && st.checklist.items) || [];
+        const rows = cl.map(it => {
+          const icon = it.ok === true ? '<i class="fas fa-circle-check" style="color:#0f8a3c"></i>'
+            : it.ok === false ? '<i class="fas fa-times-circle" style="color:#b4451f"></i>'
+            : '<i class="fas fa-circle-info" style="color:#9a7b4f"></i>';
+          return `<div style="display:flex;gap:9px;align-items:flex-start"><span style="margin-top:2px">${icon}</span><span><b>${BB.esc(it.label)}</b><br><small class="muted">${BB.esc(it.detail || '')}</small></span></div>`;
+        }).join('');
         if (st.configured) {
           box.innerHTML = '<i class="fas fa-check-circle" style="color:var(--green-deep)"></i> <b>Delivery configured</b> — ' + BB.esc(via) +
             ' · <b>' + st.sent + '</b> sent, <b>' + st.failed + '</b> failed' +
-            (st.notifyEmail ? ' · notifications → <b>' + BB.esc(st.notifyEmail) + '</b>' : '');
+            (st.notifyEmail ? ' · notifications → <b>' + BB.esc(st.notifyEmail) + '</b>' : '') +
+            '<div style="margin-top:10px;display:grid;gap:9px">' + rows + '</div>' +
+            '<div class="muted" style="margin-top:9px">Green = enforced in code. Blue = DNS step — the how-to lives in <b>docs/EMAIL_DELIVERABILITY.md</b>.</div>';
           box.style.background = '#f2fbf5'; box.style.borderColor = '#bfe6cd';
         } else {
           box.innerHTML = '<i class="fas fa-exclamation-triangle" style="color:#b4451f"></i> <b>Not configured</b> — emails are being journaled but not sent. ' +
-            'Set the SMTP_* / SENDGRID_API_KEY / MAIL_RELAY_* environment variables on your host, or fill in the fields below.';
+            'Set the SMTP_* / SENDGRID_API_KEY / MAIL_RELAY_* environment variables on your host, or fill in the fields below.' +
+            '<div style="margin-top:10px;display:grid;gap:9px">' + rows + '</div>';
           box.style.background = '#fff6f2'; box.style.borderColor = '#f0cdbd';
         }
       }

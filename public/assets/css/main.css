@@ -487,6 +487,30 @@ select.input option { background: #fff; color: var(--ink); }
 .auth-art .auth-art-caption { position: relative; z-index: 2; padding: 44px; }
 .auth-art .auth-art-caption h2 { font-size: 38px; margin-bottom: 10px; color: #fff; }
 .auth-art .auth-art-caption p { color: #e8d9c4; max-width: 400px; }
+/* ---- auth hero brand: logo-only badge sized to the page (the blue text
+   wordmark beside it rendered oversized in link blue and was removed) ---- */
+.auth-brand {
+  display: block; width: fit-content; margin: 0 auto 8px;
+  transition: transform .18s ease;
+}
+.auth-brand:hover { transform: translateY(-2px); }
+.auth-brand img {
+  display: block; width: 88px; height: 88px; border-radius: 20px;
+  box-shadow: 0 14px 32px rgba(63, 20, 12, .16);
+}
+/* the green "demo included" pill under the logo: balanced two-line wrap on
+   phones, one clean line on desktop; never break the amount across lines */
+.auth-brand + .eyebrow {
+  max-width: min(430px, 100%);
+  font-size: 11.5px; letter-spacing: 1.5px; line-height: 1.55;
+  text-align: center; text-wrap: balance;
+  padding: 9px 18px; justify-content: center;
+}
+.auth-brand + .eyebrow [data-usd] { white-space: nowrap; }
+@media (max-width: 480px) {
+  .auth-brand img { width: 74px; height: 74px; border-radius: 17px; }
+  .auth-brand + .eyebrow { font-size: 11px; letter-spacing: 1.2px; padding: 8px 15px; }
+}
 .auth-form-side { display: flex; align-items: center; justify-content: center; padding: 48px 5%; background: var(--bg); }
 .auth-box { width: 100%; max-width: 428px; }
 .auth-box h1 { font-size: 31px; margin-bottom: 8px; }
@@ -743,7 +767,8 @@ html.js .site-footer.in-view .footer-grid > *:nth-child(4) { transition-delay: .
     display: flex; position: fixed; top: var(--header-real, calc(var(--header-h) + 38px)); left: 0; right: 0;
     background: rgba(255, 255, 255, 0.985); backdrop-filter: blur(16px);
     flex-direction: column; align-items: stretch; padding: 18px 6%; gap: 4px;
-    border-bottom: 1px solid var(--line); z-index: 49; max-height: calc(100vh - 106px); overflow-y: auto;
+    border-bottom: 1px solid var(--line); z-index: 49;
+    max-height: calc(100vh - var(--header-real, 106px)); overflow-y: auto;
     box-shadow: 0 18px 40px rgba(63,20,12,.12);
   }
   .main-nav.mobile-open > a { display: none; }         /* duplicated by .nav-mobile-extra */
@@ -1102,7 +1127,7 @@ html.js .ov-card { animation: riseIn .5s cubic-bezier(.2,.75,.3,1) both; }
 }
 .globe-btn:hover { border-color: var(--gold); }
 .globe-menu {
-  display: none; position: absolute; top: calc(100% + 8px); right: 0; z-index: 80;
+  display: none; position: fixed; top: 0; left: 0; z-index: 260;
   width: 252px; max-height: min(430px, 68vh); overflow-y: auto; background: #fff;
   border: 1px solid var(--line); border-radius: 12px; padding: 8px;
   box-shadow: 0 16px 40px rgba(63,20,12,.18);

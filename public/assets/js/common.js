@@ -967,8 +967,6 @@ function placePicker(menu) {
   if (!menu) return;
   const wrap = menu.parentElement;
   if (!wrap) return;
-  menu.style.left = '';
-  menu.style.right = '';
   menu.style.maxHeight = '';
   const pad = 12;
   const wr = wrap.getBoundingClientRect();
@@ -976,10 +974,14 @@ function placePicker(menu) {
   const mh = menu.offsetHeight || 0;
   const vw = document.documentElement.clientWidth || window.innerWidth;
   const vh = window.innerHeight;
+  // position: fixed in viewport coordinates — inside the burger drawer the
+  // panel's overflow-y: auto would clip an absolute panel (it opened but could
+  // not be seen or clicked), and a right: 0 panel slid off-screen on phones.
   // horizontal: prefer the button's left edge, but never let the panel leave the screen
   let left = Math.min(wr.left, vw - pad - mw);
   left = Math.max(pad, left);
-  menu.style.left = Math.round(left - wr.left) + 'px';
+  menu.style.left = Math.round(left) + 'px';
+  menu.style.top = Math.round(wr.bottom + 8) + 'px';
   menu.style.right = 'auto';
   // vertical: if the panel would run past the bottom, shrink it and let it scroll
   const top = wr.bottom + 8;
@@ -1008,12 +1010,13 @@ function bindPickers() {
   cb.addEventListener('click', e => { e.stopPropagation(); toggle(cm, lm); });
   document.addEventListener('click', () => { lm.classList.remove('open'); cm.classList.remove('open'); });
 
-  // keep an open panel glued to its button (rotation, resize, on-screen keyboard)
+  // keep an open panel glued to its button (rotation, resize, on-screen keyboard,
+  // and the burger drawer's own scroll — captured, since inner scrolls don't bubble)
   const reposition = () => { if (lm.classList.contains('open')) placePicker(lm);
                              if (cm.classList.contains('open')) placePicker(cm); };
   window.addEventListener('resize', reposition);
   window.addEventListener('orientationchange', reposition);
-  window.addEventListener('scroll', reposition, { passive: true });
+  document.addEventListener('scroll', reposition, { passive: true, capture: true });
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
@@ -1646,6 +1649,78 @@ const PWA = {
 };
 
 // ---------- boot ----------
+// ---------- activity popups: keep the floor feeling busy ----------
+// Small social-proof toasts (joins, purchases, market moves, session times) at
+// randomised, believable intervals — the first after ~20-45s, then 45-150s
+// apart, capped per page view. Never one-after-another, never on the console.
+const ActivityPops = (() => {
+  const KIND = {
+    join: 'green', buy: 'gold', class: 'gold', kyc: 'green',
+    mktUp: 'green', mktDn: 'red', sess: 'gold', bot: 'green'
+  };
+  const POOL = [
+    { k: 'join', a: 'TC', t: 'Tobi from Lagos', s: 'just joined The Herd' },
+    { k: 'buy', a: 'AO', t: 'Amara in London', s: 'got the Crypto Cheat Guide' },
+    { k: 'join', a: 'CK', t: 'Chinedu from Abuja', s: 'just joined The Herd' },
+    { k: 'mktUp', a: '₿', t: 'BTC moved +3.2% today', s: 'Live markets are streaming' },
+    { k: 'class', a: 'SM', t: 'Sarah in Berlin', s: 'started Crypto Made Simple' },
+    { k: 'kyc', a: 'DK', t: 'A trader in Houston', s: 'just verified their account' },
+    { k: 'buy', a: 'EO', t: 'Emeka from Port Harcourt', s: 'booked the Elite Mentorship' },
+    { k: 'mktDn', a: 'Ξ', t: 'ETH moved −2.1% today', s: 'Set an alert on the Markets page' },
+    { k: 'bot', a: 'NK', t: 'A member in Johannesburg', s: 'connected a trading bot' },
+    { k: 'sess', a: '▶', t: 'Live session on TikTok', s: '7–8 PM EST — see the schedule' },
+    { k: 'join', a: 'HB', t: 'Halima from Kano', s: 'just joined The Herd' },
+    { k: 'buy', a: 'GO', t: 'Grace in Toronto', s: 'got the Crypto Cheat Guide' },
+    { k: 'mktUp', a: '◎', t: 'SOL moved +5.4% today', s: 'Live markets are streaming' },
+    { k: 'class', a: 'RA', t: 'Rasheed from Ibadan', s: 'started Crypto Made Simple' }
+  ];
+  const AGO = ['just now', '1 min ago', '2 min ago', '3 min ago', 'just now', '5 min ago', '8 min ago'];
+  let idx = Math.floor(Math.random() * POOL.length), shown = 0, timer = null, live = false;
+  const MAX = 8;
+
+  function next() { idx = (idx + 1 + Math.floor(Math.random() * 3)) % POOL.length; return POOL[idx]; }
+
+  function toast() {
+    if (live || shown >= MAX) return;
+    const item = next();
+    live = true; shown++;
+    const el = document.createElement('div');
+    el.className = 'bb-act bb-act-' + (KIND[item.k] || 'green');
+    el.setAttribute('role', 'status');
+    el.innerHTML = `<div class="bb-act-av">${item.a}</div>
+      <div class="bb-act-tx"><b>${item.t}</b><small>${item.s} · ${AGO[Math.floor(Math.random() * AGO.length)]}</small></div>
+      <button class="bb-act-x" aria-label="Dismiss">✕</button>`;
+    document.body.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('show'));
+    const close = () => {
+      el.classList.remove('show');
+      setTimeout(() => { el.remove(); live = false; }, 420);
+    };
+    el.querySelector('.bb-act-x').addEventListener('click', close);
+    setTimeout(close, 8200);
+  }
+
+  function schedule() {
+    if (shown >= MAX) return;
+    const gap = shown === 0 ? 22000 + Math.random() * 23000 : 45000 + Math.random() * 105000;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (document.hidden || live) { schedule(); return; }
+      toast();
+      schedule();
+    }, gap);
+  }
+
+  return {
+    init() {
+      const p = location.pathname;
+      if (/^\/(admin|telegram)/.test(p) || document.body.hasAttribute('data-no-activity')) return;
+      if (document.querySelector('#bbTgNav')) return;   // mini-app shell has its own UI
+      schedule();
+    }
+  };
+})();
+
 async function bootCommon() {
   if (window.PAGE_I18N) { for (const l of Object.keys(PAGE_I18N)) { I18N[l] = I18N[l] || {}; Object.assign(I18N[l], PAGE_I18N[l]); } }
   // translate the page synchronously at DOMContentLoaded — before first paint (no EN flash)
@@ -1691,6 +1766,7 @@ async function bootCommon() {
   loadTicker();
   Chat.init();
   PWA.init();
+  ActivityPops.init();
   // any element with data-open-chat opens the support live chat (Smartsupp or built-in)
   document.addEventListener('click', async e => {
     const t = e.target.closest('[data-open-chat]');
