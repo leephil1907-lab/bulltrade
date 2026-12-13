@@ -15,6 +15,7 @@ node tests/hardening.js            # request hardening (boots its own server)
 node tests/persistence.js          # cold-boot data contract
 node tests/google-auth.js          # Google sign-in, offline
 node tests/academy.js              # curriculum ⇄ page drift
+node tests/trade-render.js         # trading desk renders + responds (needs jsdom)
 BASE_URL=http://127.0.0.1:3161 node tests/links.js   # links, needs a running server
 ```
 
@@ -27,7 +28,7 @@ BASE_URL=http://127.0.0.1:3161 node tests/links.js   # links, needs a running se
 | API endpoints | 113 (62 of them POST) |
 | Server modules | 23 in `lib/` |
 | Languages | 7 (`en es fr pt de zh hi`), ~660 keys each |
-| Tests | links 115/0 · hardening 47/0 · persistence 31/0 · Google 37/0 · academy 29/0 · Telegram 4/4 |
+| Tests | links 114/0 · hardening 50/0 · trade render 38/0 · persistence 31/0 · Google 37/0 · academy 29/0 · Telegram 4/4 |
 | Runtime dependencies | 1 (`web-push`) |
 
 ---
@@ -53,9 +54,20 @@ BASE_URL=http://127.0.0.1:3161 node tests/links.js   # links, needs a running se
 | Page | Role | State |
 |---|---|---|
 | `/markets` | Live crypto/stocks/RWA/indices, categories, TV chips | Good; 1 missing key in 6 languages |
-| `/trade` | Order ticket, chart, depth, positions, history | **No `<h1>`** (P0-4); carries the simulated-execution notice |
+| `/trade` | Dealing desk: market watch + depth · chart · quote pair + order ticket · blotter · account bar | Rebuilt to the workstation layout (P0-4 fixed); carries the simulated-execution notice |
 | `/trading-bots` | Scout / Golden Horn / CMF / Apex | Good |
-| `/dashboard` | Overview, portfolio, quick actions | **Dead `/academy` link** (P0-2) |
+| `/dashboard` | Overview, portfolio, quick actions | Learn button fixed (P0-2) |
+
+**The desk.** `/trade` is a single shell with five CSS grid areas — market watch,
+chart, quote + ticket, blotter, account bar — laid out like a dealing workstation
+so the arrangement is familiar before anything is read. It re-flows rather than
+duplicating markup: three columns above 1100px, chart-across-then-watch-beside-
+ticket between 861 and 1100, one column below 860 with the chart first and the
+quote pair directly beneath it. Style lives in `premium.css` section 20 (injected
+with an mtime cache-bust), the wiring in `public/trade.html`. `tests/trade-render.js`
+runs the page in jsdom with canned payloads and asserts what a trader sees: 38
+checks covering the watchlist, bid/ask spread, depth ladder, blotter maths,
+account bar, quote-pair → ticket side switching, and the signed-out preview.
 
 ### Account, money, identity
 | Page | Role | State |
@@ -77,7 +89,12 @@ BASE_URL=http://127.0.0.1:3161 node tests/links.js   # links, needs a running se
 
 ### P0 — broken or risky, do first
 
-**P0-1 · Login has no rate limit.**
+Items marked ✅ were fixed on this branch; the rest are still open.
+
+**P0-1 · Login has no rate limit.** ✅ **Fixed.**
+`lib/ratelimit.js` now carries `POST /api/auth/login` (20/15 min per address,
+8/15 min per address+email), with three assertions in `tests/hardening.js`
+(50/0). The upload endpoints listed below are still open.
 `lib/ratelimit.js` defines 9 rules; `POST /api/auth/login` is not one of them. A
 limiter runs on every `/api` call but returns early when no rule matches
 (`lib/ratelimit.js:130,132`), so password guessing is unthrottled while signup,
@@ -87,16 +104,18 @@ forgot-password and Google are protected. Add `login` (ip 10/15 min) and
 `/api/academy/lesson` — each accepts an 8 MB body and writes to disk.
 *Effort: S (one file, plus a hardening test).*
 
-**P0-2 · The dashboard "Learn" button 404s.**
+**P0-2 · The dashboard "Learn" button 404s.** ✅ **Fixed.**
 `public/dashboard.html:149` links to `/academy`, which is not a route. It should
-be `/community#academy`. *Effort: XS.*
+be `/community#academy`; the academy section now carries `id="academy"` so the
+anchor lands. *Effort: XS.*
 
-**P0-3 · A page title ships raw HTML.**
+**P0-3 · A page title ships raw HTML.** ✅ **Fixed.**
 `public/avoid-scams.html` has `<title><i class="fas fa-triangle-exclamation"></i> Fraud Alert …`.
 Search results and the browser tab show the markup. Strip the icon; keep the
 wording. *Effort: XS.*
 
-**P0-4 · The trading page has no `<h1>`.**
+**P0-4 · The trading page has no `<h1>`.** ✅ **Fixed.** — the desk opens on an
+`<h1>Trading Terminal</h1>` above the shell.
 `public/trade.html` contains zero `<h1>` elements — the strongest on-page signal
 is missing on the page the business most wants ranked, and screen readers get no
 page heading. *Effort: XS.*
@@ -147,6 +166,15 @@ markets this site serves. Recompress (target < 600 kB) or offer a light version.
 operator, but the settings, users, KYC and ledger panels all live in one page
 that reloads as a whole. Split when it next needs a change; not urgent.
 *L.*
+
+**P1-7 · The new desk labels are English-only.** Rebuilding `/trade` introduced
+~18 labels that have no dictionary entry — Market Watch, Symbol, Bid, Ask,
+Opened, Mark, Commission, Spread, 24h, Balance, Equity, Margin, Free margin,
+Margin level, Floating P/L, Order ticket, Public preview. The core vocabulary
+(Bid / Ask / Margin level) is used untranslated in most retail terminals, but
+Market Watch, Order ticket and Opened should be added to all seven dictionaries.
+The markup already carries ids and plain-text labels, so this is a data change in
+`i18n-pages.js`, not a page change. *S.*
 
 ### P2 — performance and polish
 
