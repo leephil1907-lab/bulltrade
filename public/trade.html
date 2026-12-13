@@ -19,90 +19,6 @@
 <link href="/assets/css/fonts.css?v=2" rel="stylesheet"/>
 <link href="/assets/css/fontawesome.css?v=2" rel="stylesheet"/>
 <link href="/assets/css/main.css?v=39" rel="stylesheet"/>
-<style>
-    .trade-layout { display: grid; grid-template-columns: 250px minmax(0,1fr) 350px; gap: 16px; align-items: start; }
-    .asset-list { max-height: 560px; overflow-y: auto; }
-    .asset-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; cursor: pointer; transition: background .15s; }
-    .asset-row:hover { background: rgba(27,169,75,.07); }
-    .asset-row.selected { background: rgba(27,169,75,.12); outline: 1px solid rgba(27,169,75,.45); }
-    .asset-row b { font-family: var(--font-head); font-size: 13.5px; display: block; line-height: 1.15; }
-    .asset-row small { color: var(--ink-dim); font-size: 11px; }
-    .asset-row .ar-price { margin-left: auto; text-align: right; }
-    .asset-row .ar-price b { color: var(--ink); font-size: 12.5px; }
-    .chart-panel { background: var(--card-solid); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-    .chart-head { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-    .big-price { font-family: var(--font-head); font-size: 26px; font-weight: 700; }
-    .tf-btn { font-family: var(--font-head); font-size: 12px; font-weight: 700; background: none; border: 1px solid var(--line); color: var(--ink-soft); border-radius: 7px; padding: 5px 11px; cursor: pointer; }
-    .tf-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
-    .chart-box { height: 520px; position: relative; }
-    .mode-switch { display: flex; background: var(--bg-soft); border-radius: 12px; padding: 4px; border: 1px solid var(--line); }
-    .mode-switch button { flex: 1; border: none; background: none; color: var(--ink-soft); font-family: var(--font-head); font-weight: 700; font-size: 13px; padding: 9px 12px; border-radius: 9px; cursor: pointer; transition: all .2s; }
-    .mode-switch button.active-demo { background: linear-gradient(135deg,#0053e2,#2E91FC); color: #fff; }
-    .mode-switch button.active-live { background: var(--green); color: #fff; }
-    .ob-side { display: flex; flex-direction: column; gap: 1px; }
-    .ob-head, .ob-row { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr); gap: 8px; }
-    .ob-head { padding: 0 8px 6px; }
-    .ob-row { padding: 3px 8px; font-size: 12px; position: relative; border-radius: 4px; overflow: hidden; }
-    .ob-row .ob-bar { position: absolute; top: 0; bottom: 0; right: 0; opacity: .13; border-radius: 4px; }
-    .ob-row.ask { color: var(--red); } .ob-row.ask .ob-bar { background: var(--red); }
-    .ob-row.bid { color: var(--green-deep); } .ob-row.bid .ob-bar { background: var(--green-deep); }
-    .ob-row span { position: relative; z-index: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-    .ob-row:hover { background: rgba(63,20,12,.05); }
-    .ob-row .ob-s { text-align: right; color: var(--ink-soft); } .ob-row .ob-t { text-align: right; color: var(--ink-dim); }
-    .ob-mid { text-align: center; padding: 6px 0; font-size: 17px; font-weight: 800; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); margin: 4px 0; }
-    .tape-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr) minmax(0,.9fr); gap: 8px; font-size: 12px; padding: 3px 8px; border-radius: 4px; font-family: var(--font-head); }
-    .tape-row span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-    .tape-row .t-p { text-align: right; font-weight: 700; }
-    .tape-row.up .t-p { color: var(--green-deep); } .tape-row.down .t-p { color: var(--red); }
-    .tape-row .t-t { color: var(--ink-dim); }
-    .tape-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr) minmax(0,.9fr); gap: 8px; padding: 0 8px 6px; }
-    @media (max-width: 720px) { #obGrid { grid-template-columns: 1fr !important; } }
-    .side-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    .side-tabs button { padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-soft); color: var(--ink-soft); font-family: var(--font-head); font-weight: 700; font-size: 15px; cursor: pointer; }
-    .side-tabs button.buy.active { background: var(--green); color: #fff; border-color: transparent; }
-    .side-tabs button.sell.active { background: var(--red); color: #fff; border-color: transparent; }
-    .lev-slider { width: 100%; accent-color: var(--green); }
-    .order-summary { background: var(--bg-soft); border-radius: 10px; padding: 12px 14px; font-size: 12.5px; font-family: var(--font-head); }
-    .order-summary div { display: flex; justify-content: space-between; padding: 3px 0; color: var(--ink-soft); }
-    .pos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-    .pos-card { background: #fff; border: 1px solid var(--line-soft); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow-soft); }
-    .pos-card .pc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .pos-card .row { display: flex; justify-content: space-between; font-size: 12.5px; font-family: var(--font-head); padding: 2.5px 0; color: var(--ink-soft); }
-    .pnl-big { font-family: var(--font-head); font-weight: 700; font-size: 19px; }
-    .kyc-lock { text-align: center; padding: 34px 18px; }
-    /* standard order-ticket layout: titled head, padded body, sticky CTA on phones */
-    #orderPanel { padding: 0; overflow: hidden; }
-    .op-head { padding: 16px 19px 13px; background: linear-gradient(135deg, #fff, #fbf7ef); border-bottom: 1px solid var(--line); }
-    .op-kicker { display: block; font-family: var(--font-head); font-size: 10px; letter-spacing: 1.7px; text-transform: uppercase; color: var(--ink-dim); font-weight: 700; margin-bottom: 4px; }
-    .op-body { padding: 16px 19px 18px; }
-    .ot-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; margin-bottom: 15px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-soft); }
-    .ot-seg button { border: 0; background: none; padding: 8px; border-radius: 8px; cursor: pointer; font-family: var(--font-head); font-weight: 700; font-size: 13px; color: var(--ink-soft); transition: .15s; }
-    .ot-seg button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 5px rgba(63,20,12,.14); }
-    #orderAmount { font-size: 19px; font-weight: 700; padding: 13px 14px; }
-    #levVal { display: inline-flex; align-items: center; padding: 2px 11px; border-radius: 20px; background: rgba(27,169,75,.1); border: 1px solid rgba(27,169,75,.22); font-family: var(--font-head); }
-    /* leverage presets as a ladder: one track, four stops, the active stop lit */
-    .lev-ladder { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 14px 0 7px; }
-    .lev-ladder::before { content: ''; position: absolute; top: 6px; left: 12.5%; right: 12.5%; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(211,168,119,.5), rgba(27,169,75,.4)); }
-    .lev-ladder button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; font-family: var(--font-head); font-weight: 700; font-size: 13px; color: var(--ink-soft); transition: color .16s ease; }
-    .lev-ladder button i { width: 11px; height: 11px; border-radius: 50%; background: var(--bg); border: 2px solid #d9c9b2; box-shadow: 0 0 0 3px var(--bg); transition: background .16s ease, border-color .16s ease, box-shadow .16s ease; }
-    .lev-ladder button b { font-weight: 700; letter-spacing: .3px; }
-    .lev-ladder button:hover { color: var(--ink); }
-    .lev-ladder button:hover i { border-color: var(--green); }
-    .lev-ladder button.active { color: var(--green-deep); }
-    .lev-ladder button.active i { background: var(--green); border-color: var(--green); box-shadow: 0 0 0 3px rgba(27,169,75,.18); }
-    .lev-ladder button.off { opacity: .35; cursor: not-allowed; }
-    .order-summary { border: 1px solid var(--line); background: #fbfaf7; }
-    .order-summary div { padding: 5px 0; }
-    #placeBtn { margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; font-size: 14px; box-shadow: 0 10px 24px rgba(27,169,75,.26); }
-    @media (max-width: 1200px) { .trade-layout { grid-template-columns: 1fr; } .asset-list { max-height: 260px; } .chart-box { height: 340px; } }
-    @media (max-width: 640px) {
-      .chart-box { height: 260px; }
-      .chart-head { gap: 9px; padding: 12px 14px; }
-      .big-price { font-size: 21px; }
-      .op-head, .op-body { padding-left: 15px; padding-right: 15px; }
-      #placeBtn { position: sticky; bottom: 8px; z-index: 6; }
-    }
-  </style>
 <script>document.documentElement.classList.add('js')</script>
   <meta name="robots" content="index, follow, max-image-preview:large"/>
   <link rel="canonical" href="__SITE_URL__/trade"/>
@@ -117,16 +33,22 @@
 <body>
 <header class="site-header" id="site-header"></header>
 <div class="ticker-bar"><div class="ticker-track" id="tickerTrack"></div></div>
-<section class="section-tight reveal">
+<section class="term-section reveal">
 <div class="container-wide">
-<!-- top bar -->
-<div class="flex-between mb-2">
-<div class="crumbs" style="margin:0"><a data-i18n="mkt.s1" href="/">Home</a> · <a data-i18n="nav.markets" href="/markets">Markets</a> · Trading Terminal</div>
+
+<!-- page head -->
+<div class="term-head">
+<div>
+<div class="crumbs"><a data-i18n="mkt.s1" href="/">Home</a> · <a data-i18n="nav.markets" href="/markets">Markets</a> · Trading Terminal</div>
+<h1>Trading Terminal</h1>
+<p>Live crypto, stocks, forex, indices and real-world assets on one desk. Demo balance from the moment you sign up, live book after KYC — every fill priced off the same feed.</p>
+</div>
 <div class="mode-switch" style="min-width:250px">
 <button class="active-demo" id="modeDemo"><i class="fas fa-flask"></i> DEMO</button>
 <button id="modeLive"><i class="fas fa-bolt"></i> LIVE</button>
 </div>
 </div>
+
 <!-- terminal navigation (product areas, underline tabs) -->
 <div class="term-nav">
 <a class="active" href="/trade"><i class="fas fa-chart-candlestick"></i> Terminal</a>
@@ -135,177 +57,215 @@
 <a href="/trading-bots"><i class="fas fa-robot"></i> Bots</a>
 <a href="/sessions"><i class="fas fa-clock"></i> Sessions</a>
 </div>
-<div class="alert alert-info" id="demoBanner" style="display:flex;align-items:center;gap:10px">
+
+<div class="alert alert-info" id="demoBanner" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
 <i class="fas fa-flask" style="font-size:17px"></i>
 <span data-i18n-html="trd.h1"><b>Demo Mode</b> — practice with <span data-usd="10000">$10,000</span> virtual funds. Switch to LIVE (KYC required) when you're ready.</span>
 <button class="btn btn-outline btn-sm" id="resetDemoBtn" style="margin-left:auto"><i class="fas fa-rotate"></i><span data-i18n="trd.s2">Reset Demo</span></button>
 </div>
-<div class="trade-layout">
-<!-- asset list + market feed -->
-<div>
-<div class="card" style="padding:14px;margin-bottom:16px">
-<input class="input" id="assetSearch" placeholder="Search asset…" data-i18n-ph="trd.searchPh" style="margin-bottom:10px;padding:9px 12px"/>
-<div class="tab-bar" id="assetCats" style="margin-bottom:10px">
-<button class="tab-btn active" data-cat="crypto" data-i18n="idx.s11">Crypto</button>
-<button class="tab-btn" data-cat="stocks" data-i18n="idx.s12">Stocks</button>
-<button class="tab-btn" data-cat="forex"><i class="fas fa-money-bill-transfer"></i> Forex</button>
-<button class="tab-btn" data-cat="rwa">RWA</button>
-<button class="tab-btn" data-cat="indices" data-i18n="trd.s3">Idx</button>
-</div>
-<div class="mkt-cat-pick"><span>Asset group</span>
-<select class="input" id="assetCatSelect">
-<option value="crypto">Crypto</option>
-<option value="stocks">Stocks</option>
-<option value="forex">Forex</option>
-<option value="rwa">RWA</option>
-<option value="indices">Indices</option>
-</select></div>
-<div class="asset-list" id="assetList"><div class="skeleton" style="height:300px"></div></div>
-</div>
-<!-- CoinGecko-style live feed -->
-<div class="card" style="padding:14px">
-<div class="flex-between" style="margin-bottom:10px">
-<b class="font-head" style="font-size:13px;letter-spacing:1px;text-transform:uppercase"><i class="fas fa-bolt" style="color:var(--gold)"></i><span data-i18n="trd.s4">Live Market Feed</span></b>
-<a class="muted small" data-i18n="trd.s5" href="/markets">All →</a>
-</div>
-<div id="feedList"><span class="skeleton" style="width:100%;height:200px"></span></div>
-</div>
-</div>
-<!-- chart -->
-<div>
-<div class="chart-panel">
-<div class="chart-head">
-<div class="asset-cell" id="headAsset"></div>
-<div style="display:flex;align-items:center;gap:10px">
-<div>
-<div class="big-price" id="headPrice">—</div>
-<div class="num" id="headChg" style="font-size:13px">—</div>
-</div>
-<button class="tf-btn" id="headStar" title="Add to watchlist" style="flex:0 0 auto"><i class="fas fa-star"></i></button>
-</div>
-<div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-<div id="indBar" style="display:flex;gap:4px" title="Indicators">
-<button class="tf-btn" data-ind="ma">MA</button>
-<button class="tf-btn" data-ind="ema">EMA</button>
-<button class="tf-btn" data-ind="bb">BOLL</button>
-<button class="tf-btn active" data-ind="vol">VOL</button>
-<button class="tf-btn" data-ind="rsi">RSI</button>
-<button class="tf-btn" data-ind="macd">MACD</button>
-</div>
-<div id="tfBar" style="display:flex;gap:6px">
-<button class="tf-btn" data-tf="1D">1D</button>
-<button class="tf-btn active" data-tf="1W">1W</button>
-<button class="tf-btn" data-tf="1M">1M</button>
-<button class="tf-btn" data-tf="3M">3M</button>
-<button class="tf-btn" data-tf="1Y">1Y</button>
-</div>
-<button class="tf-btn" id="alertBell" title="Set price alert for this asset"><i class="fas fa-bell"></i><span data-i18n="trd.s6">Alert</span></button>
-</div>
-</div>
-<div class="chart-box"><canvas id="chartCv"></canvas></div>
-</div>
-</div>
-<!-- order book + time & sales -->
-<div class="card" id="orderBookCard" style="padding:14px 16px">
-<div class="flex-between" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
-<b class="font-head" data-i18n-html="trd.h30" style="font-size:15px">Order Book — <span id="obSym" style="color:var(--gold)"></span></b>
-<span class="badge badge-blue" data-i18n-html="trd.h31">Spread: <span id="obSpread" class="num">—</span></span>
-</div>
-<div id="obGrid">
-<div>
-<div class="ob-head muted small">
-<span data-i18n="idx.s16">Price</span><span class="ob-s" style="text-align:right" data-i18n="trd.obSize">Size</span><span class="ob-t" style="text-align:right" data-i18n="trd.obTotal">Total</span>
-</div>
-<div id="obAsks" class="ob-side"></div>
-<div class="ob-mid num" id="obMid">—</div>
-<div id="obBids" class="ob-side"></div>
-<div class="ob-ratio" id="obRatio" title="Buy vs sell depth">
-  <div class="obr-b" id="obRatioB" style="width:50%"><span id="obRatioBL">B —</span></div>
-  <div class="obr-s" id="obRatioS" style="width:50%"><span id="obRatioSL">S —</span></div>
-</div>
-</div>
-<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px">
-<div class="ob-head muted small" style="font-weight:700;letter-spacing:.5px">
-<span data-i18n="trd.obTape">TIME &amp; SALES</span><span style="text-align:right" data-i18n="idx.s16">Price</span><span style="text-align:right" data-i18n="trd.obSize">Size</span>
-</div>
-<div id="obTape" style="max-height:260px;overflow:hidden"></div>
-</div>
-</div>
-</div>
-<!-- order form -->
-<div class="card" id="orderPanel">
-<div class="op-head">
-<span class="op-kicker">Order ticket</span>
-<div class="flex-between" style="gap:10px;flex-wrap:wrap">
-<b class="font-head" data-i18n="trd.s10" style="font-size:18px">Place Order</b>
-<span style="display:flex;gap:6px;align-items:center">
-<button class="btn btn-gold btn-sm" id="swapBtn" title="Instantly swap one coin for another"><i class="fas fa-exchange-alt"></i><span data-i18n="trd.s11">Swap Coins</span></button>
-<span class="badge badge-gold" id="walletBadge">—</span>
-</span>
-</div>
-</div>
-<div class="op-body">
-<div class="side-tabs">
-<button class="buy active" data-i18n="trd.s12" id="sideBuy">Buy / Long</button>
-<button class="sell" data-i18n="trd.s13" id="sideSell">Sell / Short</button>
-</div>
-<div class="ot-seg" id="otTabs">
-<button class="tab-btn active" data-i18n="trd.s14" data-ot="market" style="flex:1;text-align:center">Market</button>
-<button class="tab-btn" data-i18n="trd.s15" data-ot="limit" style="flex:1;text-align:center">Limit</button>
-</div>
-<div class="field" id="limitField" style="display:none">
-<label data-i18n="trd.s16">Limit price (USD)</label>
-<input class="input num" id="limitPrice" placeholder="0.00" step="any" type="number"/>
-</div>
-<div class="field">
-<label data-i18n="trd.s17">Amount (USD)</label>
-<input class="input num" data-i18n-ph="trd.amtPh" id="orderAmount" min="10" placeholder="Min. $10 (USD)" step="any" type="number"/>
-<div class="qsize" id="sizeQuick">
-<button data-size="0.25" type="button">25%</button>
-<button data-size="0.5" type="button">50%</button>
-<button data-size="0.75" type="button">75%</button>
-<button data-size="max" type="button">Max</button>
-</div>
-<div class="hint" data-i18n="trd.s18" id="qtyHint">≈ 0 units</div>
-<div class="hint" id="availHint"></div>
-</div>
-<div class="field">
-<label data-i18n-html="trd.h19">Leverage: <b id="levVal" style="color:var(--gold)">1×</b></label>
-<input class="lev-slider" id="levSlider" max="20" min="1" type="range" value="1"/>
-<div class="lev-ladder" id="levQuick" role="group" aria-label="Leverage presets">
-<button class="active" data-lev="1" type="button"><i aria-hidden="true"></i><b>1×</b></button>
-<button data-lev="2" type="button"><i aria-hidden="true"></i><b>2×</b></button>
-<button data-lev="5" type="button"><i aria-hidden="true"></i><b>5×</b></button>
-<button data-lev="10" type="button"><i aria-hidden="true"></i><b>10×</b></button>
-</div>
-<div class="muted small" style="display:flex;justify-content:space-between"><span>1×</span><span id="levMax">20×</span></div>
-</div>
-<div class="form-row">
-<div class="field"><label data-i18n-html="trd.h20">Take profit <small class="muted">(optional)</small></label><input class="input num" id="tpInput" placeholder="TP price" data-i18n-ph="trd.tpPh" step="any" type="number"/></div>
-<div class="field"><label data-i18n-html="trd.h21">Stop loss <small class="muted">(optional)</small></label><input class="input num" id="slInput" placeholder="SL price" data-i18n-ph="trd.slPh" step="any" type="number"/></div>
-</div>
-<div class="order-summary mb-2">
-<div><span data-i18n="trd.s22">Order value</span><b data-usd="0" id="sumNotional">$0.00</b></div>
-<div><span data-i18n="trd.s23">Margin required</span><b data-usd="0" id="sumMargin">$0.00</b></div>
-<div><span data-i18n="trd.s24">Est. fee (0.1%)</span><b data-usd="0" id="sumFee">$0.00</b></div>
-<div><span data-i18n="trd.s25">Liquidation ≈</span><b id="sumLiq">—</b></div>
-</div>
-<div class="exec-note"><i class="fas fa-circle-info"></i><span data-i18n="trd.simExec">Simulated execution — orders fill on Bullhorn's internal book at the price shown. No exchange or broker receives them, and fills are not real market trades.</span></div>
-<button class="btn btn-green btn-block btn-lg" id="placeBtn"><i class="fas fa-bolt"></i><span data-i18n="trd.s12">Buy / Long</span></button>
-<p class="muted small text-center mt-1" data-i18n-html="trd.h26">By trading you accept the <a href="/legal?p=disclaimer">Risk Disclosure</a>. Live trading requires KYC.</p>
-</div>
-</div>
-</div>
-<!-- positions / orders / history -->
-<div class="mt-2">
-<div class="tab-bar" id="bookTabs">
-<button class="tab-btn active" data-bt="positions" data-i18n-html="trd.h27">Open Positions (<span id="cntPos">0</span>)</button>
-<button class="tab-btn" data-bt="orders" data-i18n-html="trd.h28">Open Orders (<span id="cntOrd">0</span>)</button>
-<button class="tab-btn" data-bt="history" data-i18n="trd.s29">Trade History</button>
-</div>
-<div class="pos-grid" id="bookPositions"><div class="card"><span class="skeleton" style="width:100%;height:92px"></span></div><div class="card"><span class="skeleton" style="width:100%;height:92px"></span></div><div class="card"><span class="skeleton" style="width:100%;height:92px"></span></div></div>
-<div id="bookOrders" style="display:none"></div>
-<div id="bookHistory" style="display:none"></div>
+
+<!-- the desk -->
+<div class="terminal" id="terminal">
+
+  <div class="term-bar">
+    <span class="term-brand"><i class="fas fa-terminal"></i> Bullhorn Terminal</span>
+    <span class="term-live">Live prices</span>
+    <span class="term-clock" id="termClock">—</span>
+    <span class="term-acct" id="walletBadge"><i class="fas fa-wallet"></i> —</span>
+  </div>
+
+  <div class="trade-layout">
+
+    <!-- ================= market watch ================= -->
+    <aside class="term-panel mw-panel" aria-label="Market watch">
+      <div class="panel-head">
+        <b><i class="fas fa-list-ul"></i> Market Watch</b>
+        <a class="panel-link" href="/markets">All markets →</a>
+      </div>
+      <div class="mw-search">
+        <i class="fas fa-magnifying-glass"></i>
+        <input aria-label="Search asset" data-i18n-ph="trd.searchPh" id="assetSearch" placeholder="Search asset…" type="search"/>
+      </div>
+      <div class="mw-cats" id="assetCats">
+        <button class="tab-btn active" data-cat="crypto" data-i18n="idx.s11">Crypto</button>
+        <button class="tab-btn" data-cat="stocks" data-i18n="idx.s12">Stocks</button>
+        <button class="tab-btn" data-cat="forex"><i class="fas fa-money-bill-transfer"></i> Forex</button>
+        <button class="tab-btn" data-cat="rwa">RWA</button>
+        <button class="tab-btn" data-cat="indices" data-i18n="trd.s3">Idx</button>
+      </div>
+      <div class="mkt-cat-pick"><span>Asset group</span>
+        <select aria-label="Asset group" class="input" id="assetCatSelect">
+          <option value="crypto">Crypto</option>
+          <option value="stocks">Stocks</option>
+          <option value="forex">Forex</option>
+          <option value="rwa">RWA</option>
+          <option value="indices">Indices</option>
+        </select>
+      </div>
+      <div class="mw-cols"><span>Symbol</span><span>Bid</span><span>Ask</span></div>
+      <div class="asset-list" id="assetList"><div class="skeleton" style="height:280px"></div></div>
+
+      <!-- depth ladder + time &amp; sales -->
+      <div class="mw-book" id="orderBookCard">
+        <div class="panel-head">
+          <b data-i18n-html="trd.h30">Order Book — <span id="obSym" style="color:var(--gold-deep)"></span></b>
+          <span class="badge badge-blue" data-i18n-html="trd.h31">Spread: <span class="num" id="obSpread">—</span></span>
+        </div>
+        <div id="obGrid">
+          <div class="ob-head muted">
+            <span data-i18n="idx.s16">Price</span><span class="ob-s" data-i18n="trd.obSize">Size</span><span class="ob-t" data-i18n="trd.obTotal">Total</span>
+          </div>
+          <div class="ob-side" id="obAsks"></div>
+          <div class="ob-mid num" id="obMid">—</div>
+          <div class="ob-side" id="obBids"></div>
+          <div class="ob-ratio" id="obRatio" title="Buy vs sell depth">
+            <div class="obr-b" id="obRatioB" style="width:50%"><span id="obRatioBL">B —</span></div>
+            <div class="obr-s" id="obRatioS" style="width:50%"><span id="obRatioSL">S —</span></div>
+          </div>
+        </div>
+        <button aria-controls="obTape" aria-expanded="false" class="tape-toggle" id="tapeToggle" type="button">
+          <span data-i18n="trd.obTape">TIME &amp; SALES</span><i class="fas fa-chevron-down" aria-hidden="true"></i>
+        </button>
+        <div class="ob-tape" id="obTape" hidden></div>
+      </div>
+    </aside>
+
+    <!-- ================= chart ================= -->
+    <section class="term-panel chart-panel" aria-label="Price chart">
+      <div class="chart-head">
+        <div class="asset-cell" id="headAsset"></div>
+        <div>
+          <div class="big-price" id="headPrice">—</div>
+          <div class="num" id="headChg">—</div>
+        </div>
+        <div class="chart-actions">
+          <button aria-label="Add to watchlist" class="tb-ico" id="headStar" title="Add to watchlist"><i class="fas fa-star"></i></button>
+          <button class="tb-ico" id="alertBell" title="Set price alert for this asset"><i class="fas fa-bell"></i><span data-i18n="trd.s6">Alert</span></button>
+        </div>
+      </div>
+      <div class="chart-sub">
+        <div class="grp" id="tfBar">
+          <button class="tf-btn" data-tf="1D">1D</button>
+          <button class="tf-btn active" data-tf="1W">1W</button>
+          <button class="tf-btn" data-tf="1M">1M</button>
+          <button class="tf-btn" data-tf="3M">3M</button>
+          <button class="tf-btn" data-tf="1Y">1Y</button>
+        </div>
+        <span class="sep" aria-hidden="true"></span>
+        <div class="grp" id="indBar" title="Indicators">
+          <button class="tf-btn" data-ind="ma">MA</button>
+          <button class="tf-btn" data-ind="ema">EMA</button>
+          <button class="tf-btn" data-ind="bb">BOLL</button>
+          <button class="tf-btn active" data-ind="vol">VOL</button>
+          <button class="tf-btn" data-ind="rsi">RSI</button>
+          <button class="tf-btn" data-ind="macd">MACD</button>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="chartCv"></canvas></div>
+      <div class="chart-strip" id="chartStrip"></div>
+    </section>
+
+    <!-- ================= quote + order ticket ================= -->
+    <aside class="side-panel" aria-label="Order ticket">
+      <div class="term-panel quote-card">
+        <div class="quote-pair">
+          <button class="qp sell" id="qpSell" type="button"><span>Sell</span><b id="qpSellPx">—</b></button>
+          <button class="qp buy" id="qpBuy" type="button"><span>Buy</span><b id="qpBuyPx">—</b></button>
+        </div>
+        <div class="quote-meta"><span id="qpSpread">Spread —</span><span id="qpChg">24h —</span></div>
+      </div>
+
+      <div class="term-panel" id="orderPanel">
+        <div class="op-head">
+          <span class="op-kicker">Order ticket</span>
+          <div class="op-head-row">
+            <b class="op-title" data-i18n="trd.s10">Place Order</b>
+            <button class="op-swap" id="swapBtn" title="Instantly swap one coin for another" type="button"><i class="fas fa-exchange-alt"></i><span data-i18n="trd.s11">Swap Coins</span></button>
+          </div>
+        </div>
+        <div class="op-body">
+          <div class="side-tabs">
+            <button class="buy active" data-i18n="trd.s12" id="sideBuy">Buy / Long</button>
+            <button class="sell" data-i18n="trd.s13" id="sideSell">Sell / Short</button>
+          </div>
+          <div class="ot-seg" id="otTabs">
+            <button class="tab-btn active" data-i18n="trd.s14" data-ot="market">Market</button>
+            <button class="tab-btn" data-i18n="trd.s15" data-ot="limit">Limit</button>
+          </div>
+          <div class="field" id="limitField" style="display:none">
+            <label data-i18n="trd.s16" for="limitPrice">Limit price (USD)</label>
+            <input class="input num" id="limitPrice" placeholder="0.00" step="any" type="number"/>
+          </div>
+          <div class="field">
+            <label data-i18n="trd.s17" for="orderAmount">Amount (USD)</label>
+            <input class="input num" data-i18n-ph="trd.amtPh" id="orderAmount" min="10" placeholder="Min. $10 (USD)" step="any" type="number"/>
+            <div class="qsize" id="sizeQuick">
+              <button data-size="0.25" type="button">25%</button>
+              <button data-size="0.5" type="button">50%</button>
+              <button data-size="0.75" type="button">75%</button>
+              <button data-size="max" type="button">Max</button>
+            </div>
+            <div class="hint" data-i18n="trd.s18" id="qtyHint">≈ 0 units</div>
+            <div class="hint" id="availHint"></div>
+          </div>
+          <div class="field">
+            <label data-i18n-html="trd.h19" for="levSlider">Leverage: <b id="levVal" style="color:var(--gold-deep)">1×</b></label>
+            <input class="lev-slider" id="levSlider" max="20" min="1" type="range" value="1"/>
+            <div aria-label="Leverage presets" class="lev-ladder" id="levQuick" role="group">
+              <button class="active" data-lev="1" type="button"><i aria-hidden="true"></i><b>1×</b></button>
+              <button data-lev="2" type="button"><i aria-hidden="true"></i><b>2×</b></button>
+              <button data-lev="5" type="button"><i aria-hidden="true"></i><b>5×</b></button>
+              <button data-lev="10" type="button"><i aria-hidden="true"></i><b>10×</b></button>
+            </div>
+            <div class="muted small" style="display:flex;justify-content:space-between"><span>1×</span><span id="levMax">20×</span></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label data-i18n-html="trd.h20" for="tpInput">Take profit <small class="muted">(optional)</small></label><input class="input num" data-i18n-ph="trd.tpPh" id="tpInput" placeholder="TP price" step="any" type="number"/></div>
+            <div class="field"><label data-i18n-html="trd.h21" for="slInput">Stop loss <small class="muted">(optional)</small></label><input class="input num" data-i18n-ph="trd.slPh" id="slInput" placeholder="SL price" step="any" type="number"/></div>
+          </div>
+          <div class="order-summary mb-2">
+            <div><span data-i18n="trd.s22">Order value</span><b data-usd="0" id="sumNotional">$0.00</b></div>
+            <div><span data-i18n="trd.s23">Margin required</span><b data-usd="0" id="sumMargin">$0.00</b></div>
+            <div><span data-i18n="trd.s24">Est. fee (0.1%)</span><b data-usd="0" id="sumFee">$0.00</b></div>
+            <div><span data-i18n="trd.s25">Liquidation ≈</span><b id="sumLiq">—</b></div>
+          </div>
+          <div class="exec-note"><i class="fas fa-circle-info"></i><span data-i18n="trd.simExec">Simulated execution — orders fill on Bullhorn's internal book at the price shown. No exchange or broker receives them, and fills are not real market trades.</span></div>
+          <button class="btn btn-green btn-block btn-lg" id="placeBtn"><i class="fas fa-bolt"></i><span data-i18n="trd.s12">Buy / Long</span></button>
+          <p class="muted small text-center mt-1" data-i18n-html="trd.h26">By trading you accept the <a href="/legal?p=disclaimer">Risk Disclosure</a>. Live trading requires KYC.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================= blotter ================= -->
+    <section class="term-panel books-panel" aria-label="Positions, orders and history">
+      <div class="books-head">
+        <div class="tab-bar" id="bookTabs">
+          <button class="tab-btn active" data-bt="positions" data-i18n-html="trd.h27">Open Positions (<span id="cntPos">0</span>)</button>
+          <button class="tab-btn" data-bt="orders" data-i18n-html="trd.h28">Open Orders (<span id="cntOrd">0</span>)</button>
+          <button class="tab-btn" data-bt="history" data-i18n="trd.s29">Trade History</button>
+        </div>
+        <span class="books-meta" id="bookMeta">—</span>
+      </div>
+      <div id="bookPositions"><div class="skeleton" style="width:100%;height:96px"></div></div>
+      <div id="bookOrders" style="display:none"></div>
+      <div id="bookHistory" style="display:none"></div>
+    </section>
+
+  </div>
+
+  <!-- account bar: balance, equity, margin, free margin, margin level -->
+  <div class="term-status">
+    <a class="ts-cta" id="acctCta" href="/signup"><i class="fas fa-bolt"></i><span>Start free — $10k demo</span></a>
+    <div class="ts-metrics">
+      <div class="ts-m"><span>Balance</span><b class="num" id="acctBalance">—</b></div>
+      <div class="ts-m"><span>Equity</span><b class="num" id="acctEquity">—</b></div>
+      <div class="ts-m"><span>Margin</span><b class="num" id="acctMargin">—</b></div>
+      <div class="ts-m"><span>Free margin</span><b class="num" id="acctFree">—</b></div>
+      <div class="ts-m"><span>Margin level</span><b class="num" id="acctLevel">—</b></div>
+      <div class="ts-m"><span>Floating P/L</span><b class="num" id="acctPnl">—</b></div>
+    </div>
+  </div>
+
 </div>
 </div>
 </section>
@@ -320,7 +280,7 @@
     // candle chart, order book — with the order ticket locked behind a signup
     // card. No forced redirect; trading still requires an account.
     function showGuestBanner() {
-      const host = document.querySelector('.trade-layout');
+      const host = document.querySelector('.terminal') || document.querySelector('.trade-layout');
       if (!host || document.getElementById('guestPreviewBar')) return;
       const d = document.createElement('div');
       d.id = 'guestPreviewBar';
@@ -350,6 +310,11 @@
     }
 
     document.addEventListener('bb:ready', async () => {
+      // Boot once. The ticket and ticket controls are replaced wholesale for
+      // guests and for live accounts without KYC, so a second pass would bind
+      // listeners to elements that no longer exist.
+      if (window.__bbTradeBooted) return;
+      window.__bbTradeBooted = true;
       const guest = !BB.user;
       if (guest) showGuestBanner();
       let assets = [], asset = null, tf = '1W', cat = 'crypto', aquery = '';
@@ -358,6 +323,82 @@
       const params = new URLSearchParams(location.search);
       let selectedId = params.get('asset');
       const chart = new CandleChart($('#chartCv'));
+
+      // ---------- desk helpers ----------
+      // The mark is the mid price; the desk quotes a 0.08% spread around it —
+      // the same width the depth ladder is built from, so the numbers agree.
+      function bidAsk(a) {
+        if (!a || a.price == null) return [null, null];
+        const half = Math.max(a.price * 0.0008, 1e-8) / 2;
+        return [a.price - half, a.price + half];
+      }
+      function renderQuote() {
+        const sellPx = $('#qpSellPx'), buyPx = $('#qpBuyPx');
+        if (!sellPx || !buyPx) return;
+        const [bid, ask] = bidAsk(asset);
+        sellPx.textContent = bid == null ? '—' : BB.fmtPrice(bid);
+        buyPx.textContent = ask == null ? '—' : BB.fmtPrice(ask);
+        const sp = $('#qpSpread'), chg = $('#qpChg');
+        if (sp) sp.innerHTML = 'Spread <b>' + (bid == null ? '—' : BB.fmtPx(ask - bid)) + '</b>';
+        if (chg) chg.innerHTML = '24h <b class="' + (asset ? BB.chgClass(asset.changePct) : '') + '">' + (asset ? BB.fmtPct(asset.changePct) : '—') + '</b>';
+        const qs = $('#qpSell'), qb = $('#qpBuy');
+        if (qs) qs.classList.toggle('active', side === 'sell');
+        if (qb) qb.classList.toggle('active', side === 'buy');
+      }
+      // Instrument strip under the chart — flip symbols without going back to
+      // the watchlist. The active chip carries the current timeframe.
+      function renderStrip() {
+        const box = $('#chartStrip');
+        if (!box || !assets.length) return;
+        const quick = assets.filter(a => a.price != null)
+          .sort((a, b) => (b.marketCap || 0) - (a.marketCap || 0)).slice(0, 7);
+        box.innerHTML = quick.map(a => `
+          <button class="inst-tab ${asset && asset.id === a.id ? 'active' : ''}" data-inst="${a.id}" type="button">
+            ${BB.esc(a.symbol)}${asset && asset.id === a.id ? `<small>${tf}</small>` : ''}
+          </button>`).join('');
+        $$('#chartStrip .inst-tab').forEach(b => b.addEventListener('click', () => selectAsset(b.dataset.inst, true)));
+      }
+      function tickClock() {
+        const el = $('#termClock');
+        if (!el) return;
+        const d = new Date();
+        el.textContent = String(d.getUTCHours()).padStart(2, '0') + ':' +
+          String(d.getUTCMinutes()).padStart(2, '0') + ':' +
+          String(d.getUTCSeconds()).padStart(2, '0') + ' UTC';
+      }
+      // Account bar. Balance is equity less floating P/L, so the two always
+      // reconcile; margin level only means something while margin is in use.
+      function renderAccount() {
+        const eq = state && state.equity;
+        const set = (id, txt, cls) => {
+          const el = $(id);
+          if (!el) return;
+          el.textContent = txt;
+          if (cls !== undefined) el.className = 'num' + (cls ? ' ' + cls : '');
+        };
+        if (!eq) {
+          ['#acctBalance', '#acctEquity', '#acctMargin', '#acctFree', '#acctLevel', '#acctPnl'].forEach(id => set(id, '—', ''));
+        } else {
+          const equity = Number(eq.equity) || 0;
+          const unreal = Number(eq.unrealized) || 0;
+          const margin = Number(eq.marginUsed) || 0;
+          const free = Number(eq.free) || 0;
+          set('#acctBalance', BB.fmtUSD(equity - unreal));
+          set('#acctEquity', BB.fmtUSD(equity));
+          set('#acctMargin', BB.fmtUSD(margin));
+          set('#acctFree', BB.fmtUSD(free));
+          set('#acctLevel', margin > 0 ? (equity / margin * 100).toFixed(1) + '%' : '—');
+          set('#acctPnl', (unreal > 0 ? '+' : '') + BB.fmtUSD(unreal), unreal > 0 ? 'pos' : unreal < 0 ? 'neg' : '');
+        }
+        const badge = $('#walletBadge');
+        if (badge && !BB.user) badge.innerHTML = '<i class="fas fa-eye"></i> Public preview · demo';
+        const cta = $('#acctCta');
+        if (cta) {
+          if (!BB.user) { cta.href = '/signup'; cta.innerHTML = '<i class="fas fa-bolt"></i><span>Start free — $10k demo</span>'; }
+          else if (BB.user.kycStatus !== 'approved') { cta.href = '/kyc'; cta.innerHTML = '<i class="fas fa-id-card"></i><span>Verify to trade live</span>'; }
+          else { cta.href = '/funding'; cta.innerHTML = '<i class="fas fa-wallet"></i><span>Fund account</span>'; }
+        }
+      }
 
       // ---------- mode ----------
       function setMode(m) {
@@ -376,32 +417,33 @@
         if (r.ok) { BB.toast(r.message, 'success'); refreshAll(); }
       });
 
-      // ---------- CoinGecko-style live feed ----------
-      function renderFeed() {
-        const box = $('#feedList'); if (!box || !assets.length) return;
-        const feed = assets.filter(a => a.price != null).sort((a, b) => (b.marketCap || 0) - (a.marketCap || 0)).slice(0, 20);
-        box.innerHTML = feed.map(a => `
-          <div class="mini-quote" data-asset="${a.id}" style="cursor:pointer;padding:8px 2px">
-            ${BB.assetIcon(a, 24)}
-            <div><div class="mq-name" style="font-size:13px">${BB.esc(a.symbol)}</div></div>
-            <div class="mq-right"><div class="mq-price" style="font-size:12.5px">${BB.fmtPx(a.price)}</div>
-            <div class="mq-chg ${BB.chgClass(a.changePct)}" style="font-size:11.5px">${BB.chgIcon(a.changePct)} ${BB.fmtPct(a.changePct)}</div></div>
-          </div>`).join('');
-        $$('#feedList .mini-quote').forEach(el => el.addEventListener('click', () => selectAsset(el.dataset.asset)));
-      }
-
       // ---------- asset list ----------
       function renderAssetList() {
         let list = assets.filter(a => a.price != null);
         if (cat) list = list.filter(a => a.category === cat);
         if (aquery) { const q = aquery.toLowerCase(); list = list.filter(a => a.name.toLowerCase().includes(q) || a.symbol.toLowerCase().includes(q)); }
-        $('#assetList').innerHTML = list.map(a => `
-          <div class="asset-row ${asset && asset.id === a.id ? 'selected' : ''}" data-asset="${a.id}">
-            ${BB.assetIcon(a, 26)}
-            <div><b>${BB.esc(a.symbol)}</b><small>${BB.esc(a.name.slice(0, 16))}</small></div>
-            <div class="ar-price"><b class="${BB.chgClass(a.changePct)}">${BB.fmtPct(a.changePct)}</b><small class="num">${BB.fmtPx(a.price)}</small></div>
-          </div>`).join('') || '<div class="empty-state">No assets</div>';
-        $$('#assetList .asset-row').forEach(r => r.addEventListener('click', () => selectAsset(r.dataset.asset)));
+        $('#assetList').innerHTML = list.map(a => {
+          const [bid, ask] = bidAsk(a);
+          return `
+          <div class="asset-row ${asset && asset.id === a.id ? 'selected' : ''}" data-asset="${a.id}" role="button" tabindex="0">
+            <span class="ar-id">${BB.assetIcon(a, 18)}<span style="min-width:0"><b>${BB.esc(a.symbol)}</b><small class="${BB.chgClass(a.changePct)}">${BB.fmtPct(a.changePct)}</small></span></span>
+            <span class="ar-bid">${bid == null ? '—' : BB.fmtPrice(bid)}</span>
+            <span class="ar-ask">${ask == null ? '—' : BB.fmtPrice(ask)}</span>
+          </div>`;
+        }).join('') || (assets.some(a => a.price != null)
+          ? '<div class="empty-state" style="padding:22px 8px">No assets in this group.</div>'
+          : `<div class="feed-empty">
+               <i class="fas fa-satellite-dish"></i>
+               <b>Live feed syncing</b>
+               <span>Quotes arrive automatically — this desk re-checks every 15 seconds.</span>
+               <button class="btn btn-outline btn-sm" id="feedRetry"><i class="fas fa-rotate"></i> Check now</button>
+             </div>`);
+        const retry = $('#feedRetry');
+        if (retry) retry.addEventListener('click', () => { retry.disabled = true; refreshPrices().finally(() => { retry.disabled = false; }); });
+        $$('#assetList .asset-row').forEach(r => {
+          r.addEventListener('click', () => selectAsset(r.dataset.asset));
+          r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectAsset(r.dataset.asset); } });
+        });
       }
 
       async function selectAsset(id, keepTf) {
@@ -410,7 +452,6 @@
         if (!keepTf) tf = tf;
         renderAssetList();
         renderHead();
-        renderFeed();
         OrderBook.set(asset);
         await loadChart();
         updateQty();
@@ -442,7 +483,7 @@
       }
       function showCmfBanner() {
         if (!cmfPlan || !Array.isArray(cmfPlan.trades) || !cmfPlan.trades.length) return;
-        const host = document.querySelector('.trade-layout');
+        const host = document.querySelector('.terminal') || document.querySelector('.trade-layout');
         if (!host || document.getElementById('cmfPlanBar')) return;
         const n = cmfPlan.trades.length;
         const t = cmfPlan.trades[0];
@@ -477,14 +518,20 @@
 
       function renderHead() {
         if (!asset) return;
-        $('#headAsset').innerHTML = `${BB.assetIcon(asset, 34)}<div><b style="font-size:15px">${BB.esc(asset.name)}</b><span>${BB.esc(asset.symbol)} · ${asset.category.toUpperCase()}</span></div>`;
+        $('#headAsset').innerHTML = `${BB.assetIcon(asset, 30)}<div><b>${BB.esc(asset.name)}</b><span>${BB.esc(asset.symbol)} · ${asset.category.toUpperCase()}</span></div>`;
         $('#headPrice').textContent = BB.sym() + BB.fmtPrice(asset.price);
         $('#headChg').innerHTML = `<span class="${BB.chgClass(asset.changePct)}">${BB.chgIcon(asset.changePct)} ${BB.fmtPct(asset.changePct)} · 24h</span>`;
         $('#headStar').classList.toggle('active', (BB._watch || []).includes(asset.id));
         const levCap = maxLeverageFor(asset);
-        $('#levSlider').max = levCap;
-        $('#levMax').textContent = levCap + '×';
-        if (+$('#levSlider').value > levCap) { $('#levSlider').value = levCap; updateQty(); }
+        const slider = $('#levSlider');
+        if (slider) {
+          slider.max = levCap;
+          if (+slider.value > levCap) { slider.value = levCap; updateQty(); }
+        }
+        const levMax = $('#levMax');
+        if (levMax) levMax.textContent = levCap + '×';
+        renderQuote();
+        renderStrip();
       }
 
       async function loadChart() {
@@ -519,7 +566,6 @@
           if (fresh) { const old = asset.price; asset = fresh; if (old !== fresh.price) renderHead(); }
         }
         renderAssetList();
-        renderFeed();
         updateQty();
       }
 
@@ -582,14 +628,23 @@
       }));
       $('#sideBuy').addEventListener('click', () => setSide('buy'));
       $('#sideSell').addEventListener('click', () => setSide('sell'));
-      function setSide(s) {
+      function setSide(s, focusTicket) {
         side = s;
-        $('#sideBuy').className = 'buy' + (s === 'buy' ? ' active' : '');
-        $('#sideSell').className = 'sell' + (s === 'sell' ? ' active' : '');
+        const buyTab = $('#sideBuy'), sellTab = $('#sideSell');
+        if (!buyTab || !sellTab) return; // ticket replaced by the signup / KYC card
+        buyTab.className = 'buy' + (s === 'buy' ? ' active' : '');
+        sellTab.className = 'sell' + (s === 'sell' ? ' active' : '');
         const btn = $('#placeBtn');
         if (s === 'buy') { btn.className = 'btn btn-green btn-block btn-lg'; btn.innerHTML = '<i class="fas fa-bolt"></i> Buy / Long'; }
         else { btn.className = 'btn btn-danger btn-block btn-lg'; btn.innerHTML = '<i class="fas fa-bolt"></i> Sell / Short'; }
+        renderQuote();
         updateSummary();
+        // follow the selection into the ticket on narrow screens, where the
+        // quote pair and the ticket are no longer side by side
+        if (focusTicket && window.innerWidth <= 1100) {
+          const panel = $('#orderPanel');
+          if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
       }
       $$('#orderPanel [data-ot]').forEach(b => b.addEventListener('click', () => {
         $$('#orderPanel [data-ot]').forEach(x => x.classList.remove('active'));
@@ -697,6 +752,9 @@
         renderPositions(r.positions);
         renderOrders(r.orders);
         renderHistory(r.recentTrades);
+        renderAccount();
+        const meta = $('#bookMeta');
+        if (meta) meta.textContent = 'Updated ' + new Date().toLocaleTimeString('en-GB');
         if (mode === 'live' && BB.user && BB.user.kycStatus !== 'approved') renderKycLock();
       }
 
@@ -717,26 +775,27 @@
 
       function renderPositions(ps) {
         const box = $('#bookPositions');
-        if (!ps.length) { box.innerHTML = '<div class="card empty-state" style="grid-column:1/-1"><i class="fas fa-folder-open"></i>No open positions. Place your first order above!</div>'; return; }
-        box.innerHTML = ps.map(p => `
-          <div class="pos-card">
-            <div class="pc-top">
-              <div class="asset-cell" style="gap:8px">${BB.assetIcon(p, 24)}<div><b style="font-size:13.5px">${BB.esc(p.symbol)}</b><span>${p.side === 'buy' ? 'LONG' : 'SHORT'} · ${p.leverage}× · ${p.mode.toUpperCase()}</span></div></div>
-              <div style="display:flex;gap:5px">
-                <button class="btn btn-outline btn-sm" data-edit="${p.id}" title="Take-profit / Stop-loss / Trailing"><i class="fas fa-sliders"></i></button>
-                <button class="btn btn-danger btn-sm" data-close="${p.id}">Close</button>
-              </div>
-            </div>
-            <div class="row"><span>Size</span><b class="num">${p.qty.toFixed(6)}</b></div>
-            <div class="row"><span>Entry</span><b class="num">${BB.fmtPx(p.entry)}</b></div>
-            <div class="row"><span>Mark</span><b class="num">${BB.fmtPx(p.currentPrice)}</b></div>
-            <div class="row"><span>TP / SL</span><b class="num muted">${p.tp ? BB.sym() + BB.fmtPrice(p.tp) : '—'} / ${p.sl ? BB.sym() + BB.fmtPrice(p.sl) : '—'}${p.trailPct ? ` <span class="badge badge-green" style="margin-left:4px">TRAIL ${p.trailPct}%</span>` : ''}</b></div>
-            <div class="row"><span>Liq. price</span><b class="num muted">${BB.fmtPx(p.liquidationPrice)}</b></div>
-            <div class="row" style="border-top:1px dashed var(--line);margin-top:6px;padding-top:8px;align-items:center">
-              <span>P/L</span>
-              <span class="pnl-big ${p.pnl >= 0 ? 'up' : 'down'}">${p.pnl >= 0 ? '+' : ''}${BB.fmtUSD(p.pnl)} (${p.pnlPct >= 0 ? '+' : ''}${p.pnlPct.toFixed(1)}%)</span>
-            </div>
-          </div>`).join('');
+        if (!ps.length) { box.innerHTML = '<div class="empty-state"><i class="fas fa-folder-open"></i>No open positions yet. Your first order will appear here.</div>'; return; }
+        box.innerHTML = `<div class="table-wrap"><table class="dt"><thead><tr>
+          <th>Position</th><th>Type</th><th>Volume</th><th>Opened</th><th>Open price</th><th>Mark</th><th>TP / SL</th><th>Commission</th><th>P/L</th><th></th>
+        </tr></thead><tbody>
+        ${ps.map(p => `<tr>
+          <td><b class="font-head">${BB.esc(p.symbol)}</b> <span class="muted small">${p.mode.toUpperCase()}</span></td>
+          <td><span class="badge ${p.side === 'buy' ? 'badge-green' : 'badge-red'}">${p.side === 'buy' ? 'LONG' : 'SHORT'} ${p.leverage}×</span></td>
+          <td class="num">${p.qty.toFixed(6)}</td>
+          <td class="muted small">${p.openedAt ? BB.fmtTime(p.openedAt) : '—'}</td>
+          <td class="num">${p.entry == null ? '—' : BB.fmtPx(p.entry)}</td>
+          <td class="num">${p.currentPrice == null ? '—' : BB.fmtPx(p.currentPrice)}</td>
+          <td class="num muted">${p.tp ? BB.sym() + BB.fmtPrice(p.tp) : '—'} / ${p.sl ? BB.sym() + BB.fmtPrice(p.sl) : '—'}${p.trailPct ? ` <span class="badge badge-green">TRAIL ${p.trailPct}%</span>` : ''}</td>
+          <td class="num muted">${p.fee != null ? BB.fmtUSD(p.fee) : '—'}</td>
+          <td><span class="${p.pnl >= 0 ? 'pl-up' : 'pl-down'}">${p.pnl >= 0 ? '+' : ''}${BB.fmtUSD(p.pnl)}</span>
+            <span class="muted small">(${p.pnlPct >= 0 ? '+' : ''}${p.pnlPct.toFixed(1)}%)</span></td>
+          <td style="text-align:right;white-space:nowrap">
+            <button class="row-btn" data-edit="${p.id}" title="Take-profit / Stop-loss / Trailing" aria-label="Manage ${BB.esc(p.symbol)}"><i class="fas fa-sliders"></i></button>
+            <button class="row-btn close" data-close="${p.id}" title="Close position" aria-label="Close ${BB.esc(p.symbol)}"><i class="fas fa-xmark"></i></button>
+          </td>
+        </tr>`).join('')}
+        </tbody></table></div>`;
         $$('[data-close]').forEach(b => b.addEventListener('click', async () => {
           const r = await BB.api('/api/trading/close', { method: 'POST', body: { positionId: b.dataset.close } });
           if (r.ok) {
@@ -804,13 +863,13 @@
         $$('#bookTabs .tab-btn').forEach(x => x.classList.remove('active'));
         b.classList.add('active');
         const t = b.dataset.bt;
-        $('#bookPositions').style.display = t === 'positions' ? 'grid' : 'none';
+        $('#bookPositions').style.display = t === 'positions' ? 'block' : 'none';
         $('#bookOrders').style.display = t === 'orders' ? 'block' : 'none';
         $('#bookHistory').style.display = t === 'history' ? 'block' : 'none';
       }));
       $$('#tfBar .tf-btn').forEach(b => b.addEventListener('click', async () => {
         $$('#tfBar .tf-btn').forEach(x => x.classList.remove('active'));
-        b.classList.add('active'); tf = b.dataset.tf; await loadChart();
+        b.classList.add('active'); tf = b.dataset.tf; renderStrip(); await loadChart();
       }));
       // indicator toggles (MA / EMA / BOLL / VOL / RSI / MACD)
       $$('#indBar .tf-btn').forEach(b => b.addEventListener('click', () => {
@@ -863,12 +922,33 @@
 
       function refreshAll() { refreshPrices(); refreshState(); loadChart(); }
 
+      // ---------- desk chrome ----------
+      $('#qpSell').addEventListener('click', () => chooseSide('sell'));
+      $('#qpBuy').addEventListener('click', () => chooseSide('buy'));
+      function chooseSide(s) {
+        if (!BB.user) {
+          const panel = $('#orderPanel');
+          if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          BB.toast('Create a free account to place trades — the $10,000 demo balance is included.', 'error');
+          return;
+        }
+        setSide(s, true);
+      }
+      const tapeToggle = $('#tapeToggle');
+      if (tapeToggle) tapeToggle.addEventListener('click', () => {
+        const open = tapeToggle.getAttribute('aria-expanded') === 'true';
+        tapeToggle.setAttribute('aria-expanded', String(!open));
+        $('#obTape').hidden = open;
+      });
+      tickClock(); setInterval(tickClock, 1000);
+      renderAccount();
+
       // boot
       if (params.get('swap') === '1') setTimeout(openSwap, 900); // deep-link from dashboard quick action
       setMode('demo');
       // ---------- order book + time & sales (live simulated depth) ----------
       const OrderBook = {
-        a: null, seed: 1, sizes: [], tape: [], timer: null,
+        a: null, seed: 1, sizes: [], tape: [], timer: null, depth: 7,
         rnd() { this.seed = (this.seed * 1103515245 + 12345) % 2147483648; return this.seed / 2147483648; },
         unit(a) {
           if (a.category === 'crypto') return 'usd';
@@ -882,7 +962,7 @@
         },
         set(a) {
           this.a = a; this.seed = 7;
-          for (let i = 0; i < 18; i++) this.sizes[i] = 0.15 + this.rnd() * 0.85;
+          for (let i = 0; i < this.depth * 2; i++) this.sizes[i] = 0.15 + this.rnd() * 0.85;
           this.tape = []; this.renderTape();
           $('#obSym').textContent = a.symbol;
           this.tick();
@@ -897,7 +977,7 @@
           const a = this.a; if (!a || !a.price) return;
           const p = a.price, tickSz = p * 0.0012;
           // evolve sizes smoothly
-          for (let i = 0; i < 18; i++) this.sizes[i] += (this.rnd() - 0.5) * 0.28;
+          for (let i = 0; i < this.depth * 2; i++) this.sizes[i] += (this.rnd() - 0.5) * 0.28;
           this.sizes = this.sizes.map(s => Math.max(0.08, Math.min(1.6, s)));
           const rows = { asks: [], bids: [] };
           let cumA = 0, cumB = 0;
@@ -906,9 +986,9 @@
             const usd = 120 + this.sizes[lvl] * 3600;
             return this.baseSize(a, usd);
           };
-          for (let i = 0; i < 9; i++) { maxCum[0] += mk(i); rows.asks.push({ size: mk(i) }); }
-          for (let i = 9; i < 18; i++) { maxCum[1] += mk(i); rows.bids.push({ size: mk(i) }); }
-          rows.asks.forEach(r => { r.price = p + tickSz * (9 - rows.asks.indexOf(r) - 0.5); });
+          for (let i = 0; i < this.depth; i++) { maxCum[0] += mk(i); rows.asks.push({ size: mk(i) }); }
+          for (let i = this.depth; i < this.depth * 2; i++) { maxCum[1] += mk(i); rows.bids.push({ size: mk(i) }); }
+          rows.asks.forEach(r => { r.price = p + tickSz * (this.depth - rows.asks.indexOf(r) - 0.5); });
           rows.bids.forEach(r => { r.price = p - tickSz * (rows.bids.indexOf(r) + 0.5); });
           let c = 0; rows.asks = rows.asks.map(r => { c += r.size; return Object.assign(r, { cum: c }); });
           c = 0; rows.bids = rows.bids.map(r => { c += r.size; return Object.assign(r, { cum: c }); });

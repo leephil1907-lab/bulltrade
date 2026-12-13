@@ -17,7 +17,8 @@
     "parity:pg": "node tools/pg-parity.js",
     "test:bots": "node tests/bots-smoke.js",
     "test:google": "node tests/google-auth.js",
-    "test:academy": "node tests/academy.js"
+    "test:academy": "node tests/academy.js",
+    "test:trade": "node tests/trade-render.js"
   },
   "engines": {
     "node": ">=18"

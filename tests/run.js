@@ -134,6 +134,13 @@ function runSuite(script, env) {
   console.log('\n### link check ###');
   if (await runSuite('links.js', env)) failed++;
 
+  // Renders the trading desk in jsdom against canned API payloads and asserts
+  // what a trader sees (prices, both depth sides, blotter maths, the quote pair
+  // switching the ticket). Skips itself, green, when jsdom is not installed:
+  //   npm i --no-save jsdom
+  console.log('\n### trading desk render suite ###');
+  if (await runSuite('trade-render.js', {})) failed++;
+
   // Boots its own server with RATE_LIMIT=on (the e2e suite above must run with
   // throttling off, since it deliberately creates many accounts from one IP).
   console.log('\n### hardening suite ###');
