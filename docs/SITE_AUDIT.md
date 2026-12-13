@@ -1,0 +1,214 @@
+# Website audit — what is on the site, and what needs fixing
+
+**Date:** 11 December 2026 · **Branch:** `arena/18ca0849-bulltrade` · **Scope:** the public
+front end, the API it calls, and the ops surfaces behind them.
+
+This is an inventory plus a work list, not a redesign. Every claim below is
+attached to a file and, where useful, a line, so it can be checked rather than
+believed.
+
+Re-run the machine part any time:
+
+```bash
+python3 tools/site-audit.py        # routing, links, i18n, metadata, a11y, weight
+node tests/hardening.js            # request hardening (boots its own server)
+node tests/persistence.js          # cold-boot data contract
+node tests/google-auth.js          # Google sign-in, offline
+node tests/academy.js              # curriculum ⇄ page drift
+BASE_URL=http://127.0.0.1:3161 node tests/links.js   # links, needs a running server
+```
+
+## Snapshot
+
+| Measure | Value |
+|---|---|
+| HTML pages | 26 (25 routed + `offline.html` for the service worker) |
+| Routes in `ROUTES` | 27 |
+| API endpoints | 113 (62 of them POST) |
+| Server modules | 23 in `lib/` |
+| Languages | 7 (`en es fr pt de zh hi`), ~660 keys each |
+| Tests | links 115/0 · hardening 47/0 · persistence 31/0 · Google 37/0 · academy 29/0 · Telegram 4/4 |
+| Runtime dependencies | 1 (`web-push`) |
+
+---
+
+## 1. What exists
+
+### Public marketing
+| Page | Role | State |
+|---|---|---|
+| `/` index | Hero, session strip, tools, demo/live pitch, community, checklist lead magnet, weekly digest | Good; heaviest page in image weight |
+| `/mentorship` | Elite 1-on-1 offer | Good |
+| `/cmf-engine` | CMF compounding calculator | Good; 53 kB page with 4 unlabeled inputs |
+| `/store` | ssc $497 · cheat $27 · combo $47 | **Sells files that do not exist yet** (P0-5) |
+| `/community` | Academy (9 lessons), progress, member application | Good; progress now syncs to the account |
+| `/avoid-scams` | Fraud alert / impersonation guide | **Broken `<title>`** (P0-3) |
+| `/faq`, `/contact` | Support content, contact + lead form | Good |
+| `/sessions` | 24h market session map | Good, but **untranslated** (P1-2) |
+| `/legal` | Terms, refunds, risk, privacy, coaching, disclaimer | Good since the crypto-only rewrite |
+| `/telegram` | Mini-app landing | **Orphaned + no meta** (P1-1) |
+| `/relay-setup` | Admin email-relay helper | Fine (ops page) |
+
+### Markets, trading, bots
+| Page | Role | State |
+|---|---|---|
+| `/markets` | Live crypto/stocks/RWA/indices, categories, TV chips | Good; 1 missing key in 6 languages |
+| `/trade` | Order ticket, chart, depth, positions, history | **No `<h1>`** (P0-4); carries the simulated-execution notice |
+| `/trading-bots` | Scout / Golden Horn / CMF / Apex | Good |
+| `/dashboard` | Overview, portfolio, quick actions | **Dead `/academy` link** (P0-2) |
+
+### Account, money, identity
+| Page | Role | State |
+|---|---|---|
+| `/signup`, `/login`, `/forgot-password`, `/reset-password` | Auth | Functional; **login is unthrottled** (P0-1) |
+| `/kyc` | Identity submission + document upload | Functional; 7 unlabeled inputs |
+| `/funding` | Crypto deposit (address + TXID + proof) and withdrawal | Good; pause switch now enforced server-side |
+| `/library` | Academy progress, free downloads, owned products | New; reachable only from the dashboard |
+
+### Ops
+| Page | Role | State |
+|---|---|---|
+| `/admin` | Settings, users, KYC, deposits/withdrawals, products, bots, email, ledger, backups | Works; 120 kB single file, 39 unlabeled inputs |
+| API | 113 endpoints across auth, trading, funding, store, academy, telegram, push | 53 POST endpoints have no throttle of their own |
+
+---
+
+## 2. What needs fixing
+
+### P0 — broken or risky, do first
+
+**P0-1 · Login has no rate limit.**
+`lib/ratelimit.js` defines 9 rules; `POST /api/auth/login` is not one of them. A
+limiter runs on every `/api` call but returns early when no rule matches
+(`lib/ratelimit.js:130,132`), so password guessing is unthrottled while signup,
+forgot-password and Google are protected. Add `login` (ip 10/15 min) and
+`ip+identity` (5/15 min), plus rules for the five upload endpoints —
+`/api/kyc/submit`, `/api/funding/deposit`, `/api/store/purchase`, `/api/me/avatar`,
+`/api/academy/lesson` — each accepts an 8 MB body and writes to disk.
+*Effort: S (one file, plus a hardening test).*
+
+**P0-2 · The dashboard "Learn" button 404s.**
+`public/dashboard.html:149` links to `/academy`, which is not a route. It should
+be `/community#academy`. *Effort: XS.*
+
+**P0-3 · A page title ships raw HTML.**
+`public/avoid-scams.html` has `<title><i class="fas fa-triangle-exclamation"></i> Fraud Alert …`.
+Search results and the browser tab show the markup. Strip the icon; keep the
+wording. *Effort: XS.*
+
+**P0-4 · The trading page has no `<h1>`.**
+`public/trade.html` contains zero `<h1>` elements — the strongest on-page signal
+is missing on the page the business most wants ranked, and screen readers get no
+page heading. *Effort: XS.*
+
+**P0-5 · The store sells files that do not exist.**
+`PRODUCTS` in `server.js` lists `ssc` $497, `cheat` $27, `combo` $47. Payment is
+verified by hand, but no product file is delivered — `/library` honestly shows
+"owned" with no download. Either ship the files (the Cheat Guide sample is the
+first step) and gate them behind the purchase record, or stop taking money for
+them. *Effort: M (gating endpoint + links per product).*
+
+**P0-6 · CI is red on every branch.**
+`Blockchain Bullhorn CI` fails on `npm test` for every branch, including ones
+already merged, so a red check currently means nothing. The failing stage is e2e,
+which needs live market data. Make e2e tolerate an unavailable feed (skip the
+market-dependent assertions with a loud notice) so the check becomes meaningful.
+*Effort: M.*
+
+### P1 — conversion, content, discoverability
+
+**P1-1 · `/telegram` is orphaned.** The audit finds four pages with no inbound
+link: `admin.html`, `relay-setup.html`, `reset-password.html` and `telegram.html`.
+The first three are reached by ops paths or by the emailed reset link, so that is
+correct — `/telegram` is the only *public marketing page* nothing points at. It is
+also the only routed page with neither a meta description nor a canonical tag.
+Decide what it is for: link it (footer → "Telegram app") and give it metadata, or
+drop the route. *XS.*
+
+**P1-2 · Two pages are untranslated.** `sessions.html` (a header nav item) and
+`telegram.html` carry **zero** `data-i18n` keys, while the rest of the site
+carries ~660 × 7. Also `mkt.s17` is missing from six languages on `/markets`.
+Either translate them or mark them English-only deliberately. *M.*
+
+**P1-3 · Sitemap lists pages behind a login.** `sitemap.xml` includes
+`/dashboard`, `/funding` and `/kyc` — all gated. They cannot rank and they waste
+crawl budget. Remove them; add `/telegram` if P1-1 keeps the page. *XS.*
+
+**P1-4 · No way into `/library` from the site chrome.** The member library is
+reachable only from a dashboard quick action. Add it to the signed-in menu (and
+the footer auth block) next to Dashboard. *XS.*
+
+**P1-5 · The free asset is 2.6 MB.** `5-step-crypto-quickstart-checklist.pdf` is
+the top-of-funnel lead magnet and weighs 2.6 MB — heavy on mobile data in the
+markets this site serves. Recompress (target < 600 kB) or offer a light version.
+*S.*
+
+**P1-6 · Admin is one 120 kB file with 39 unlabeled inputs.** Fine for a solo
+operator, but the settings, users, KYC and ledger panels all live in one page
+that reloads as a whole. Split when it next needs a change; not urgent.
+*L.*
+
+### P2 — performance and polish
+
+**P2-1 · Image weight.** Eight assets over 400 kB, led by `hero-banner.png`
+(2.36 MB), `cmf-banner.png` (1.49 MB), `ref/trusted-banner.png` (1.25 MB),
+`ref/product-course.png` (1.18 MB), `cmf-green.png` (1.0 MB),
+`logo-animated.gif` (0.8 MB), `starter-blueprint.png` (0.8 MB). Converting to
+WebP at 2× the rendered size typically cuts 60–80%. *M.*
+
+**P2-2 · No Content-Security-Policy.** The response headers are better than most
+sites at this stage — `X-Content-Type-Options`, `X-Frame-Options`,
+`Referrer-Policy`, `Permissions-Policy` and HSTS are all set
+(`server.js:2813-2820`). The only one missing is a CSP, and it is the hard one
+because the pages rely on inline `<script>` blocks throughout. A nonce-based CSP
+is a project, not a patch. *L.*
+
+**P2-3 · Accessibility gaps that are real, not theoretical.**
+`signup` (16), `trade` (11), `telegram` (8), `kyc` (7) and `funding` (5) have
+inputs with no `<label for>`; three pages have two `<h1>`s; the "Install App" and
+"Notifications" menu items are `href="#"` anchors doing JavaScript's job — they
+should be buttons with names. *M.*
+
+**P2-4 · Service-worker cache version.** `public/sw.js` pins `bb-shell-v1` /
+`bb-assets-v1`. Assets are cache-busted by `?v=` query strings, so this works,
+but the shell cache needs a version bump whenever `common.js` changes shape.
+Worth a comment at the top of the release checklist. *XS.*
+
+**P2-5 · Stale docs.** `BUILD_REPORT.md` still describes the removed fiat
+on-ramp. `docs/EMAIL_DELIVERABILITY.md` is accurate after the DMARC fix. Either
+refresh or delete the stale one. *XS.*
+
+---
+
+## 3. Verified working (so the list above stays in proportion)
+
+- **Links:** 115/115 across 53 crawled pages and 38 assets.
+- **Auth:** JWT httpOnly cookies, 2FA, Google ID-token sign-in, session list,
+  logout-everywhere, KYC gating of live money and trading.
+- **Money:** crypto-only deposits with TXID + proof upload and manual
+  verification; withdrawals to the member's own wallet; ledger with reconcile.
+- **Trading:** market fills against an internal book at the displayed price with
+  the spread documented in the UI, TP/SL, liquidation, history.
+- **Honesty:** the order ticket states simulated execution; legal §6 and the
+  disclaimer repeat it; no MoonPay/Stripe/PayPal references remain anywhere.
+- **Resilience:** persistence suite proves the data contract across a cold boot;
+  backup to a private GitHub repo is wired (needs `BACKUP_*` env).
+- **i18n:** 7 languages, ~660 keys, no missing keys outside `mkt.s17`.
+
+## 4. Not verified here
+
+- **e2e** cannot run in this sandbox (no market feed); the CI failure it produces
+  is P0-6.
+- **No browser** in this sandbox, so anything visual or interaction-dependent
+  (layout at real widths, chart rendering, drag interactions) is unverified —
+  the mobile pass was done by reading CSS, not by looking.
+- **Deliverability** was verified by reading the checklist logic and by unit
+  behaviour, not by sending mail: no SMTP credentials here.
+
+## 5. If you only do three things
+
+1. **P0-1** — throttle login. One file, closes the only unbounded attack surface.
+2. **P0-5** — ship or hide the paid products. The store currently takes money
+   for files that do not exist.
+3. **P0-2 / P0-3 / P0-4** — three one-line fixes (dead link, raw HTML in a title,
+   missing `<h1>`) that each cost minutes and are visible to users or Google.
