@@ -23,17 +23,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Run test suite
-        # pipefail: `npm test | tee` would otherwise report tee's status and turn
-        # a red suite green. The log is kept so a failure can say *which*
-        # assertion broke instead of only that the job ended.
+        # Straight into a file, not through a pipe: two streams through tee can
+        # be reordered, and then "the last lines" of a failed run are a guess.
         run: |
-          set -o pipefail
-          npm test 2>&1 | tee /tmp/test.log
+          set +e
+          npm test > /tmp/test.log 2>&1
+          echo "exit=$?" >> /tmp/test.log
+          cat /tmp/test.log
+          grep -q '^exit=0$' /tmp/test.log
       - name: Report the failing lines
         if: failure()
         # The log download API is not always reachable, but check annotations
-        # are — so the last 30 lines of output are attached to the run itself.
+        # are — so the failures themselves are attached to the run.
         run: |
-          tail -n 30 /tmp/test.log 2>/dev/null | while IFS= read -r line; do
+          grep -nE '✘|FAIL|FAILED|crashed|RESULT:|SUITE|exit=' /tmp/test.log 2>/dev/null | tail -n 25 | while IFS= read -r line; do
             echo "::error title=test suite::$line"
           done
