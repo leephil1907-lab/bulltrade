@@ -77,6 +77,7 @@ const xff = ip => ({ 'X-Forwarded-For': ip });
       RATE_LIMIT: 'on',
       RATE_LIMIT_SIGNUP: '3/60000',
       RATE_LIMIT_LEADS: '2/60000',
+      RATE_LIMIT_LOGIN: '2/60000',
       SITE_URL: 'https://hardening.example',
       // Belt and braces: the throttled routes below reach handlers that can
       // trigger mail. lib/mailer.js already suppresses @example.com recipients
@@ -260,6 +261,20 @@ const xff = ip => ({ 'X-Forwarded-For': ip });
       }));
     }
     ok('spoofing the first XFF hop cannot bypass the limit (429 reached)', spoof.some(r => r.status === 429), spoof.map(r => r.status));
+
+    // Login — the endpoint where guessing actually pays. Invalid credentials are
+    // rejected by the handler (401) while still consuming quota, so a 429 here
+    // proves the bucket, not the password check.
+    const ipD = '192.0.2.77';
+    const badLogin = email => hit(base, 'POST', '/api/auth/login', {
+      body: { email, password: 'not-the-password' }, headers: xff(ipD)
+    });
+    const l1 = await badLogin('guesser1@example.com');
+    const l2 = await badLogin('guesser2@example.com');
+    const l3 = await badLogin('guesser3@example.com');
+    ok('login 1-2 reach the handler (401 wrong password)', [l1, l2].every(r => r.status === 401), [l1.status, l2.status]);
+    ok('login 3 → 429 (limit 2/min from RATE_LIMIT_LOGIN)', l3.status === 429, l3.status);
+    ok('login 429 also carries Retry-After', /^\d+$/.test(l3.headers.get('retry-after') || ''), l3.headers.get('retry-after'));
 
     // Per-identity rule: the same address+email is throttled independently of
     // the shared per-IP bucket, so a targeted account cannot be hammered.
