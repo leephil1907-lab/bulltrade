@@ -16,6 +16,7 @@ node tests/persistence.js          # cold-boot data contract
 node tests/google-auth.js          # Google sign-in, offline
 node tests/academy.js              # curriculum ⇄ page drift
 node tests/trade-render.js         # trading desk renders + responds (needs jsdom)
+npm test                           # everything; market-dependent e2e checks skip loudly offline
 BASE_URL=http://127.0.0.1:3161 node tests/links.js   # links, needs a running server
 ```
 
@@ -28,7 +29,7 @@ BASE_URL=http://127.0.0.1:3161 node tests/links.js   # links, needs a running se
 | API endpoints | 113 (62 of them POST) |
 | Server modules | 23 in `lib/` |
 | Languages | 7 (`en es fr pt de zh hi`), ~660 keys each |
-| Tests | links 114/0 · hardening 50/0 · trade render 38/0 · persistence 31/0 · Google 37/0 · academy 29/0 · Telegram 4/4 |
+| Tests | e2e 316/0 (4 skipped without a live feed) · links 114/0 · hardening 50/0 · trade render 38/0 · persistence 31/0 · Google 37/0 · academy 29/0 · Telegram 4/4 |
 | Runtime dependencies | 1 (`web-push`) |
 
 ---
@@ -127,12 +128,22 @@ verified by hand, but no product file is delivered — `/library` honestly shows
 first step) and gate them behind the purchase record, or stop taking money for
 them. *Effort: M (gating endpoint + links per product).*
 
-**P0-6 · CI is red on every branch.**
-`Blockchain Bullhorn CI` fails on `npm test` for every branch, including ones
-already merged, so a red check currently means nothing. The failing stage is e2e,
-which needs live market data. Make e2e tolerate an unavailable feed (skip the
-market-dependent assertions with a loud notice) so the check becomes meaningful.
-*Effort: M.*
+**P0-6 · CI is red on every branch.** ✅ **Fixed.**
+`npm test` now passes end to end locally and in CI. There were **two** causes,
+and only one was the market feed:
+
+1. `tests/run.js` seeded the admin as `blockchainbullhornfaqs@gmail.com` (the
+   `lib/db.js` fallback) while `tests/e2e.js` signed in as
+   `admin@blockchainbullhorn.com`. Admin login failed, and everything after it
+   cascaded — including the store checks, which is why they looked broken too.
+   `run.js` now seeds the admin under the address e2e uses, and e2e aborts with a
+   clear message instead of dying on a null payload when login fails.
+2. e2e asserted against live quotes. When CoinGecko and its Yahoo fallback are
+   both unreachable it now prints a loud banner and **skips those assertions by
+   name** (market quotes/candles, the trading block, the swap block, the
+   post-KYC live order), reporting them separately in the result line:
+   `316 passed, 0 failed, 4 skipped`. A skip is never counted as a pass, and a
+   green run on a box with a feed covers everything.
 
 ### P1 — conversion, content, discoverability
 

@@ -57,6 +57,7 @@ function runSuite(script, env) {
   const port = await freePort();
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bb-test-data-'));
   const adminPassword = 'E2E-' + crypto.randomBytes(9).toString('base64url');
+  const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@blockchainbullhorn.com';
   const base = `http://127.0.0.1:${port}`;
 
   console.log(`[test] temp data dir: ${dataDir}`);
@@ -70,6 +71,10 @@ function runSuite(script, env) {
       HOST: '127.0.0.1',
       DATA_DIR: dataDir,
       ADMIN_PASSWORD: adminPassword,
+      // Seed the admin under the same address e2e signs in as. lib/db.js
+      // otherwise falls back to the operator's real inbox, which the test can
+      // never know — that mismatch was one of the two reasons CI was red.
+      ADMIN_EMAIL: ADMIN_EMAIL,
       JWT_SECRET: crypto.randomBytes(32).toString('hex'),
       BACKUP_REPO: '',
       BACKUP_TOKEN: '',
@@ -118,7 +123,7 @@ function runSuite(script, env) {
   }
   console.log(warmed ? '[test] market feed warm\n' : '[test] market feed still cold after 90s — running anyway\n');
 
-  const env = { BASE_URL: base, ADMIN_PASSWORD: adminPassword };
+  const env = { BASE_URL: base, ADMIN_PASSWORD: adminPassword, ADMIN_EMAIL };
 
   let failed = 0;
   console.log('### Telegram Mini App signature suite ###');
