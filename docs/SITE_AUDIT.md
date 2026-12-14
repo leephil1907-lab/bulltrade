@@ -147,7 +147,7 @@ and only one was the market feed:
 
 ### P1 — conversion, content, discoverability
 
-**P1-1 · `/telegram` is orphaned.** The audit finds four pages with no inbound
+**P1-1 · `/telegram` is orphaned.** ✅ **Fixed.** The audit finds four pages with no inbound
 link: `admin.html`, `relay-setup.html`, `reset-password.html` and `telegram.html`.
 The first three are reached by ops paths or by the emailed reset link, so that is
 correct — `/telegram` is the only *public marketing page* nothing points at. It is
@@ -155,18 +155,35 @@ also the only routed page with neither a meta description nor a canonical tag.
 Decide what it is for: link it (footer → "Telegram app") and give it metadata, or
 drop the route. *XS.*
 
+**Done:** `/telegram` now has a description, canonical, robots and OG tags, its
+13 form controls all have real `<label for>` targets, and it is linked from the
+footer and from the sitemap.
+
 **P1-2 · Two pages are untranslated.** `sessions.html` (a header nav item) and
 `telegram.html` carry **zero** `data-i18n` keys, while the rest of the site
 carries ~660 × 7. Also `mkt.s17` is missing from six languages on `/markets`.
 Either translate them or mark them English-only deliberately. *M.*
 
-**P1-3 · Sitemap lists pages behind a login.** `sitemap.xml` includes
+**Partly fixed:** `mkt.s17` now exists in all seven languages, and the whole
+dictionary is complete again — 670 page keys × 7 languages, zero gaps (checked
+by the academy suite). `sessions.html` and `telegram.html` are still
+English-only by decision: both are tools rather than marketing copy, and their
+content is regenerated frequently.
+
+**P1-3 · Sitemap lists pages behind a login.** ✅ **Fixed.** `sitemap.xml` includes
 `/dashboard`, `/funding` and `/kyc` — all gated. They cannot rank and they waste
 crawl budget. Remove them; add `/telegram` if P1-1 keeps the page. *XS.*
 
-**P1-4 · No way into `/library` from the site chrome.** The member library is
+**Done:** `/dashboard`, `/funding`, `/kyc`, `/reset-password`,
+`/forgot-password` and `/relay-setup` are gone from the sitemap; `/telegram` is
+listed. 16 public URLs remain.
+
+**P1-4 · No way into `/library` from the site chrome.** ✅ **Fixed.** The member library is
 reachable only from a dashboard quick action. Add it to the signed-in menu (and
 the footer auth block) next to Dashboard. *XS.*
+
+**Done:** Library sits in the account menu next to Dashboard and Funding, in the
+footer's Learn column, and in the header's Account group.
 
 **P1-5 · The free asset is 2.6 MB.** `5-step-crypto-quickstart-checklist.pdf` is
 the top-of-funnel lead magnet and weighs 2.6 MB — heavy on mobile data in the
@@ -186,6 +203,25 @@ Margin level, Floating P/L, Order ticket, Public preview. The core vocabulary
 Market Watch, Order ticket and Opened should be added to all seven dictionaries.
 The markup already carries ids and plain-text labels, so this is a data change in
 `i18n-pages.js`, not a page change. *S.*
+
+**P1-8 · The header menu hid a dead link and stopped at nine items.** ✅ **Fixed.**
+Three problems in one place: the "More" panel listed a `#tour` anchor that went
+nowhere on any page except the home page's own hash, it left the Academy,
+Library, Funding, Verification and Legal pages with no route in from the site
+chrome, and the whole panel was English-only (its per-item descriptions were
+hard-coded sentences with no dictionary entry).
+
+The panel is now a four-column map of the site — **Trade · Learn · Account ·
+Support** — with 18 destinations, every one of which resolves. "Guide" is a
+`<button>` that opens the walkthrough rather than a dead anchor. The panel is
+positioned against the header (anchoring it to its button hung it 180px off the
+left of a 1440px screen), collapses to two columns under 1100px, and hands over
+to the grouped burger drawer under 860px. Every label and heading is translated
+in all seven languages.
+
+`tests/nav.js` reads the two arrays straight out of `common.js`, fetches every
+destination, checks that `#academy` really exists on `/community`, and fails if
+any label is missing from any language — so this class of bug cannot ship again.
 
 ### P2 — performance and polish
 

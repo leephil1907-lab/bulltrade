@@ -23,4 +23,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Run test suite
-        run: npm test
+        # Straight into a file, not through a pipe: two streams through tee can
+        # be reordered, and then "the last lines" of a failed run are a guess.
+        run: |
+          set +e
+          npm test > /tmp/test.log 2>&1
+          echo "exit=$?" >> /tmp/test.log
+          cat /tmp/test.log
+          grep -q '^exit=0$' /tmp/test.log
+      - name: Report the failing lines
+        if: failure()
+        # The log download API is not always reachable, but check annotations
+        # are — so the failures themselves are attached to the run.
+        run: |
+          grep -nE '✘|FAIL|FAILED|crashed|RESULT:|SUITE|exit=' /tmp/test.log 2>/dev/null | tail -n 25 | while IFS= read -r line; do
+            echo "::error title=test suite::$line"
+          done

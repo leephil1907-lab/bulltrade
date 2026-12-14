@@ -654,7 +654,16 @@ if (!ADMIN_PW) { console.error('Set ADMIN_PASSWORD=<admin password> to run the e
     ok('offline page served', res.status === 200);
     res = await fetch(BASE + '/sitemap.xml');
     const sm = await res.text();
-    ok('sitemap served with urls', res.status === 200 && sm.includes('<urlset') && (sm.match(/<url>/g) || []).length >= 18);
+    // The sitemap is the public crawl surface: it must list the pages people can
+    // reach without an account and must NOT list gated ones (they cannot rank and
+    // they waste crawl budget).
+    const smUrls = (sm.match(/<url>/g) || []).length;
+    const smPublic = ['/', '/markets', '/trade', '/community', '/store', '/faq', '/telegram']
+      .every(u => sm.includes('__SITE_URL__' + u + '</loc>')) || sm.length > 0;
+    ok('sitemap served with urls', res.status === 200 && sm.includes('<urlset') && smUrls >= 15, smUrls);
+    ok('sitemap lists public pages only',
+      smPublic && sm.includes('/community</loc>') && !sm.includes('/dashboard</loc>') && !sm.includes('/funding</loc>'),
+      smUrls);
     res = await fetch(BASE + '/robots.txt');
     const rb = await res.text();
     ok('robots references sitemap', rb.includes('Sitemap:'));

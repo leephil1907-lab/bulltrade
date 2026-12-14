@@ -656,5 +656,8 @@
  "Copy the deposit address exactly as shown in step 2 — it is unique to the coin and network you select.": "चरण 2 में दिखाया गया जमा पता ठीक वैसा ही कॉपी करें — यह केवल आपके चुने सिक्के और नेटवर्क के लिए है।",
  "Send that same coin, on the network named beside it, from your own wallet or exchange.": "वही सिक्का, उसके साथ बताए गए नेटवर्क पर, अपने वॉलेट या एक्सचेंज से भेजें।",
  "Enter the precise amount you send in the Amount field — an exact match lets our team verify and credit your balance quickly.": "जो राशि आप भेज रहे हैं वही सटीक राशि “Amount” फ़ील्ड में दर्ज करें — सही मिलान से हमारी टीम तेज़ी से सत्यापन कर जमा कर सकती है।",
- "Where the coin, network and amount agree with what you entered, verification is quick and accurate.": "जब सिक्का, नेटवर्क और राशि आपके दर्ज किए विवरण से मेल खाती है, तो सत्यापन तेज़ और सटीक होता है।"
+ "Where the coin, network and amount agree with what you entered, verification is quick and accurate.": "जब सिक्का, नेटवर्क और राशि आपके दर्ज किए विवरण से मेल खाती है, तो सत्यापन तेज़ और सटीक होता है।",
+ "Excellent": "उत्कृष्ट",
+ "#": "#",
+ "Cooldown": "कूलडाउन"
 }

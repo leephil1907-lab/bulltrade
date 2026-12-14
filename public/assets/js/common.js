@@ -761,6 +761,20 @@ const I18N = {
   en: {
     'nav.markets': 'Markets', 'nav.sessions': 'Sessions', 'nav.trading': 'Trading', 'nav.bots': 'Trading Bots', 'nav.community': 'Community', 'nav.guide': 'Guide',
     'nav.products': 'Products', 'nav.mentorship': 'Mentorship', 'nav.faq': 'FAQ', 'nav.contact': 'Contact', 'nav.cmf': 'CMF Engine', 'nav.scams': 'Fraud Alert',
+    'nav.more': 'More',
+    'nav.terminal': 'Terminal',
+    'nav.academy': 'Academy',
+    'nav.library': 'Library',
+    'nav.dashboard': 'Dashboard',
+    'nav.funding': 'Funding',
+    'nav.kyc': 'Verification',
+    'nav.legal': 'Legal',
+    'navg.trade': 'Trade',
+    'navg.learn': 'Learn',
+    'navg.account': 'Account',
+    'navg.help': 'Support',
+    'nav.footNote': 'Live prices · free $10,000 demo',
+    'nav.footCta': 'Start free',
     'hdr.login': 'Log In', 'hdr.signup': 'Sign Up Free', 'hdr.logout': 'Log Out', 'hdr.dashboard': 'Dashboard',
     'hdr.funding': 'Funding', 'hdr.kyc': 'KYC Verification', 'hdr.tradenow': 'Trade Now', 'hdr.notify': 'Notifications',
     'hdr.tagline': 'Grab the Bull by the Horns',
@@ -781,6 +795,21 @@ const I18N = {
   es: {
     'nav.markets': 'Mercados', 'nav.sessions': 'Sesiones', 'nav.trading': 'Trading', 'nav.bots': 'Bots de Trading', 'nav.community': 'Comunidad',
     'nav.products': 'Productos', 'nav.mentorship': 'Mentoría', 'nav.faq': 'Preguntas frecuentes', 'nav.contact': 'Contacto', 'nav.cmf': 'Motor CMF', 'nav.scams': 'Alerta de fraude',
+    'nav.more': 'Más',
+    'nav.guide': 'Guía',
+    'nav.terminal': 'Terminal',
+    'nav.academy': 'Academia',
+    'nav.library': 'Biblioteca',
+    'nav.dashboard': 'Panel',
+    'nav.funding': 'Fondos',
+    'nav.kyc': 'Verificación',
+    'nav.legal': 'Legal',
+    'navg.trade': 'Trading',
+    'navg.learn': 'Aprender',
+    'navg.account': 'Cuenta',
+    'navg.help': 'Ayuda',
+    'nav.footNote': 'Precios en vivo · demo gratis de $10,000',
+    'nav.footCta': 'Empieza gratis',
     'hdr.login': 'Iniciar sesión', 'hdr.signup': 'Regístrate gratis', 'hdr.logout': 'Cerrar sesión', 'hdr.dashboard': 'Panel',
     'hdr.funding': 'Fondos', 'hdr.kyc': 'Verificación KYC', 'hdr.tradenow': 'Operar ahora', 'hdr.notify': 'Notificaciones',
     'hdr.tagline': 'Agarra al toro por los cuernos',
@@ -801,6 +830,21 @@ const I18N = {
   fr: {
     'nav.markets': 'Marchés', 'nav.sessions': 'Sessions', 'nav.trading': 'Trading', 'nav.bots': 'Bots de Trading', 'nav.community': 'Communauté',
     'nav.products': 'Produits', 'nav.mentorship': 'Mentorat', 'nav.faq': 'FAQ', 'nav.contact': 'Contact', 'nav.cmf': 'Moteur CMF', 'nav.scams': 'Alerte fraude',
+    'nav.more': 'Plus',
+    'nav.guide': 'Visite guidée',
+    'nav.terminal': 'Terminal',
+    'nav.academy': 'Académie',
+    'nav.library': 'Bibliothèque',
+    'nav.dashboard': 'Tableau de bord',
+    'nav.funding': 'Dépôts',
+    'nav.kyc': 'Vérification',
+    'nav.legal': 'Mentions légales',
+    'navg.trade': 'Trading',
+    'navg.learn': 'Apprendre',
+    'navg.account': 'Compte',
+    'navg.help': 'Aide',
+    'nav.footNote': 'Prix en direct · démo gratuite de 10 000 $',
+    'nav.footCta': 'Commencer gratuitement',
     'hdr.login': 'Se connecter', 'hdr.signup': 'Créer un compte gratuit', 'hdr.logout': 'Se déconnecter', 'hdr.dashboard': 'Tableau de bord',
     'hdr.funding': 'Financement', 'hdr.kyc': 'Vérification KYC', 'hdr.tradenow': 'Trader maintenant', 'hdr.notify': 'Notifications',
     'hdr.tagline': 'Prends le taureau par les cornes',
@@ -821,6 +865,21 @@ const I18N = {
   pt: {
     'nav.markets': 'Mercados', 'nav.sessions': 'Sessões', 'nav.trading': 'Trading', 'nav.bots': 'Bots de Trading', 'nav.community': 'Comunidade',
     'nav.products': 'Produtos', 'nav.mentorship': 'Mentoria', 'nav.faq': 'Perguntas frequentes', 'nav.contact': 'Contato', 'nav.cmf': 'Motor CMF', 'nav.scams': 'Alerta de fraude',
+    'nav.more': 'Mais',
+    'nav.guide': 'Guia',
+    'nav.terminal': 'Terminal',
+    'nav.academy': 'Academia',
+    'nav.library': 'Biblioteca',
+    'nav.dashboard': 'Painel',
+    'nav.funding': 'Fundos',
+    'nav.kyc': 'Verificação',
+    'nav.legal': 'Jurídico',
+    'navg.trade': 'Trading',
+    'navg.learn': 'Aprender',
+    'navg.account': 'Conta',
+    'navg.help': 'Ajuda',
+    'nav.footNote': 'Preços em tempo real · demo grátis de $10.000',
+    'nav.footCta': 'Começar grátis',
     'hdr.login': 'Entrar', 'hdr.signup': 'Cadastre-se grátis', 'hdr.logout': 'Sair', 'hdr.dashboard': 'Painel',
     'hdr.funding': 'Fundos', 'hdr.kyc': 'Verificação KYC', 'hdr.tradenow': 'Operar agora', 'hdr.notify': 'Notificações',
     'hdr.tagline': 'Pegue o touro pelos chifres',
@@ -841,6 +900,21 @@ const I18N = {
   de: {
     'nav.markets': 'Märkte', 'nav.sessions': 'Sitzungen', 'nav.trading': 'Trading', 'nav.bots': 'Trading-Bots', 'nav.community': 'Community',
     'nav.products': 'Produkte', 'nav.mentorship': 'Mentoring', 'nav.faq': 'FAQ', 'nav.contact': 'Kontakt', 'nav.cmf': 'CMF-Engine', 'nav.scams': 'Betrugswarnung',
+    'nav.more': 'Mehr',
+    'nav.guide': 'Rundgang',
+    'nav.terminal': 'Terminal',
+    'nav.academy': 'Akademie',
+    'nav.library': 'Bibliothek',
+    'nav.dashboard': 'Dashboard',
+    'nav.funding': 'Einzahlungen',
+    'nav.kyc': 'Verifizierung',
+    'nav.legal': 'Rechtliches',
+    'navg.trade': 'Trading',
+    'navg.learn': 'Lernen',
+    'navg.account': 'Konto',
+    'navg.help': 'Hilfe',
+    'nav.footNote': 'Live-Preise · kostenlose 10.000-$-Demo',
+    'nav.footCta': 'Kostenlos starten',
     'hdr.login': 'Anmelden', 'hdr.signup': 'Kostenlos registrieren', 'hdr.logout': 'Abmelden', 'hdr.dashboard': 'Dashboard',
     'hdr.funding': 'Finanzierung', 'hdr.kyc': 'KYC-Verifizierung', 'hdr.tradenow': 'Jetzt traden', 'hdr.notify': 'Benachrichtigungen',
     'hdr.tagline': 'Pack den Stier bei den Hörnern',
@@ -861,6 +935,21 @@ const I18N = {
   zh: {
     'nav.markets': '市场', 'nav.sessions': '交易时段', 'nav.trading': '交易', 'nav.bots': '交易机器人', 'nav.community': '社区',
     'nav.products': '产品', 'nav.mentorship': '精英辅导', 'nav.faq': '常见问题', 'nav.contact': '联系我们', 'nav.cmf': 'CMF 引擎', 'nav.scams': '诈骗警告',
+    'nav.more': '更多',
+    'nav.guide': '导览',
+    'nav.terminal': '交易终端',
+    'nav.academy': '学院',
+    'nav.library': '图书馆',
+    'nav.dashboard': '控制台',
+    'nav.funding': '资金',
+    'nav.kyc': '身份验证',
+    'nav.legal': '法律条款',
+    'navg.trade': '交易',
+    'navg.learn': '学习',
+    'navg.account': '账户',
+    'navg.help': '帮助',
+    'nav.footNote': '实时价格 · 免费 $10,000 模拟账户',
+    'nav.footCta': '免费开始',
     'hdr.login': '登录', 'hdr.signup': '免费注册', 'hdr.logout': '退出登录', 'hdr.dashboard': '仪表盘',
     'hdr.funding': '资金', 'hdr.kyc': 'KYC 认证', 'hdr.tradenow': '立即交易', 'hdr.notify': '通知',
     'hdr.tagline': '擒牛执角',
@@ -881,6 +970,21 @@ const I18N = {
   hi: {
     'nav.markets': 'बाज़ार', 'nav.sessions': 'सत्र', 'nav.trading': 'ट्रेडिंग', 'nav.bots': 'ट्रेडिंग बॉट्स', 'nav.community': 'कम्युनिटी',
     'nav.products': 'उत्पाद', 'nav.mentorship': 'मेंटरशिप', 'nav.faq': 'सामान्य प्रश्न', 'nav.contact': 'संपर्क', 'nav.cmf': 'CMF इंजन', 'nav.scams': 'धोखाधड़ी चेतावनी',
+    'nav.more': 'और',
+    'nav.guide': 'गाइड',
+    'nav.terminal': 'टर्मिनल',
+    'nav.academy': 'अकादमी',
+    'nav.library': 'लाइब्रेरी',
+    'nav.dashboard': 'डैशबोर्ड',
+    'nav.funding': 'फंडिंग',
+    'nav.kyc': 'वेरिफिकेशन',
+    'nav.legal': 'कानूनी',
+    'navg.trade': 'ट्रेडिंग',
+    'navg.learn': 'सीखें',
+    'navg.account': 'खाता',
+    'navg.help': 'सहायता',
+    'nav.footNote': 'लाइव प्राइस · मुफ़्त $10,000 डेमो',
+    'nav.footCta': 'मुफ़्त शुरू करें',
     'hdr.login': 'लॉग इन', 'hdr.signup': 'मुफ़्त रजिस्टर करें', 'hdr.logout': 'लॉग आउट', 'hdr.dashboard': 'डैशबोर्ड',
     'hdr.funding': 'फंडिंग', 'hdr.kyc': 'KYC सत्यापन', 'hdr.tradenow': 'अभी ट्रेड करें', 'hdr.notify': 'सूचनाएँ',
     'hdr.tagline': 'बैल के सींग पकड़ो',
@@ -900,43 +1004,101 @@ const I18N = {
   }
 };
 
-// Primary links stay in the bar; secondary links live in a classic "More" dropdown.
-// Splitting them keeps the header on ONE line at every desktop width (it used to wrap).
+/* ---------------------------- Navigation model ----------------------------
+   The bar keeps the three links a trader uses constantly; everything else
+   lives in one grouped panel so the header stays on a single line at every
+   desktop width.
+
+   RULE: every entry must resolve to a real destination — a page that returns
+   200, or the guided walkthrough for "Guide". No decorative "#" anchors are
+   allowed here; tests/nav.js fetches every href in these two arrays and fails
+   the build on a 404 or a missing #anchor target, so a dead menu item cannot
+   ship again. Add new destinations by adding a row, not by editing markup. */
 const NAV_PRIMARY = [
   ['/markets', 'markets', 'fa-chart-bar'],
   ['/trade', 'trading', 'fa-chart-line'],
   ['/trading-bots', 'bots', 'fa-robot']
 ];
-const NAV_MORE = [
-  ['/sessions', 'sessions', 'fa-clock', 'When every market is open · liquidity windows'],
-  ['#tour', 'guide', 'fa-compass', '60-second walkthrough of the site'],
-  ['/community', 'community', 'fa-users', 'Members only · apply to join'],
-  ['/store', 'products', 'fa-shopping-bag', 'Courses, guides & bundles'],
-  ['/mentorship', 'mentorship', 'fa-graduation-cap', 'Elite 1-on-1 coaching'],
-  ['/cmf-engine', 'cmf', 'fa-gauge-high', 'The CMF compounding system'],
-  ['/avoid-scams', 'scams', 'fa-shield-halved', 'How to spot fakes using our name'],
-  ['/faq', 'faq', 'fa-circle-question', 'Answers to common questions'],
-  ['/contact', 'contact', 'fa-headset', 'Talk to the team']
+
+const NAV_GROUPS = [
+  { key: 'trade', items: [
+    ['/markets', 'markets', 'fa-chart-bar'],
+    ['/trade', 'terminal', 'fa-chart-line'],
+    ['/trading-bots', 'bots', 'fa-robot'],
+    ['/sessions', 'sessions', 'fa-clock'],
+    ['/cmf-engine', 'cmf', 'fa-gauge-high']
+  ] },
+  { key: 'learn', items: [
+    ['/community#academy', 'academy', 'fa-graduation-cap'],
+    ['/mentorship', 'mentorship', 'fa-user-tie'],
+    ['/store', 'products', 'fa-shopping-bag'],
+    ['/library', 'library', 'fa-book-open'],
+    ['/avoid-scams', 'scams', 'fa-shield-halved'],
+    ['/faq', 'faq', 'fa-circle-question']
+  ] },
+  { key: 'account', items: [
+    ['/dashboard', 'dashboard', 'fa-gauge-high'],
+    ['/funding', 'funding', 'fa-wallet'],
+    ['/kyc', 'kyc', 'fa-id-card'],
+    ['/community', 'community', 'fa-users']
+  ] },
+  { key: 'help', items: [
+    ['/contact', 'contact', 'fa-headset'],
+    ['/legal', 'legal', 'fa-file-contract'],
+    ['#tour', 'guide', 'fa-compass', 'tour']
+  ] }
 ];
+
+// A link is current when its path matches — and, for a link that points at a
+// section, when the page's own #hash matches too. Without this, "Academy"
+// (/community#academy) lit up on every visit to /community.
+function navIsCurrent(href, here, hash) {
+  const [path, frag] = String(href).split('#');
+  if (path !== here) return false;
+  if (!frag) return !hash || hash === '';
+  return hash === '#' + frag;
+}
+
+function navItemHTML([href, key, icon, kind], here, hash) {
+  const current = navIsCurrent(href, here, hash);
+  if (kind === 'tour') {
+    return `<button type="button" class="nav-drop-item" role="menuitem" data-tour-start>
+        <span class="ndi-icon"><i class="fas ${icon}"></i></span>
+        <span class="ndi-text"><b>${BB.t('nav.' + key)}</b></span>
+        <i class="fas fa-chevron-right ndi-arrow" aria-hidden="true"></i>
+      </button>`;
+  }
+  return `<a class="nav-drop-item${current ? ' active' : ''}" href="${href}" role="menuitem"${
+      current ? ' aria-current="page"' : ''}>
+        <span class="ndi-icon"><i class="fas ${icon}"></i></span>
+        <span class="ndi-text"><b>${BB.t('nav.' + key)}</b></span>
+        <i class="fas fa-chevron-right ndi-arrow" aria-hidden="true"></i>
+      </a>`;
+}
 
 function renderHeader() {
   const el = $('#site-header'); if (!el) return;
-  const here = location.pathname;
+  const here = location.pathname.replace(/\/index\.html$/, '/');
+  const hash = location.hash || '';
   const primary = NAV_PRIMARY.map(([href, key]) =>
-    `<a href="${href}" class="${here === href ? 'active' : ''}">${BB.t('nav.' + key)}</a>`).join('');
-  const moreActive = NAV_MORE.some(([href]) => here === href);
-  const moreItems = NAV_MORE.map(([href, key, icon, desc]) => `
-      <a class="nav-drop-item${here === href ? ' active' : ''}" href="${href}" role="menuitem">
-        <span class="ndi-icon"><i class="fas ${icon}"></i></span>
-        <span class="ndi-text"><b>${BB.t('nav.' + key)}</b><small>${desc}</small></span>
-        <i class="fas fa-chevron-right ndi-arrow" aria-hidden="true"></i>
-      </a>`).join('');
+    `<a href="${href}" class="${navIsCurrent(href, here, hash) ? 'active' : ''}">${BB.t('nav.' + key)}</a>`).join('');
 
-  // mobile panel: every link, grouped with headings
-  const mobileLinks =
-    NAV_PRIMARY.map(([href, key]) => `<a href="${href}" class="${here === href ? 'active' : ''}">${BB.t('nav.' + key)}</a>`).join('')
-    + `<div class="nav-sep">More</div>`
-    + NAV_MORE.map(([href, key]) => `<a href="${href}" class="${here === href ? 'active' : ''}">${BB.t('nav.' + key)}</a>`).join('');
+  const groupActive = NAV_GROUPS.some(g => g.items.some(([href]) => navIsCurrent(href, here, hash)));
+  const columns = NAV_GROUPS.map(g => `
+      <div class="ndm-col">
+        <div class="ndm-head">${BB.t('navg.' + g.key)}</div>
+        ${g.items.map(it => navItemHTML(it, here, hash)).join('')}
+      </div>`).join('');
+
+  // mobile panel: the same groups, one link per row
+  const mobileGroups = NAV_GROUPS.map(g => `
+      <div class="nav-sep">${BB.t('navg.' + g.key)}</div>
+      ${g.items.map(([href, key, icon, kind]) => kind === 'tour'
+        ? `<button type="button" class="nav-mob-link" data-tour-start><i class="fas ${icon}"></i>${BB.t('nav.' + key)}</button>`
+        : `<a href="${href}" class="${navIsCurrent(href, here, hash) ? 'active' : ''}"><i class="fas ${icon}"></i>${BB.t('nav.' + key)}</a>`).join('')}`).join('');
+  const mobileLinks = NAV_PRIMARY.map(([href, key]) =>
+    `<a href="${href}" class="${navIsCurrent(href, here, hash) ? 'active' : ''}">${BB.t('nav.' + key)}</a>`).join('')
+    + mobileGroups;
 
   el.innerHTML = `
   <div class="announce" id="announce"></div>
@@ -948,15 +1110,21 @@ function renderHeader() {
     <nav class="main-nav" id="mainNav">
       ${primary}
       <div class="nav-drop" id="navDrop">
-        <button class="nav-drop-btn${moreActive ? ' active' : ''}" id="navDropBtn"
+        <button class="nav-drop-btn${groupActive ? ' active' : ''}" id="navDropBtn"
                 aria-haspopup="true" aria-expanded="false" aria-controls="navDropMenu">
-          More <i class="fas fa-chevron-down"></i>
+          ${BB.t('nav.more')} <i class="fas fa-chevron-down"></i>
         </button>
-        <div class="nav-drop-menu" id="navDropMenu" role="menu">${moreItems}</div>
+        <div class="nav-drop-menu" id="navDropMenu" role="menu" aria-label="${BB.t('nav.more')}">
+          <div class="ndm-grid">${columns}</div>
+          <div class="ndm-foot">
+            <span class="ndm-note"><i class="fas fa-bolt"></i> ${BB.t('nav.footNote')}</span>
+            <a class="ndm-cta" href="/signup">${BB.t('nav.footCta')} <i class="fas fa-arrow-right"></i></a>
+          </div>
+        </div>
       </div>
     </nav>
     <div class="header-actions" id="headerActions"></div>
-    <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false"
+    <button class="nav-toggle" id="navToggle" aria-label="${BB.t('nav.more')}" aria-expanded="false"
             aria-controls="mainNav"><i class="fas fa-bars"></i></button>
   </div>`;
 
@@ -989,26 +1157,43 @@ function renderHeader() {
       drop.addEventListener('mouseleave', close);
     }
     document.addEventListener('click', close);
+    // a click on any destination inside the panel closes it (the browser is
+    // already navigating; leaving the panel open behind the new page looks
+    // broken when the user comes back via history)
+    dmenu.addEventListener('click', e => { if (e.target.closest('a')) close(); });
     drop.addEventListener('keydown', e => {
+      const items = [...dmenu.querySelectorAll('a, button')].filter(n => !n.disabled);
       if (e.key === 'Escape') { close(); dbtn.focus(); }
-      if (e.key === 'ArrowDown') {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault(); drop.classList.add('open');
-        const items = [...dmenu.querySelectorAll('a')];
         const i = items.indexOf(document.activeElement);
-        (items[i + 1] || items[0]).focus();
+        const next = e.key === 'ArrowDown' ? (i + 1) % items.length : (i <= 0 ? items.length - 1 : i - 1);
+        if (items[next]) items[next].focus();
       }
+      if (e.key === 'Home') { e.preventDefault(); if (items[0]) items[0].focus(); }
+      if (e.key === 'End') { e.preventDefault(); if (items.length) items[items.length - 1].focus(); }
+      // focus may sit inside the panel; Tab out closes it behind us
+      if (e.key === 'Tab' && !drop.contains(e.target)) close();
     });
   }
 
-  // "Guide" opens the walkthrough instead of navigating
-  document.addEventListener('click', e => {
-    const g = e.target.closest && e.target.closest('a[href="#tour"]');
-    if (!g) return;
-    e.preventDefault();
-    const nav = $('#mainNav'); if (nav) nav.classList.remove('mobile-open');
-    const drop = $('#navDrop'); if (drop) drop.classList.remove('open');
-    if (window.BBTour) BBTour.restart();
-  });
+  // "Guide" opens the walkthrough instead of navigating. It is a <button> in the
+  // menu and the mobile drawer; the a[href="#tour"] form is still honoured for
+  // any older markup or a shared link.
+  // renderHeader() runs again after a currency/language change, so this listener
+  // is bound once for the life of the page and always looks nodes up fresh —
+  // a captured reference would point at the detached copy after a re-render.
+  if (!window.__bbTourBound) {
+    window.__bbTourBound = true;
+    document.addEventListener('click', e => {
+      const g = e.target.closest && e.target.closest('[data-tour-start], a[href="#tour"]');
+      if (!g) return;
+      e.preventDefault();
+      const nav = $('#mainNav'); if (nav) nav.classList.remove('mobile-open');
+      const d = $('#navDrop'); if (d) d.classList.remove('open');
+      if (window.BBTour) BBTour.restart();
+    });
+  }
 
   renderHeaderActions();
 }
@@ -1062,6 +1247,7 @@ function renderHeaderActions() {
           </div>
           <a href="/dashboard"><i class="fas fa-gauge-high"></i> ${BB.t('hdr.dashboard')}</a>
           <a href="/funding"><i class="fas fa-wallet"></i> ${BB.t('hdr.funding')}</a>
+          <a href="/library"><i class="fas fa-book-open"></i> ${BB.t('nav.library')}</a>
           <a href="/trading-bots"><i class="fas fa-robot"></i> ${BB.t('hdr.bots')}</a>
           <a href="/kyc"><i class="fas fa-id-card"></i> ${BB.t('hdr.kyc')}</a>
           <a href="/trade"><i class="fas fa-chart-line"></i> ${BB.t('hdr.tradenow')}</a>
@@ -1256,6 +1442,7 @@ function renderFooter() {
           <a href="/dashboard" data-i18n="ftr.dashboard">Dashboard</a>
           <a href="/funding" data-i18n="ftr.funding">Funding</a>
           <a href="/kyc">Identity Verification</a>
+          <a href="/telegram"><i class="fab fa-telegram" style="margin-right:5px"></i>Telegram app</a>
         </div>
       </div>
       <div>
@@ -1265,6 +1452,7 @@ function renderFooter() {
           <a href="/cmf-engine" data-i18n="ftr.cmf">CMF Engine</a>
           <a href="/mentorship" data-i18n="ftr.mentorship">Elite Mentorship</a>
           <a href="/store" data-i18n="ftr.store">Store</a>
+          <a href="/library" data-i18n="nav.library">Library</a>
           <a href="/faq" data-i18n="ftr.faq">FAQ</a>
           <a href="/avoid-scams">Fraud Alert</a>
         </div>
@@ -1400,6 +1588,43 @@ function initReveal() {
 }
 
 // ---------- animated counters ----------
+// The header is sticky, so once the page moves it needs to read as a solid bar
+// sitting *over* the content rather than a panel blending into it: a touch more
+// shadow and a slightly denser row. One rAF per scroll burst, no layout reads.
+function initHeaderState() {
+  const el = $('#site-header');
+  if (!el) return;
+  let queued = false;
+  const apply = () => { queued = false; el.classList.toggle('is-scrolled', window.scrollY > 6); };
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(apply); } }, { passive: true });
+  apply();
+}
+
+// Homepage jump bar: highlights the section currently under the reader and
+// glides to the one they pick. Purely additive — the markup is a list of plain
+// anchors, so it navigates even with scripting off.
+function initHomeJump() {
+  const bar = document.querySelector('.home-jump');
+  if (!bar) return;
+  const links = [...bar.querySelectorAll('a[href^="#"]')];
+  const targets = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  if (!targets.length) return;
+  const setActive = id => links.forEach(a => {
+    const on = a.getAttribute('href') === '#' + id;
+    a.classList.toggle('active', on);
+    if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+  });
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      const best = entries.filter(e => e.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (best && best.target.id) setActive(best.target.id);
+    }, { rootMargin: '-40% 0px -50% 0px', threshold: [0, .15, .5] });
+    targets.forEach(t => io.observe(t));
+  }
+  links.forEach(a => a.addEventListener('click', () => setActive(a.getAttribute('href').slice(1))));
+}
+
 function initCounters() {
   const io = new IntersectionObserver(entries => {
     entries.forEach(e => {
@@ -1988,6 +2213,8 @@ async function bootCommon() {
   initReveal();
   initFooterMotion();
   initCounters();
+  initHeaderState();
+  initHomeJump();
   loadTicker();
   Chat.init();
   PWA.init();

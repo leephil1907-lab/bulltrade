@@ -77,6 +77,27 @@ ok('community page syncs progress to the account', community.includes("fetch('/a
 ok('community page pulls saved progress on load', community.includes("fetch('/api/academy'"));
 ok('community page keeps a guest fallback', /stored on this device/.test(community));
 
+// ---- public curriculum preview (what a guest sees at /community#academy) ----
+ok('guests get a real curriculum, not just a wall', community.includes('id="acadPreviewList"'));
+ok('the preview is built from the same LESSONS array', /renderAcademyPreview[\s\S]*LESSONS\.map\(/.test(community));
+ok('lesson one is the free preview', /const locked = i > 0/.test(community));
+ok('locked rows explain themselves instead of promising a future feature',
+  /aca\.lockNote/.test(community) && !/coming soon/i.test(community));
+
+// ---- the new copy is translated everywhere --------------------------------
+const i18nPages = fs.readFileSync(path.join(ROOT, 'public', 'assets', 'js', 'i18n-pages.js'), 'utf8');
+const acaKeys = ['aca.s1', 'aca.s2', 'aca.s3', 'aca.s4', 'aca.s5', 'aca.s6',
+  'aca.free', 'aca.locked', 'aca.lockNote', 'aca.lockToast'];
+let acaMissing = [];
+for (const lang of ['en', 'es', 'fr', 'pt', 'de', 'zh', 'hi']) {
+  const start = i18nPages.indexOf('  "' + lang + '": {');
+  const end = i18nPages.indexOf('\n  },', start);
+  const block = i18nPages.slice(start, end);
+  for (const k of acaKeys) if (!block.includes('"' + k + '"')) acaMissing.push(lang + ':' + k);
+}
+ok('all 7 languages carry the academy preview copy', acaMissing.length === 0, acaMissing);
+
+
 const dash = fs.readFileSync(path.join(ROOT, 'public', 'dashboard.html'), 'utf8');
 ok('dashboard links to the library', dash.includes('href="/library"'));
 
