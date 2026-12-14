@@ -5,19 +5,14 @@
   <url><loc>__SITE_URL__/trade</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>__SITE_URL__/trading-bots</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>__SITE_URL__/community</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>__SITE_URL__/dashboard</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>__SITE_URL__/funding</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>__SITE_URL__/login</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>__SITE_URL__/signup</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>__SITE_URL__/forgot-password</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>__SITE_URL__/reset-password</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>__SITE_URL__/kyc</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>__SITE_URL__/store</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>__SITE_URL__/mentorship</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>__SITE_URL__/cmf-engine</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>__SITE_URL__/faq</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>__SITE_URL__/contact</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>__SITE_URL__/avoid-scams</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>__SITE_URL__/telegram</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>__SITE_URL__/legal</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>__SITE_URL__/relay-setup</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
 </urlset>

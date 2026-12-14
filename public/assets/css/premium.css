@@ -1533,3 +1533,250 @@ tr.row-btn-close, .row-btn.close { border-color: rgba(224, 50, 75, .35); }
 @media (prefers-reduced-motion: reduce) {
   .hero-banner .hero-carousel .hc-slide { transition: none; }
 }
+
+/* ============================================================
+   21. Grouped navigation panel
+   The header's "More" panel is a four-column map of the site:
+   Trade · Learn · Account · Support. Every row is a real
+   destination (tests/nav.js fails the build on a dead one), so
+   the panel can be read as the site's table of contents.
+   The panel is anchored to the RIGHT edge of its button and grows
+   leftwards, which is what keeps it on screen at 1100-1400px
+   where the nav sits close to the viewport edge.
+   ============================================================ */
+/* The panel is positioned against the HEADER, not its button: anchored to the
+   button it hung 180px off the left edge of a 1440px screen, because 880px of
+   menu cannot fit in the space to the right of a nav item. The header spans the
+   viewport, so anchoring there keeps the panel on screen at every width. */
+.nav-drop { position: static; }
+.nav-drop-menu {
+  display: block;
+  width: min(880px, calc(100vw - 48px));
+  min-width: 0;
+  padding: 16px 16px 0;
+  right: max(24px, calc((100vw - 1280px) / 2 + 24px)); left: auto;
+  top: calc(100% - 2px);
+  transform: translate(0, -8px) scale(.985);
+  transform-origin: top right;
+  max-height: min(76vh, 620px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.nav-drop-menu::before { display: none; }
+.nav-drop.open .nav-drop-menu { transform: translate(0, 0) scale(1); }
+
+.ndm-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px 10px;
+}
+.ndm-col { min-width: 0; }
+.ndm-head {
+  font-family: var(--font-head); font-size: 10px; font-weight: 700;
+  letter-spacing: 1.7px; text-transform: uppercase; color: var(--ink-dim);
+  padding: 4px 10px 8px;
+  border-bottom: 1px solid var(--line-soft); margin-bottom: 6px;
+}
+/* rows are <a> for pages and <button> for the guide — one visual language */
+.nav-drop-item {
+  width: 100%; text-align: left; background: none; border: 0; font: inherit;
+  align-items: center; gap: 10px; padding: 9px 26px 9px 9px; cursor: pointer;
+  color: inherit;
+}
+.nav-drop-item .ndi-icon { width: 30px; height: 30px; border-radius: 8px; font-size: 12px; }
+.nav-drop-item .ndi-text b { font-size: 13px; }
+.nav-drop-item:active { transform: scale(.985); }
+
+/* per-column stagger: rows cascade in from the top-left of the panel */
+.ndm-col:nth-child(2) .nav-drop-item { animation-delay: .03s; }
+.ndm-col:nth-child(3) .nav-drop-item { animation-delay: .06s; }
+.ndm-col:nth-child(4) .nav-drop-item { animation-delay: .09s; }
+
+.ndm-foot {
+  position: sticky; bottom: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 12px -16px 0; padding: 11px 18px;
+  background: linear-gradient(180deg, rgba(248,241,224,.85), #fbf7ec 55%);
+  border-top: 1px solid var(--line-soft);
+  border-radius: 0 0 16px 16px;
+  backdrop-filter: blur(6px);
+}
+.ndm-note {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: var(--font-head); font-size: 11.5px; color: var(--ink-soft);
+  letter-spacing: .2px; min-width: 0;
+}
+.ndm-note i { color: var(--green); }
+.ndm-cta {
+  display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto;
+  font-family: var(--font-head); font-size: 12.5px; font-weight: 700;
+  color: #fff; background: linear-gradient(135deg, var(--green), var(--green-deep));
+  padding: 9px 15px; border-radius: 999px; text-decoration: none;
+  box-shadow: 0 8px 20px rgba(27,169,75,.28);
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.ndm-cta:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(27,169,75,.34); }
+.ndm-cta i { font-size: 10px; transition: transform .16s ease; }
+.ndm-cta:hover i { transform: translateX(3px); }
+
+/* tablet: two columns keep every label on one line */
+@media (max-width: 1100px) {
+  .nav-drop-menu { width: min(560px, calc(100vw - 32px)); right: 16px; }
+  .ndm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* phone: the burger drawer carries the same groups — the panel itself is gone */
+@media (max-width: 860px) {
+  .nav-drop-menu { display: none !important; }
+  .nav-mobile-extra a, .nav-mob-link {
+    display: flex; align-items: center; gap: 11px;
+    padding: 12px 16px; font-size: 15.5px; color: var(--ink);
+    border-bottom: 1px solid var(--line-soft);
+    background: none; border-left: 0; border-right: 0; border-top: 0;
+    width: 100%; text-align: left; font-family: var(--font-body); cursor: pointer;
+  }
+  .nav-mobile-extra a i, .nav-mob-link i {
+    width: 18px; text-align: center; font-size: 13px; color: var(--ink-dim);
+  }
+  .nav-mobile-extra a.active { color: var(--green-deep); font-weight: 700; background: rgba(27,169,75,.08); }
+  .nav-mobile-extra a.active i { color: var(--green-deep); }
+  .nav-mobile-extra .nav-sep {
+    position: sticky; top: 0; z-index: 1; background: #fbf7ec;
+    border-top: 1px solid var(--line-soft);
+  }
+  .nav-mobile-extra .nav-sep:first-of-type { border-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-drop-menu, .ndm-cta, .ndm-cta i { transition: none; }
+  .nav-drop.open .nav-drop-item, .nav-drop.open .ndm-col { animation: none; }
+}
+
+/* Empty state for a funding list with no enabled method. Deliberately calm:
+   it explains what happens next and hands the member a human to talk to. */
+.method-empty {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 16px 18px; border: 1px dashed var(--line);
+  border-radius: 14px; background: rgba(255,255,255,.55);
+}
+.method-empty > i {
+  width: 38px; height: 38px; border-radius: 11px; flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(211,168,119,.16); color: var(--gold-deep); font-size: 15px;
+}
+.method-empty > div { flex: 1 1 220px; min-width: 0; }
+.method-empty b { display: block; font-family: var(--font-head); font-size: 13.5px; color: var(--ink); }
+.method-empty small { display: block; font-size: 12px; color: var(--ink-soft); margin-top: 3px; line-height: 1.5; }
+
+/* ============================================================
+   22. Open curriculum (/community#academy for guests)
+   A real page of content rather than a wall: lesson one reads
+   in full, the other eight name what they cover and stay locked.
+   Rows are <details>, so the accordion works with no JavaScript
+   at all — the script only adds the explanation on a locked tap.
+   ============================================================ */
+.acad-list { display: grid; gap: 10px; margin-top: 18px; }
+.acad-row {
+  border: 1px solid var(--line); border-radius: 14px; background: #fff;
+  overflow: hidden; transition: border-color .18s, box-shadow .18s, transform .18s;
+}
+.acad-row:hover { border-color: var(--gold); box-shadow: 0 12px 28px rgba(63,20,12,.07); }
+.acad-row[open] { border-color: var(--gold); box-shadow: 0 16px 34px rgba(63,20,12,.09); }
+.acad-row > summary {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+  cursor: pointer; list-style: none; user-select: none;
+}
+.acad-row > summary::-webkit-details-marker { display: none; }
+.acad-num {
+  font-family: var(--font-head); font-size: 12px; font-weight: 700; letter-spacing: 1px;
+  color: var(--gold-deep); background: rgba(211,168,119,.16);
+  width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: center;
+}
+.acad-ttl { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.acad-ttl b { font-family: var(--font-head); font-size: 14.5px; color: var(--ink); line-height: 1.3; }
+.acad-ttl small { font-size: 11.5px; color: var(--ink-dim); }
+.acad-chip {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-head); font-size: 10.5px; font-weight: 700;
+  letter-spacing: .8px; text-transform: uppercase;
+  color: var(--ink-dim); background: rgba(63,20,12,.06);
+  padding: 5px 10px; border-radius: 999px;
+}
+.acad-chip.free { color: var(--green-deep); background: rgba(27,169,75,.12); }
+.acad-caret { font-size: 11px; color: var(--ink-dim); transition: transform .22s ease; }
+.acad-row[open] .acad-caret { transform: rotate(180deg); }
+.acad-body {
+  padding: 4px 18px 18px 64px; border-top: 1px solid var(--line-soft);
+  animation: acadIn .28s cubic-bezier(.2,.8,.3,1) both;
+}
+@keyframes acadIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.acad-body h4 { font-family: var(--font-head); font-size: 13px; margin: 14px 0 6px; color: var(--ink); }
+.acad-body ul { padding-left: 18px; }
+.acad-body li, .acad-body p { font-size: 13.5px; line-height: 1.65; color: var(--ink-soft); }
+.acad-locked .acad-ttl b { color: var(--ink-soft); }
+.acad-cta {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  margin-top: 16px; padding: 16px 18px; border-radius: 14px;
+  background: linear-gradient(120deg, rgba(211,168,119,.16), rgba(27,169,75,.08));
+  border: 1px solid var(--line);
+}
+.acad-cta b { display: block; font-family: var(--font-head); font-size: 14px; color: var(--ink); }
+.acad-cta small { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 3px; }
+@media (max-width: 600px) {
+  .acad-body { padding-left: 18px; }
+  .acad-chip { font-size: 9.5px; padding: 4px 8px; }
+  .acad-cta { flex-direction: column; align-items: stretch; text-align: center; }
+  .acad-cta .btn { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .acad-row, .acad-caret { transition: none; }
+  .acad-body { animation: none; }
+}
+
+/* ============================================================
+   23. Homepage jump bar + scrolled header
+   The bar is the homepage's own table of contents: six real
+   destinations, one of them a live "you are here" marker while
+   the page scrolls.
+   ============================================================ */
+.home-jump {
+  position: relative; z-index: 2;
+  background: linear-gradient(180deg, rgba(248,241,224,0), rgba(248,241,224,.75) 45%, #f8f1e0);
+  border-bottom: 1px solid var(--line-soft);
+}
+.home-jump-inner {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 0 12px;
+  overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none;
+  scroll-snap-type: x proximity;
+}
+.home-jump-inner::-webkit-scrollbar { display: none; }
+.hj {
+  flex: 0 0 auto; scroll-snap-align: start;
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: var(--font-head); font-size: 12.5px; font-weight: 600;
+  letter-spacing: .2px; color: var(--ink-soft); text-decoration: none;
+  padding: 8px 14px; border-radius: 999px;
+  border: 1px solid transparent; background: rgba(255,255,255,.55);
+  transition: color .18s, background .18s, border-color .18s, transform .18s;
+}
+.hj:hover { color: var(--ink); background: #fff; border-color: var(--line); transform: translateY(-1px); }
+.hj.active { color: var(--green-deep); background: #fff; border-color: rgba(27,169,75,.35); box-shadow: 0 6px 16px rgba(27,169,75,.12); }
+.hj-cta { margin-left: auto; color: #fff; background: linear-gradient(135deg, var(--gold), var(--gold-deep)); border-color: transparent; }
+.hj-cta:hover { color: #fff; background: linear-gradient(135deg, var(--gold-deep), #a97f4f); border-color: transparent; }
+.hj-cta i { font-size: 9px; }
+@media (max-width: 720px) {
+  .home-jump-inner { gap: 6px; padding: 9px 0 10px; }
+  .hj { font-size: 11.5px; padding: 7px 12px; }
+  .hj-cta { margin-left: 0; }
+}
+
+/* Sticky header once the page has moved */
+.site-header.is-scrolled {
+  box-shadow: 0 10px 30px rgba(63, 20, 12, .10);
+  border-bottom-color: var(--line);
+}
+.site-header.is-scrolled .header-inner { transition: height .22s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .hj { transition: none; }
+  .site-header.is-scrolled .header-inner { transition: none; }
+}

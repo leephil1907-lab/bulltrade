@@ -79,6 +79,24 @@
 <div class="card card-hover reveal reveal-d1"><div class="feat-icon"><i class="fas fa-people-group"></i></div><h3 data-i18n="com.s6">A Disciplined Herd</h3><p data-i18n="com.s7">Moderated community standards: no shilling, no signal-selling, no fake accounts. Structure over hype — ask questions, share charts and grow with peers.</p></div>
 <div class="card card-hover reveal reveal-d2"><div class="feat-icon"><i class="fas fa-shield-halved"></i></div><h3 data-i18n="com.s8">Vetted &amp; Verified</h3><p data-i18n="com.s9">Applications are manually approved by the admin team. Onboarding includes a short quiz on risk basics so every member starts with the right mindset.</p></div>
 </div>
+<!-- Public look at the curriculum: /community#academy is a real destination
+     for guests too. Lesson one opens in full as a free preview; the rest show
+     what they cover and stay locked until membership is approved. -->
+<section class="section-tight" id="acadPreview">
+<div class="container">
+<div class="section-head">
+<span class="eyebrow" data-i18n="aca.s1">The Academy · Open Curriculum</span>
+<h2 data-i18n="aca.s2">See Exactly What You'll Learn</h2>
+<p data-i18n="aca.s3">Nine lessons, taught in order — from your first candlestick to position sizing and staying safe. Lesson one is free to read right now.</p>
+</div>
+<div class="acad-list" id="acadPreviewList"></div>
+<div class="acad-cta">
+<div><b data-i18n="aca.s4">Members unlock all nine lessons</b>
+<small data-i18n="aca.s5">Plus progress tracking, weekly live sessions and the private community.</small></div>
+<a class="btn btn-gold" href="#applyCard" data-i18n="aca.s6">Apply for membership</a>
+</div>
+</div>
+</section>
 <!-- onboarding / application -->
 <div class="apply-wrap card" id="applyCard" style="padding:34px">
 <div id="applyStage"></div>
@@ -158,9 +176,9 @@
 </section>
 </div>
 <footer class="site-footer" id="site-footer"></footer>
-<script src="/assets/js/i18n-pages.js?v=28"></script>
+<script src="/assets/js/i18n-pages.js?v=29"></script>
   <script src="/assets/js/countries.js?v=1"></script>
-  <script src="/assets/js/common.js?v=43"></script>
+  <script src="/assets/js/common.js?v=44"></script>
 <script src="/assets/js/tour.js?v=6"></script>
 <script>
     /* ---------------- Academy curriculum ---------------- */
@@ -276,6 +294,7 @@
     const answers = new Array(QUIZ.length).fill(null);
 
     document.addEventListener('bb:ready', async () => {
+      renderAcademyPreview();
       const r = await BB.api('/api/community/status', { silent: true });
       const status = r.status || 'guest';
       // A real approved-member count is credibility. Until there is one (fresh
@@ -289,6 +308,36 @@
       if (status === 'approved' || meStatus === 'approved') return renderMember();
       renderGate(status, meStatus);
     });
+
+    /* Public curriculum list. Every row is real: the first lesson opens its
+       body inline (that is the free preview), the rest state what the lesson
+       covers and stay locked behind membership. Nothing here promises a future
+       feature — it describes content that already exists. */
+    function renderAcademyPreview() {
+      const box = $('#acadPreviewList');
+      if (!box) return;
+      box.innerHTML = LESSONS.map((l, i) => {
+        const locked = i > 0;
+        return `<details class="acad-row${locked ? ' acad-locked' : ''}" data-i="${i}"${locked ? '' : ' open'}>
+          <summary>
+            <span class="acad-num">${String(i + 1).padStart(2, '0')}</span>
+            <span class="acad-ttl"><b>${BB.esc(l.t)}</b><small>${l.m}</small></span>
+            ${locked
+              ? `<span class="acad-chip"><i class="fas fa-lock"></i> ${BB.t('aca.locked')}</span>`
+              : `<span class="acad-chip free"><i class="fas fa-unlock"></i> ${BB.t('aca.free')}</span>`}
+            <i class="fas fa-chevron-down acad-caret" aria-hidden="true"></i>
+          </summary>
+          ${locked
+            ? `<div class="acad-body"><p class="muted small">${BB.t('aca.lockNote')}</p></div>`
+            : `<div class="acad-body">${l.body}</div>`}
+        </details>`;
+      }).join('');
+      // opening a locked row is a dead end otherwise: send the eye to the form
+      box.querySelectorAll('.acad-locked summary').forEach(el => el.addEventListener('click', e => {
+        e.preventDefault();                        // no empty reveal: state why instead
+        BB.toast(BB.t('aca.lockToast'), 'error');
+      }));
+    }
 
     function renderGate(status, meStatus) {
       $('#gateView').style.display = 'block';

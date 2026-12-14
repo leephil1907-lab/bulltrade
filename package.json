@@ -18,7 +18,8 @@
     "test:bots": "node tests/bots-smoke.js",
     "test:google": "node tests/google-auth.js",
     "test:academy": "node tests/academy.js",
-    "test:trade": "node tests/trade-render.js"
+    "test:trade": "node tests/trade-render.js",
+    "test:nav": "node tests/nav.js"
   },
   "engines": {
     "node": ">=18"

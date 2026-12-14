@@ -110,8 +110,22 @@
 </div>
 </div>
 </section>
+<!-- Section jump bar. Five real destinations on this page, so a visitor can
+     skip straight to what they came for. The script adds the active state as
+     the page scrolls; the links themselves are plain anchors and work without
+     JavaScript. -->
+<nav class="home-jump" aria-label="Jump to a section">
+<div class="container-wide home-jump-inner">
+<a class="hj" href="#market-session" data-i18n="nav.markets">Markets</a>
+<a class="hj" href="#why" data-i18n="idx.s20">Why Blockchain Bullhorn</a>
+<a class="hj" href="#products" data-i18n="nav.products">Products</a>
+<a class="hj" href="#terminal" data-i18n="nav.terminal">Terminal</a>
+<a class="hj" href="#community" data-i18n="nav.community">Community</a>
+<a class="hj hj-cta" href="/community#academy" data-i18n="nav.academy">Academy <i class="fas fa-arrow-right"></i></a>
+</div>
+</nav>
 <!-- ================= LIVE MARKET PREVIEW ================= -->
-<section class="section-tight">
+<section class="section-tight" id="market-session">
 <div class="container-wide">
 <div class="flex-between mb-2">
 <div>
@@ -142,7 +156,7 @@
 </div>
 </section>
 <!-- ================= WHY ================= -->
-<section class="section">
+<section class="section" id="why">
 <div class="container">
 <div class="section-head reveal">
 <span class="eyebrow" data-i18n="idx.s20">Why Blockchain Bullhorn</span>
@@ -174,7 +188,7 @@
 </div>
 </section>
 <!-- ================= PRODUCTS ================= -->
-<section class="section section-alt">
+<section class="section section-alt" id="products">
 <div class="container">
 <div class="section-head reveal">
 <span class="eyebrow" data-i18n="idx.s31">Elite Crypto Education Products</span>
@@ -217,7 +231,7 @@
 </div>
 </section>
 <!-- ================= TRADING PITCH ================= -->
-<section class="section">
+<section class="section" id="terminal">
 <div class="container">
 <div class="grid grid-2" style="align-items:center">
 <div class="reveal">
@@ -247,7 +261,7 @@
 </div>
 </section>
 <!-- ================= COMMUNITY ================= -->
-<section class="section section-alt">
+<section class="section section-alt" id="community">
 <div class="container">
 <div class="section-head reveal">
 <span class="eyebrow" data-i18n="idx.s59">The Herd · Members Only</span>
@@ -378,9 +392,9 @@
 </div>
 </section>
 <footer class="site-footer" id="site-footer"></footer>
-<script src="/assets/js/i18n-pages.js?v=28"></script>
+<script src="/assets/js/i18n-pages.js?v=29"></script>
   <script src="/assets/js/countries.js?v=1"></script>
-  <script src="/assets/js/common.js?v=43"></script>
+  <script src="/assets/js/common.js?v=44"></script>
 <script src="/assets/js/tour.js?v=6"></script>
 <script>
     // ---- free checklist lead capture ----

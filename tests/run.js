@@ -139,6 +139,12 @@ function runSuite(script, env) {
   console.log('\n### link check ###');
   if (await runSuite('links.js', env)) failed++;
 
+  // Every destination in the header menu, including the #section links the
+  // static crawler cannot see (links.js reads HTML; the menu is rendered by
+  // common.js). This is what stops a dead menu item from shipping again.
+  console.log('\n### navigation suite ###');
+  if (await runSuite('nav.js', env)) failed++;
+
   // Renders the trading desk in jsdom against canned API payloads and asserts
   // what a trader sees (prices, both depth sides, blotter maths, the quote pair
   // switching the ticket). Skips itself, green, when jsdom is not installed:

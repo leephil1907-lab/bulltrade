@@ -656,5 +656,8 @@
  "Copy the deposit address exactly as shown in step 2 — it is unique to the coin and network you select.": "Copia la dirección de depósito tal como aparece en el paso 2 — es exclusiva de la moneda y la red que elijas.",
  "Send that same coin, on the network named beside it, from your own wallet or exchange.": "Envía esa misma moneda, por la red indicada junto a ella, desde tu propia cartera o exchange.",
  "Enter the precise amount you send in the Amount field — an exact match lets our team verify and credit your balance quickly.": "Introduce en el campo Importe la cantidad exacta que envías — una coincidencia exacta permite a nuestro equipo verificar y acreditar tu saldo rápidamente.",
- "Where the coin, network and amount agree with what you entered, verification is quick and accurate.": "Cuando la moneda, la red y el importe coinciden con lo que introdujiste, la verificación es rápida y precisa."
+ "Where the coin, network and amount agree with what you entered, verification is quick and accurate.": "Cuando la moneda, la red y el importe coinciden con lo que introdujiste, la verificación es rápida y precisa.",
+ "Excellent": "Excelente",
+ "#": "#",
+ "Cooldown": "Enfriamiento"
 }

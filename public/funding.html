@@ -176,9 +176,9 @@
 </div>
 </section>
 <footer class="site-footer" id="site-footer"></footer>
-<script src="/assets/js/i18n-pages.js?v=28"></script>
+<script src="/assets/js/i18n-pages.js?v=29"></script>
   <script src="/assets/js/countries.js?v=1"></script>
-  <script src="/assets/js/common.js?v=43"></script>
+  <script src="/assets/js/common.js?v=44"></script>
 <script src="/assets/js/tour.js?v=6"></script>
 <script src="/assets/js/qrcode.js"></script>
 <script>
@@ -235,36 +235,51 @@
             <div style="margin:10px 0 6px"><span class="kyc-pill ${r.kycStatus}">${r.kycStatus.replace('_', ' ').toUpperCase()}</span></div>
             <div style="font-size:12.5px;color:var(--ink-soft)" class="font-head">${r.kycStatus === 'approved' ? 'withdrawals unlocked' : 'required for live trading &amp; withdrawals'}</div></div>`;
 
-        // deposit methods (coins without a configured address are marked unavailable)
+        // Deposits are listed ONLY where this account has a real address on file.
+        // A coin we cannot receive is not a choice — showing it greyed out with a
+        // "soon" badge promised something we cannot deliver, so the list is the
+        // set of methods that actually work, and an empty list says so plainly
+        // and points at a human.
         const configured = k => !!String(data.addresses[k] || '').trim();
-        $('#methods').innerHTML = METHODS.map(m => `
-          <div class="method ${m.key === selAsset && configured(m.key) ? 'selected' : ''}" data-m="${m.key}" style="${configured(m.key) ? '' : 'opacity:.55'}">
+        const depKeys = METHODS.map(m => m.key).filter(configured);
+        $('#methods').innerHTML = depKeys.length
+          ? METHODS.filter(m => configured(m.key)).map(m => `
+          <div class="method ${m.key === selAsset ? 'selected' : ''}" data-m="${m.key}">
             <img src="${m.img}" alt="${m.key}"><div><b>${m.name} (${m.key})</b><small>${m.net}</small></div>
-            ${configured(m.key)
-              ? `<span class="m-check"><i class="fas fa-check"></i></span>`
-              : '<span class="badge badge-gray" style="margin-left:auto">Soon</span>'}
-          </div>`).join('');
-        if (!configured(selAsset)) selAsset = METHODS.map(m => m.key).find(configured) || 'USDT';
+            <span class="m-check"><i class="fas fa-check"></i></span>
+          </div>`).join('')
+          : `<div class="method-empty">
+               <i class="fas fa-wallet"></i>
+               <div><b>Deposit addresses are issued per account</b>
+               <small>Message support and we will set one up for you — usually within a few hours.</small></div>
+               <a class="btn btn-outline btn-sm" href="/contact">Contact support</a>
+             </div>`;
+        selAsset = configured(selAsset) ? selAsset : (depKeys[0] || null);
         $$('#methods .method').forEach(el => el.addEventListener('click', () => {
-          if (!configured(el.dataset.m)) return BB.toast('This coin is not yet available for deposits — coming soon.', 'error');
           selAsset = el.dataset.m;
           $$('#methods .method').forEach(x => x.classList.remove('selected'));
           el.classList.add('selected');
           updateAddr();
         }));
 
-        // withdraw methods (only coins with a configured address)
+        // Withdrawals follow the same rule: only coins this account can actually
+        // pay out are offered. No greyed-out rows, no "soon" labels.
         const wConfigured = k => !!String(data.addresses[k] || '').trim();
-        $('#wdMethods').innerHTML = METHODS.map(m => `
-          <div class="method ${m.key === selWdAsset && wConfigured(m.key) ? 'selected' : ''}" data-w="${m.key}" style="${wConfigured(m.key) ? '' : 'opacity:.55'}">
+        const wdKeys = METHODS.map(m => m.key).filter(wConfigured);
+        $('#wdMethods').innerHTML = wdKeys.length
+          ? METHODS.filter(m => wConfigured(m.key)).map(m => `
+          <div class="method ${m.key === selWdAsset ? 'selected' : ''}" data-w="${m.key}">
             <img src="${m.img}" alt="${m.key}"><div><b>${m.name} (${m.key})</b><small>withdraw on ${m.net.replace(' (', ' · ').replace(')', '')}</small></div>
-            ${wConfigured(m.key)
-              ? `<span class="m-check"><i class="fas fa-check"></i></span>`
-              : '<span class="badge badge-gray" style="margin-left:auto">Soon</span>'}
-          </div>`).join('');
-        if (!wConfigured(selWdAsset)) selWdAsset = METHODS.map(m => m.key).find(wConfigured) || 'USDT';
+            <span class="m-check"><i class="fas fa-check"></i></span>
+          </div>`).join('')
+          : `<div class="method-empty">
+               <i class="fas fa-arrow-up-from-bracket"></i>
+               <div><b>No payout coin is enabled on your account yet</b>
+               <small>Contact support and we will enable a network for you.</small></div>
+               <a class="btn btn-outline btn-sm" href="/contact">Contact support</a>
+             </div>`;
+        selWdAsset = wConfigured(selWdAsset) ? selWdAsset : (wdKeys[0] || null);
         $$('#wdMethods .method').forEach(el => el.addEventListener('click', () => {
-          if (!wConfigured(el.dataset.w)) return BB.toast('This coin is not yet available for withdrawals — coming soon.', 'error');
           selWdAsset = el.dataset.w;
           $$('#wdMethods .method').forEach(x => x.classList.remove('selected'));
           el.classList.add('selected');
@@ -316,9 +331,10 @@
         ZEC: { network: 'Zcash (ZEC)', min: 10, mins: '5–30 minutes', conf: '6 block confirmations', note: 'Zcash transparent (t-) addresses only. Shielded or memo deposits cannot be credited.' }
       };
       function updateAddr() {
+        if (!selAsset) { $('#addrText').textContent = '—'; return; }
         const addr = data ? (data.addresses[selAsset] || '') : '';
         const ready = !!addr.trim();
-        $('#addrText').textContent = ready ? addr : 'Not yet configured — contact support';
+        $('#addrText').textContent = ready ? addr : 'Contact support for this address';
         $('#assetName').textContent = selAsset;
         $('#qrLabel').textContent = ready ? selAsset + ' deposit address' : 'QR unavailable';
         if (ready) drawQR(addr); else $('#qrBox').innerHTML = '<i class="fas fa-hourglass-half" style="font-size:34px;color:var(--ink-dim);margin:28px auto"></i>';
