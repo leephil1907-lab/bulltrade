@@ -1268,6 +1268,22 @@ if (target) switchView(target);
           </div>
           <div class="bc-warn" id="oneWarn" style="display:none"></div>
         </div>
+        <div class="admin-card">
+          <div class="card-head-row"><div><h3><i class="fas fa-user-plus"></i> Welcome invitation</h3>
+          <p class="muted sm">Add a contact who requested an invitation or whom you have a valid basis to contact. Preview before sending.</p></div></div>
+          <div class="form-row">
+            <div class="field"><label class="adm-label" for="inviteName">Contact name</label><input class="adm-input" id="inviteName" maxlength="100" placeholder="Full name"></div>
+            <div class="field"><label class="adm-label" for="inviteEmail">Email address</label><input class="adm-input" id="inviteEmail" type="email" maxlength="254" placeholder="name@example.com"></div>
+          </div>
+          <label class="checkline mb-2" style="cursor:pointer;display:flex;gap:9px;align-items:flex-start">
+            <input type="checkbox" id="invitePermission" style="margin-top:4px">
+            <span>I confirm this person requested the invitation or that I have another valid basis to contact them. I will honor any unsubscribe request.</span>
+          </label>
+          <div class="bc-actions"><button class="btn btn-outline" id="invitePreview"><i class="fas fa-eye"></i> Preview invitation</button>
+          <button class="btn btn-green" id="inviteSend"><i class="fas fa-paper-plane"></i> Send invitation</button><span class="bc-meta" id="inviteMeta">Individual email · includes unsubscribe link</span></div>
+          <div class="bc-warn" id="inviteWarn" style="display:none"></div>
+          <iframe id="inviteFrame" class="bc-frame" title="Welcome invitation preview" sandbox></iframe>
+        </div>
         <div class="admin-card mt-2">
           <div class="card-head-row"><h3><i class="fas fa-envelope-open-text"></i> Preview</h3>
             <span class="muted sm" id="bcSubject"></span></div>
@@ -1354,6 +1370,36 @@ if (target) switchView(target);
         if (!r.ok) return BB.toast(r.error || 'Send failed', 'error');
         BB.toast(r.message || 'Sent', 'success');
         R('oneMsg').value = '';
+      });
+
+      const invitationPayload = () => ({ name: (R('inviteName').value || '').trim(), email: (R('inviteEmail').value || '').trim().toLowerCase() });
+      const previewInvitation = async () => {
+        const p = invitationPayload();
+        if (!p.name || !p.email) return BB.toast('Enter the contact name and email first.', 'error');
+        R('inviteMeta').textContent = 'Building invitation preview…';
+        const r = await api('/api/admin/invitation/preview?' + new URLSearchParams(p).toString());
+        if (!r.ok) { R('inviteMeta').textContent = r.error || 'Preview failed'; return; }
+        R('inviteFrame').srcdoc = r.html;
+        R('inviteMeta').textContent = r.subject + (r.mailConfigured ? ' · Email transport configured' : ' · Email transport not configured');
+        R('inviteWarn').style.display = (r.alreadyUnsubscribed || !r.mailConfigured) ? 'block' : 'none';
+        R('inviteWarn').textContent = r.alreadyUnsubscribed ? 'This address has unsubscribed and is suppressed.' : !r.mailConfigured ? 'Configure email delivery in Settings before sending.' : '';
+      };
+      R('invitePreview').addEventListener('click', previewInvitation);
+      R('inviteSend').addEventListener('click', async () => {
+        const p = invitationPayload();
+        if (!p.name || !p.email) return BB.toast('Enter the contact name and email first.', 'error');
+        if (!R('invitePermission').checked) return BB.toast('Confirm the contact permission statement before sending.', 'error');
+        const yes = await new Promise(resolve => {
+          const bd = BB.modal('Send welcome invitation?', '<p>This sends one invitation to <b>' + BB.esc(p.email) + '</b>. The email includes an unsubscribe link.</p><div class="row gap-1" style="justify-content:flex-end"><button class="btn btn-outline" id="inviteNo">Cancel</button><button class="btn btn-green" id="inviteYes">Send invitation</button></div>');
+          bd.querySelector('#inviteNo').onclick = () => { bd.remove(); resolve(false); };
+          bd.querySelector('#inviteYes').onclick = () => { bd.remove(); resolve(true); };
+        });
+        if (!yes) return;
+        R('inviteSend').disabled = true; R('inviteSend').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending…';
+        const r = await api('/api/admin/invitation/send', { method: 'POST', body: { ...p, permissionConfirmed: true } });
+        R('inviteSend').disabled = false; R('inviteSend').innerHTML = '<i class="fas fa-paper-plane"></i> Send invitation';
+        if (!r.ok) return BB.toast(r.error || 'Invitation failed', 'error');
+        BB.toast(r.message || 'Invitation sent', 'success'); R('invitePermission').checked = false;
       });
 
       load();
