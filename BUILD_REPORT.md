@@ -115,7 +115,7 @@ npm start          # http://localhost:3000  ·  /admin for the console
 npm test           # self-contained: boot → e2e + link check → teardown
 ```
 
-**Running instance (live preview):** admin login `admin@blockchainbullhorn.com` /
+**Credential hygiene:** this report contains no administrator login password. Any credential previously exposed in this file or its Git history must be rotated in the live environment; removing it from the current file does not erase Git history.
 `Bulltrade2026!` — change after first login. Set deposit addresses under
 **Admin → Settings** to enable real deposits and product checkout.
 
