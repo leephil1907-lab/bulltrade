@@ -2424,7 +2424,9 @@ api['POST /api/admin/tx'] = async (req, res, body, cookies) => {
   if (!tx || tx.status !== 'pending') return fail(res, 404, 'Pending transaction not found');
   if (body.action === 'approve') {
     if (tx.type === 'deposit') {
-      D.creditWallet(tx.userId, 'live', tx.amountUsd);
+      D.creditWallet(tx.userId, 'live', tx.amountUsd, {
+        type: 'deposit', referenceId: tx.id, idempotencyKey: 'funding:deposit:' + tx.id
+      });
       tx.status = 'completed';
     } else if (tx.type === 'withdraw') {
       tx.status = 'completed';
@@ -2449,7 +2451,9 @@ api['POST /api/admin/tx'] = async (req, res, body, cookies) => {
     }
     ok(res, { message: 'Transaction approved' });
   } else if (body.action === 'reject') {
-    if (tx.type === 'withdraw') D.creditWallet(tx.userId, 'live', tx.amountUsd); // refund hold
+    if (tx.type === 'withdraw') D.creditWallet(tx.userId, 'live', tx.amountUsd, {
+      type: 'withdrawal_refund', referenceId: tx.id, idempotencyKey: 'funding:withdrawal-refund:' + tx.id
+    }); // idempotent refund of the original withdrawal hold
     tx.status = 'rejected';
     tx.adminNote = body.note || '';
     tx.updatedAt = Date.now();

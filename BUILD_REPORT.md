@@ -100,9 +100,7 @@ key would be missing and `POST /api/admin/settings` would iterate `Object.keys(u
 
 - **README says "zero npm dependencies"** but `package.json` declares `web-push`. Minor doc
   drift; the app does work without it (bundled fallback).
-- **Dockerfile never runs `npm install`.** The image still boots (verified), but it silently
-  loses `web-push`, so **web push notifications won't work in the container**. Add
-  `COPY package-lock.json ./` + `RUN npm ci --omit=dev` if you want real push.
+- **Docker dependency note corrected:** the current Dockerfile already copies the lockfile and runs `npm ci --omit=dev` in a dependency stage. The earlier observation that it omitted dependency installation was stale.
 - **Production checklist items are empty by design** — deposit addresses and the product
   wallet must be set in `/admin` → Settings before deposits/purchases work. This is the same
   thing that tripped the test suite, so it's worth a first-run banner in the admin console.
@@ -117,9 +115,7 @@ npm start          # http://localhost:3000  ·  /admin for the console
 npm test           # self-contained: boot → e2e + link check → teardown
 ```
 
-**Running instance (live preview):** admin login `admin@blockchainbullhorn.com` /
-`Bulltrade2026!` — change after first login. Set deposit addresses under
-**Admin → Settings** to enable real deposits and product checkout.
+**Credential hygiene:** this report contains no administrator login password. Any credential previously exposed in this file or its Git history must be rotated in the live environment; removing it from the current file does not erase Git history.
 
 ## 6. Files changed
 

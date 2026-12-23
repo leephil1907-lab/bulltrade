@@ -129,6 +129,9 @@ function runSuite(script, env) {
   console.log('### Telegram Mini App signature suite ###');
   if (await runSuite('telegram-miniapp.js', {})) failed++;
 
+  console.log('### ledger idempotency suite ###');
+  if (await runSuite('ledger-idempotency.js', {})) failed++;
+
   console.log('### e2e suite ###');
   if (await runSuite('e2e.js', env)) failed++;
   // Curriculum consistency: no server needed, checks the lesson list the pages
