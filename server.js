@@ -33,6 +33,11 @@ function unsubToken(userId) {
   return U.crypto.createHmac('sha256', secret).update('unsub:' + userId).digest('base64url').slice(0, 24);
 }
 const unsubUrl = user => `${SITE_URL}/unsubscribe?u=${encodeURIComponent(user.id)}&t=${unsubToken(user.id)}`;
+function contactUnsubToken(contactId) {
+  const secret = require('./lib/jwt').getSecret();
+  return U.crypto.createHmac('sha256', secret).update('email-contact-unsub:' + contactId).digest('base64url').slice(0, 24);
+}
+const contactUnsubUrl = contact => `${SITE_URL}/unsubscribe?c=${encodeURIComponent(contact.id)}&t=${contactUnsubToken(contact.id)}`;
 function digestRecipients() {
   return D.db().users.filter(u =>
     u && u.email && !u.banned && !u.isBot && !u.unsubscribedAt && u.role !== 'admin'
@@ -293,6 +298,41 @@ const ROUTES = {
 
 // ---------------- API handlers ----------------
 const api = {};
+
+// ---- external contact invitation: preview + individual send (admin only) ----
+api['GET /api/admin/invitation/preview'] = async (req, res, body, cookies) => {
+  const admin = requireAdmin(req, res, cookies); if (!admin) return;
+  const name = String(body.name || '').trim().slice(0, 100);
+  const email = String(body.email || '').trim().toLowerCase();
+  if (!EMAIL_RE.test(email)) return fail(res, 400, 'Enter a valid email address to preview.');
+  const contacts = D.db().email_contacts || [];
+  const existing = contacts.find(c => c.email === email);
+  const sample = existing || { id: 'preview-' + U.crypto.createHash('sha256').update(email).digest('hex').slice(0, 16), name, email };
+  return ok(res, { subject: 'You are invited to Blockchain Bullhorn', html: mailer.templates.welcomeInvitation({ name: name || sample.name, email }, contactUnsubUrl(sample)), mailConfigured: !!mailer.configured(), alreadyUnsubscribed: !!(existing && existing.unsubscribedAt) });
+};
+
+api['POST /api/admin/invitation/send'] = async (req, res, body, cookies) => {
+  const admin = requireAdmin(req, res, cookies); if (!admin) return;
+  const name = String(body.name || '').trim().slice(0, 100);
+  const email = String(body.email || '').trim().toLowerCase();
+  if (!name) return fail(res, 400, 'Enter the contact name.');
+  if (!EMAIL_RE.test(email)) return fail(res, 400, 'Enter a valid email address.');
+  if (body.permissionConfirmed !== true) return fail(res, 400, 'Confirm that this person requested the invitation or that you have another valid basis to contact them.');
+  if (!mailer.configured()) return fail(res, 400, 'Email delivery is not configured. Set it up in Settings first.');
+  const contacts = D.db().email_contacts || (D.db().email_contacts = []);
+  let contact = contacts.find(c => c.email === email);
+  if (contact && contact.unsubscribedAt) return fail(res, 409, 'This address has unsubscribed and is suppressed.');
+  if (!contact) {
+    contact = { id: U.uid('ec_'), name, email, createdAt: Date.now(), permissionConfirmedAt: Date.now(), permissionConfirmedBy: admin.id, unsubscribedAt: 0, lastInvitedAt: 0 };
+    contacts.push(contact);
+  } else { contact.name = name; contact.permissionConfirmedAt = Date.now(); contact.permissionConfirmedBy = admin.id; }
+  const subject = 'You are invited to Blockchain Bullhorn';
+  const r = await mailer.sendMail({ to: email, subject, html: mailer.templates.welcomeInvitation(contact, contactUnsubUrl(contact)), unsubscribeUrl: contactUnsubUrl(contact) });
+  if (!r.sent) { D.save(); return fail(res, 502, 'Invitation was not sent: ' + String(r.error || r.reason || 'delivery failed').slice(0, 240)); }
+  contact.lastInvitedAt = Date.now(); D.save();
+  D.logAudit(admin.id, 'email.invitation', contact.id, email);
+  return ok(res, { message: 'Invitation sent to ' + email });
+};
 
 // ---- market update: preview + send (admin only) ----
 // Preview renders the exact message a member will receive, against live prices,
@@ -2915,6 +2955,22 @@ const server = http.createServer(async (req, res) => {
     // Signed with the user id, so no login is needed and no token table exists.
     // Security and account emails keep flowing — this only stops market updates.
     if (pathname === '/unsubscribe') {
+      const contactId = String(url.searchParams.get('c') || '');
+      if (contactId) {
+        const token = String(url.searchParams.get('t') || '');
+        const contact = (D.db().email_contacts || []).find(x => x.id === contactId);
+        const valid = contact && token && token === contactUnsubToken(contact.id);
+        let title, copy;
+        if (!valid) { title = 'That link is not valid'; copy = 'This unsubscribe link is incomplete or invalid. Contact support if you need assistance.'; }
+        else {
+          if (!contact.unsubscribedAt) { contact.unsubscribedAt = Date.now(); D.save(); }
+          title = 'You have been unsubscribed';
+          copy = 'This email address has been removed from Blockchain Bullhorn invitation and promotional emails.';
+        }
+        const html = mailer.wrap(title, copy, '/contact', 'Contact support');
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+        return res.end(html);
+      }
       const u = String(url.searchParams.get('u') || '');
       const t = String(url.searchParams.get('t') || '');
       const user = D.db().users.find(x => x.id === u);
