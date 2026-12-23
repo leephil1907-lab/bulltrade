@@ -28,7 +28,7 @@ try {
   D.debitWallet(user.id, 'live', 10, { type: 'withdrawal', idempotencyKey: 'test:withdrawal:1' });
   assert.strictEqual(D.wallet(user.id, 'live', false).usd, beforeDebit - 10, 'duplicate debit changed wallet twice');
   assert.strictEqual(D.filter('ledger', x => x.idempotencyKey === 'test:withdrawal:1').length, 1, 'duplicate debit created multiple ledger rows');
-  console.log('ledger idempotency: 6 assertions passed');
+  console.log('ledger idempotency: 5 assertions passed');
 } finally {
   try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) {}
 }
