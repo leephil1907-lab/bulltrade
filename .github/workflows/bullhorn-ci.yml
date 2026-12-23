@@ -3,6 +3,7 @@ name: Blockchain Bullhorn CI
 on:
   push:
     branches:
+      - main
       - feature/telegram-mini-app
   pull_request:
     branches:
