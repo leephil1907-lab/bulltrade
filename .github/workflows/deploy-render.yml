@@ -1,30 +1,17 @@
 # ============================================================================
-# Trigger a Render deploy on every push to main.
+# Manual Render deploy only.
 #
-# WHY THIS EXISTS
-#   This repository has no GitHub webhook and no Render GitHub App hook, so a
-#   push alone does not start a deploy — Render keeps serving whatever build it
-#   was last told to deploy. This workflow closes that gap once you paste a
-#   Render *deploy hook* URL into the repository secrets.
+# The production service is already linked to this repository's main branch with
+# Render autoDeploy enabled. A push to main therefore deploys automatically.
+# Do not also call a deploy hook on push: doing both queues two deployments of
+# the same commit, causing avoidable restarts and downtime (the service has a
+# persistent disk, which disables zero-downtime deploys).
 #
-# SET IT UP (once, ~60 seconds)
-#   1. Render dashboard -> your service -> Settings -> Deploy Hook
-#      Copy the URL (https://api.render.com/deploy/srv-xxxxxxxx?key=yyyyyyyy)
-#   2. GitHub -> this repo -> Settings -> Secrets and variables -> Actions
-#      -> New repository secret
-#         Name:   RENDER_DEPLOY_HOOK
-#         Secret: the URL from step 1
-#   3. Done. Every push to main (including merges) now deploys automatically,
-#      and you can also run it by hand: Actions -> Deploy to Render -> Run.
-#
-# Without the secret the workflow exits green with a notice and does nothing,
-# so it is safe to keep in the repo either way.
+# Keep workflow_dispatch for an intentional manual redeploy from GitHub Actions.
 # ============================================================================
 name: Deploy to Render
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
